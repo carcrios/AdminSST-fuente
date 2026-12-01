@@ -1714,6 +1714,40 @@ const PERMISOS = ['permiso-trabajo-alturas.html', 'permiso-trabajo-caliente.html
       ok('sin errores de JavaScript', !errores.length, errores.join(' | '));
       await ctx.close();
     }
+    console.log('\n▸ v190: diálogos, cambios sin guardar y errores anónimos');
+    {
+      const ctx = await nav.newContext(PC);
+      await entrarComo(ctx, S.url, 0);
+      const pg = await ctx.newPage(); const errores = []; pg.on('pageerror', (e) => errores.push(String(e.message)));
+      await pg.goto(S.url + '/inspecciones.html'); await pg.waitForTimeout(2000);
+      const d = await pg.evaluate(async () => {
+        window.__sstaDialogoAuto = undefined;
+        const p = Dialogo.confirmar('¿Seguro?'); await new Promise((r) => setTimeout(r, 80));
+        document.querySelector('.dlg-fondo .dlg-no').focus();
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        const v1 = await p;
+        const a = Dialogo.confirmar('Primera'); await new Promise((r) => setTimeout(r, 50)); const b = Dialogo.confirmar('Segunda'); await new Promise((r) => setTimeout(r, 80));
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await new Promise((r) => setTimeout(r, 80));
+        const quedan = document.querySelectorAll('.dlg-fondo').length;
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); await a; await b;
+        return { v1, quedan };
+      });
+      ok('Enter sobre «Cancelar» cancela y Escape cierra solo el diálogo de encima', d.v1 === false && d.quedan === 1, JSON.stringify(d));
+      const r = await pg.evaluate(async () => {
+        window.__sstaDialogoAuto = undefined;
+        Registros.editar({ titulo: 'Prueba', campos: [{ k: 'a', l: 'Algo' }], datos: { id: 'X-1', nuevo: true }, alGuardar: async () => true });
+        await new Promise((res) => setTimeout(res, 200));
+        const inp = document.querySelector('.modal input'); inp.value = 'escrito'; inp.dispatchEvent(new Event('input', { bubbles: true }));
+        document.querySelector('.modal [data-cerrar]').click(); await new Promise((res) => setTimeout(res, 150));
+        const pregunto = !!document.querySelector('.dlg-fondo'), sigue = !!document.querySelector('.modal');
+        document.querySelector('.dlg-fondo .dlg-ok').click(); await new Promise((res) => setTimeout(res, 150));
+        return { pregunto, sigue, cerro: !document.querySelector('.modal-fondo') };
+      });
+      ok('formulario con cambios: pregunta antes de descartar y cierra si se acepta', r.pregunto && r.sigue && r.cerro, JSON.stringify(r));
+      ok('los errores se limpian antes de salir del celular (sin cédulas ni correos)', await pg.evaluate(() => ErroresRemotos.limpiar('Fallo 1020304050 de ana@x.co') === 'Fallo [número] de [correo]'));
+      ok('sin errores de JavaScript', !errores.length, errores.join(' | '));
+      await ctx.close();
+    }
   } finally {
     await nav.close(); S.cerrar(); fs.rmSync(dir, { recursive: true, force: true });
   }

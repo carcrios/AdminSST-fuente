@@ -941,7 +941,11 @@ function conectarFirma(canvas, obj, alCambiar) {
   ['touchend', 'mouseup', 'input'].forEach((ev) => canvas.addEventListener(ev, leer));
   // Solo lienzos que siguen en pantalla: al redibujar la lista, uno viejo del
   // mismo participante podría revivir una firma que ya se borró.
-  lectoresFirma.push(() => { if (document.body.contains(canvas)) obj.firma = pad.hasInk() ? pad.getDataUrl() : null; });
+  // v190: se quitan los lectores de lienzos que ya no están (antes la lista crecía sin fin)
+  for (let i = lectoresFirma.length - 1; i >= 0; i--) if (lectoresFirma[i].canvas && !document.body.contains(lectoresFirma[i].canvas)) lectoresFirma.splice(i, 1);
+  const lector = () => { if (document.body.contains(canvas)) obj.firma = pad.hasInk() ? pad.getDataUrl() : null; };
+  lector.canvas = canvas;
+  lectoresFirma.push(lector);
   return pad;
 }
 function bloqueFirma(id, obj, statusId) {
@@ -1007,7 +1011,8 @@ function renderParticipantes() {
   cont.innerHTML = '';
   // v158: semáforo de la cuadrilla antes de empezar
   setTimeout(() => { if (typeof Habilitacion === 'undefined' || !Habilitacion.semaforo) return; let box = $('semCuadrilla'); if (!box) { box = document.createElement('div'); box.id = 'semCuadrilla'; cont.parentNode.insertBefore(box, cont); }
-    Habilitacion.cargar().then(() => Habilitacion.semaforo(box, ats.participantes.map((p) => ({ cc: p.cedula, nombre: ((p.nombres || '') + ' ' + (p.apellidos || '')).trim() })), contextoHabAts(), ats.cab && ats.cab.fechaFin)).catch(() => {}); }, 0);
+    Habilitacion.cargar().then(() => Habilitacion.semaforo(box, ats.participantes.map((p) => ({ cc: p.cedula, nombre: ((p.nombres || '') + ' ' + (p.apellidos || '')).trim() })),
+        contextoHabAts(), ats.cab && ats.cab.hasta)).catch(() => {}); }, 0);
   ats.participantes.forEach((p, i) => {
     const d = filaPersona(p, {
       titulo: 'Participante ' + (i + 1),
@@ -1479,6 +1484,9 @@ async function guardarEnServidor(force) {
     return;
   }
   guardarYa(); // trae las firmas recién hechas al estado
+  // v190: la fecha de fin no puede ser antes de la de inicio
+  if (ats.cab && ats.cab.desde && ats.cab.hasta && ats.cab.hasta < ats.cab.desde) { await Dialogo.avisar('La fecha «hasta» (' + ats.cab.hasta + ') es anterior a la fecha «desde» ('
+      + ats.cab.desde + '). Corrígela antes de guardar.'); return; }
   // v137: un ATS copiado de otro día no se sube sin confirmar que se revisó HOY en el sitio.
   if (ats.revisarHoy && !ats.revisadoHoy) {
     if (!await Dialogo.confirmar('Este ATS es copia de uno anterior.\n\n¿Revisaste HOY, en el sitio, las tareas, los peligros y los controles, y todos volvieron a firmar?')) return;
@@ -1502,6 +1510,9 @@ async function guardarEnServidor(force) {
       res = await fetchWithRetry(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
     } catch (errRed) {
       // Sin señal: a la cola. Se envía sola cuando vuelva la conexión.
+      // v190: un solo envío pendiente por ATS (el último): varios guardados sin señal con la misma versión de base chocaban entre sí al volver la señal
+      try { for (const it of await Outbox.list()) { const ob = it && it.body; if (ob && ob.code === body.code && ob.ats && ob.action !== 'cerrarAts'
+          && ob.action !== 'agregarParticipantes') await Outbox.remove(it.id); } } catch (eD) {}
       await Outbox.add(url, body);
       DraftStore.save(CLAVE_BORRADOR, ats);
       // v147: también se puede repetir mañana aunque se haya guardado sin señal.
@@ -1617,6 +1628,13 @@ window.addEventListener('outbox-enviado', (e) => {
 // otro dispositivo guardó una versión más nueva mientras este no tenía señal).
 window.addEventListener('outbox-fallido', (e) => {
   const b = e.detail && e.detail.item && e.detail.item.body;
+  if (b && b.action === 'agregarParticipantes' && Array.isArray(b.participantes)) {
+    // v190: las firmas de quienes se agregaron sin señal no se pierden: vuelven a la lista para reintentar
+    try { const k = claveNuevos(b.code), prev = JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify(prev.concat(b.participantes))); } catch (err) {}
+    panel('<div class="verif mal"><b>No se pudieron agregar ' + b.participantes.length + ' persona(s) a ' + esc(b.code) + '.</b><br>' + esc((e.detail && e.detail.error) || '') + '</div>' +
+      '<p class="ayuda">Sus datos y firmas siguen en este celular: abre «Agregar personal» de ese ATS y toca Guardar otra vez.</p><div class="acciones-tareas"><button type="button" class="btn" data-cerrar>Entendido</button></div>');
+    return;
+  }
   if (b && b.action === 'cerrarAts') {
     panel('<div class="verif mal"><b>El cierre pendiente de ' + esc(b.code) + ' no se pudo enviar.</b><br>' + esc((e.detail && e.detail.error) || '') + '</div>' +
       '<p class="ayuda">Lo diligenciado sigue en este celular: búscalo en ☰ Menú → Cerrar un ATS e inténtalo de nuevo.</p><div class="acciones-tareas"><button type="button" class="btn" data-cerrar>Entendido</button></div>');
@@ -1744,6 +1762,12 @@ async function guardarPersonal() {
   if (faltas.length) {
     panel('<h3>Antes de guardar:</h3><ul>' + faltas.map((x) => '<li>' + esc(x) + '</li>').join('') + '</ul><div class="acciones-tareas"><button type="button" class="btn" data-cerrar>Completar</button></div>');
     return;
+  }
+  // v190: quien llega tarde también tiene que estar habilitado (misma regla que el ATS y los permisos)
+  if (typeof Habilitacion !== 'undefined' && Habilitacion.exigir) {
+    const exc = await Habilitacion.exigir(listos.map((p) => ({ cc: p.cedula, nombre: ((p.nombres || '') + ' ' + (p.apellidos || '')).trim() })), contextoHabAts(),
+        { hasta: (atsRef.cab || {}).hasta || '', que: 'No se puede agregar' });
+    if (exc === null) return;
   }
   const body = { action: 'agregarParticipantes', token: PORTAL_CONFIG.API_TOKEN, clave: claveEnlace || undefined,
                  opId: 'atsp-' + Date.now() + '-' + Math.random().toString(36).slice(2), code: atsRef.code, participantes: listos };

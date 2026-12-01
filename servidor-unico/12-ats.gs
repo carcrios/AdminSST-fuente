@@ -200,6 +200,24 @@ function borrarFilasDe_(sheet, code) {
   }
 }
 
+/** v190: escribe la versión nueva del contenido y SOLO después borra la anterior (antes se borraba primero:
+ *  si la escritura fallaba por un corte o el libro lleno, el ATS se perdía). */
+function reemplazarTrozos_(datos, code, json, ahora) {
+  const viejas = filasPorValor_(datos, 1, code);
+  const trozos = trocear_(code, json);
+  datos.getRange(datos.getLastRow() + 1, 1, trozos.length, 4)
+    .setValues(filaSegura_(trozos.map(function (t) { return [code, t.key, "'" + t.texto, ahora]; })));
+  SpreadsheetApp.flush();
+  viejas.sort(function (a, b) { return b - a; });
+  let i = 0;
+  while (i < viejas.length) {
+    let inicio = viejas[i], cuantas = 1;
+    while (i + cuantas < viejas.length && viejas[i + cuantas] === inicio - 1) { inicio--; cuantas++; }
+    datos.deleteRows(inicio, cuantas);
+    i += cuantas;
+  }
+}
+
 /* ================= BITÁCORA ================= */
 
 function registrarEvento_(code, accion, resultado, detalle, opId, version, resumen) {
@@ -343,7 +361,9 @@ function resumir_(ats) {
     // v148: el auditor ve en la hoja si el ATS quedó incompleto (peligros sin control, participantes o firmas finales sin firmar)
     pendientes: (function () {
       const f = [];
-      const sinCtl = tareas.reduce(function (a, t) { return a + (t.peligros || []).filter(function (p) { return !(p.controles || []).length && !texto_(p.control || p.controlesOtro).trim(); }).length; }, 0);
+      const sinCtl = tareas.reduce(function (a, t) { return a + (t.peligros || []).filter(function (p) { return !(Array.isArray(p.ctrls) && p.ctrls.some(function (c) { return c
+          && c.on; })) && !(Array.isArray(p.extra) && p.extra.length) && !(p.controles || []).length && !texto_(p.control || p.controlesOtro).trim(); }).length; }, 0);
+          // v190: igual que filasPeligros_ (ctrls marcados y extra)
       if (sinCtl) f.push(sinCtl + ' peligro(s) sin control');
       const sinF = part.filter(function (p) { return !firmado(p.firma); }).length; if (sinF) f.push(sinF + ' participante(s) sin firma');
       ['lider', 'jefe', 'sst'].forEach(function (k) { if (!firmado(((ats.firmas || {})[k] || {}).firma)) f.push('falta firma ' + k); });
@@ -395,7 +415,10 @@ function selloSecreto_() {
 }
 function selloHex_(b) { return b.map(function (x) { return ((x < 0 ? x + 256 : x).toString(16)).padStart(2, '0'); }).join(''); }
 function selloCodigo_(s) { return selloHex_(Utilities.computeHmacSha256Signature([s.huella, s.fecha, s.usuario, s.equipo, s.gps, s.ref].join('|'), selloSecreto_())); }
-function selloValido_(s, huella) { return !!(s && typeof s === 'object' && s.huella === huella && s.codigo === selloCodigo_(s)); }
+// v190: el sello vale solo para el registro donde se puso (no se puede trasladar a otro) y se compara en tiempo constante
+function selloValido_(s, huella, ref) { return !!(s && typeof s === 'object' && s.huella === huella && selloIgual_(s.codigo, selloCodigo_(s)) && (ref === undefined || !s.ref || s.ref === ref)); }
+function selloIgual_(a, b) { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i)
+    || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 function ctxSello_(body, usuario, ref) {
   const d = (body && body._disp && typeof body._disp === 'object') ? body._disp : {}, g = d.gps || {};
   const gps = isFinite(g.lat) && isFinite(g.lon) && g.lat !== null && g.lon !== null ? Number(g.lat).toFixed(5) + ',' + Number(g.lon).toFixed(5) + (isFinite(g.prec) && g.prec !== null ? ' ±' + Math.round(g.prec) + ' m' : '') : '';
@@ -410,7 +433,7 @@ function sellarFirmas_(obj, ctx, prof) {
     if (/_sello$/.test(k) || k === '_disp') return;
     if (typeof v === 'string' && v.indexOf('data:image') === 0 && /firma|sig/i.test(k)) {
       const huella = selloHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, v));
-      if (selloValido_(obj[k + '_sello'], huella)) return;
+      if (selloValido_(obj[k + '_sello'], huella, ctx.ref)) return;
       const s = { fecha: new Date().toISOString(), usuario: ctx.usuario, equipo: ctx.equipo, gps: ctx.gps, ref: ctx.ref, huella: huella };
       s.codigo = selloCodigo_(s); obj[k + '_sello'] = s; n++;
     } else if (v && typeof v === 'object') n += sellarFirmas_(v, ctx, prof + 1);
@@ -504,10 +527,7 @@ function doPost(e) {
 
     // 2) Contenido, troceado. Se reemplaza la versión anterior completa.
     const datos = getDatosSheet_();
-    borrarFilasDe_(datos, code);
-    const trozos = trocear_(code, JSON.stringify(sinFirmas));
-    datos.getRange(datos.getLastRow() + 1, 1, trozos.length, 4)
-      .setValues(filaSegura_(trozos.map(function (t) { return [code, t.key, "'" + t.texto, ahora]; })));
+    reemplazarTrozos_(datos, code, JSON.stringify(sinFirmas), ahora);   // v190: primero escribe, después borra lo viejo
 
     // 3) Peligros para indicadores.
     const hp = getPeligrosSheet_();
@@ -612,10 +632,7 @@ function agregarParticipantes_(body) {
     actual.version = version;
 
     guardarFirmas_(code, mapaFirmas);
-    borrarFilasDe_(datos, code);
-    const trozos = trocear_(code, JSON.stringify(actual));
-    datos.getRange(datos.getLastRow() + 1, 1, trozos.length, 4)
-      .setValues(filaSegura_(trozos.map(function (t) { return [code, t.key, "'" + t.texto, ahora]; })));
+    reemplazarTrozos_(datos, code, JSON.stringify(actual), ahora);   // v190: primero escribe, después borra lo viejo
 
     const r = resumir_(actual);
     sheet.getRange(filas[0], 1, 1, 16).setValues(filaSegura_([[code, version, prev[2], prev[3], prev[4], prev[5], prev[6], prev[7],
@@ -694,10 +711,7 @@ function cerrarAts_(body) {
     actual.version = version;
 
     guardarFirmas_(code, mapaFirmas);
-    borrarFilasDe_(datos, code);
-    const trozos = trocear_(code, JSON.stringify(actual));
-    datos.getRange(datos.getLastRow() + 1, 1, trozos.length, 4)
-      .setValues(filaSegura_(trozos.map(function (t) { return [code, t.key, "'" + t.texto, ahora]; })));
+    reemplazarTrozos_(datos, code, JSON.stringify(actual), ahora);   // v190: primero escribe, después borra lo viejo
 
     // Primero la versión y la fecha; el estado al final: si algo falla antes,
     // el ATS no aparece como cerrado sin tener su cierre escrito.

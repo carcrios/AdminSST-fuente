@@ -11,6 +11,7 @@ let rows = [], tab = 'matriz', anioCrono = Number(UI.hoy().slice(0, 4)), hashAbi
 const F = { q: '', tipo: '', clas: '', estado: 'activos', crit: false, verCerrados: false };
 const prov = ()=> rows.filter((x)=> x.tipo === 'proveedor');
 const esSst = ()=> { try { return !Sesion.modo() || !Sesion.yo() || ['admin', 'sst'].indexOf(Sesion.rol()) !== -1; } catch (e) { return true; } };
+const baseNit = (n)=> P.validarNit(n).base || String(n || '').replace(/\D/g, '');
 const pctTxt = (v)=> (v === '' || v == null || isNaN(Number(v)) ? '—' : String(Math.round(Number(v) * 10) / 10).replace('.', ',') + ' %');
 const num = (v)=> (v === '' || v == null ? '' : Number(v));
 const dinero = (v)=> (v === '' || v == null ? '—' : '$ ' + Number(v).toLocaleString('es-CO'));
@@ -174,7 +175,7 @@ function recalcular(v){
   const ev = (v.evaluaciones || []).slice().sort(porFecha), u = ev[ev.length - 1];
   v.fechasEval = ev.map((x)=> x.fecha);
   if (u) {
-    v.fechaEvaluacion = u.fecha; v.puntaje = Math.round(u.pct); v.resultado = u.clasificacion;
+    v.fechaEvaluacion = u.fecha; v.puntaje = Math.round(u.pct * 10) / 10;   /* v190: con un decimal (79,6 % no se muestra como 80 % si clasifica por debajo) */ v.resultado = u.clasificacion;
     v.tipoEval = u.tipo === 'Inicial' ? 'Evaluación inicial' : 'Reevaluación ' + String(u.tipoReev || '').toLowerCase();
     v.proximaEvaluacion = P.proxima(u.fecha, u.clasificacion, v.critico === true);
     v.sstPct = u.cal && u.cal[0] ? u.cal[0] * 20 : '';
@@ -237,7 +238,7 @@ function editar(d0){
   $('eCorreo').addEventListener('click', async ()=> { const t = P.plantillaCorreo(base(), EMPRESA.nombre || '', ''); try { await navigator.clipboard.writeText(t); UI.toast('✓ Correo copiado: pégalo en tu correo o WhatsApp.'); } catch (e) { UI.modal('<h3>Correo para pedir los documentos</h3><textarea style="width:100%;min-height:300px;">' + esc(t) + '</textarea><button type="button" class="btn ghost" data-cerrar>Cerrar</button>'); } });
   $('eOk').addEventListener('click', async ()=> {
     const v = (id)=> ($(id) ? $(id).value.trim() : ''), c = codigo(), nit = P.validarNit(v('eNit'));
-    const otroNit = nit.base && prov().find((x)=> x.id !== d.id && String(x.resumen.nit || '').replace(/\D/g, '').slice(0, nit.base.length) === nit.base);
+    const otroNit = nit.base && prov().find((x)=> x.id !== d.id && baseNit(x.resumen.nit) === nit.base);   // v190: NIT completo sin dígito de verificación (antes por prefijo)
     const reglas = [
       { el: $('eNom'), etiqueta: 'Razón social', error: ()=> Valida.texto(v('eNom'), 3) },
       { el: $('eNit'), etiqueta: 'NIT', error: ()=> nit.error || (otroNit ? 'ya está registrado: ' + otroNit.resumen.nombre : '') },
@@ -634,7 +635,7 @@ function pdfCronograma(anio, fs){
     '<table><tr><td style="height:40px;vertical-align:bottom;width:50%;"><div style="border-top:1px solid #000;padding-top:2px;">Elaboró (Compras)</div></td><td class="u-abajo"><div style="border-top:1px solid #000;padding-top:2px;">Aprobó (Gerencia General)</div></td></tr></table>'], true);
 }
 function descargarCSV(nombre, filas){
-  const c = (t)=> { t = String(t == null ? '' : t); return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const c = (t)=> { t = String(t == null ? '' : t); if (/^[=+\-@\t\r]/.test(t) && !/^[-+]?\d[\d.,]*$/.test(t)) t = "'" + t; return /[";\n]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + filas.map((f)=> f.map(c).join(';')).join('\n')], { type: 'text/csv;charset=utf-8' }));
   a.download = nombre; document.body.appendChild(a); a.click(); setTimeout(()=> { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
@@ -882,7 +883,7 @@ function etapaSeleccion(c){
   const p = PR.d, el = elegidaDe(p), s = p.seleccion = p.seleccion || {};
   if (!el) { c.innerHTML = '<div class="aviso amar">Primero elige el proveedor en el cuadro comparativo (etapa 2).</div>'; return; }
   if (!s.contacto && el.contacto) s.contacto = el.contacto; if (!s.correo && el.correo) s.correo = el.correo; if (!s.telefono && el.telefono) s.telefono = el.telefono;
-  const base = P.validarNit(el.nit).base, ya = base && prov().find((x)=> String(x.resumen.nit || '').replace(/\D/g, '').slice(0, base.length) === base);
+  const base = P.validarNit(el.nit).base, ya = base && prov().find((x)=> baseNit(x.resumen.nit) === base);
   s.proveedorExistente = ya ? ya.id : '';
   c.innerHTML = '<div class="card"><h2>' + esc(el.nombre) + '</h2><div class="dato"><span>NIT</span><b>' + esc(P.validarNit(el.nit).texto || el.nit || '') + '</b></div><div class="dato"><span>Valor</span><b>' + dinero(el.valor) + '</b></div>' +
       '<div class="dato"><span>Entrega</span><b>' + esc(el.plazo) + ' días</b></div><div class="dato"><span>Garantía</span><b>' + esc(el.garantia) + ' meses</b></div>' +

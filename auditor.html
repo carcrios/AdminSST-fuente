@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ScV3eP6P5OqZ3cU4rJLHmbpLxdaez23FiNgSsPW4x3I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-0fsV4CiFb+YqsNjqDwM9Y8WSkaccqxu/IGx7yzT7uRI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Consulta del auditor · Portal SSTA</title>
@@ -45,6 +45,8 @@
 /* v162 · Página del auditor: entra con el enlace que le dio la empresa (sin usuario), ve solo los módulos permitidos,
    no puede cambiar nada y cada consulta queda en la bitácora con su nombre. */
 const $ = (id)=> document.getElementById(id), A = new URLSearchParams(location.search).get('a') || '';
+// v190: el enlace del auditor no queda a la vista en la barra de direcciones (ni en el historial al compartir pantalla)
+try { if (A) history.replaceState(null, '', location.pathname); } catch (e) {}
 const NOMBRE = { trabajador: 'Personal habilitado', induccion: 'Inducciones', inspeccion: 'Inspecciones', equipo: 'Equipos', proginsp: 'Programa de inspecciones', reporte: 'Reportes e investigaciones', accion: 'Plan de acción',
   plananual: 'Plan anual', mes: 'Indicadores del mes', politica: 'Política y objetivos', peligro: 'Matriz de peligros', revmatriz: 'Revisiones de la matriz', legal: 'Matriz legal', comite: 'Comités', reunion: 'Actas de reunión',
   entrega: 'Entregas de EPP', eppcargo: 'Matriz de EPP', emergencia: 'Plan de emergencias', simulacro: 'Simulacros', documento: 'Listado maestro', auditoria: 'Auditorías', revision: 'Revisión por la dirección', evid0312: 'Evidencias 0312', contratista: 'Contratistas', proveedor: 'Proveedores' };
@@ -64,19 +66,21 @@ async function iniciar(){
 async function abrir(t){
   tipo = t; $('auTabs').querySelectorAll('[data-t]').forEach((b)=> { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t); });
   $('auLista').innerHTML = '<div class="empty">Cargando…</div>';
-  const r = await q({ action: 'list', tipo: t }); filas = (r.rows || []).sort((a, b)=> String(b.fecha || '').localeCompare(String(a.fecha || ''))); pintar();
+  let r; try { r = await q({ action: 'list', tipo: t }); } catch (e) { r = { ok: false, error: 'Sin señal: no se pudo cargar.' }; }
+  if (!r || r.ok === false) { $('auLista').innerHTML = '<div class="aviso mal">' + esc((r && r.error) || 'No se pudo cargar.') + '</div>'; return; }
+  filas = (r.rows || []).sort((a, b)=> String(b.fecha || '').localeCompare(String(a.fecha || ''))); pintar();
 }
 function pintar(){
   const s = UI.norm($('auQ').value).trim(), l = filas.filter((x)=> !s || UI.norm([x.titulo, x.estado, x.fecha, JSON.stringify(x.resumen)].join(' ')).includes(s));
-  $('auLista').innerHTML = l.length ? '<ul class="au-l">' + l.slice(0, 300).map((x)=> '<li><button type="button" data-id="' + esc(x.id) + '"><div class="t">' + esc(x.titulo || x.id) + '</div><div class="m">' + esc([x.id, UI.corta(String(x.fecha || '').slice(0, 10)), x.estado].filter(Boolean).join(' · ')) + '</div></button><div data-det></div></li>').join('') + '</ul>' : '<div class="empty">Sin registros.</div>';
+  $('auLista').innerHTML = l.length ? '<ul class="au-l">' + l.slice(0, 300).map((x)=> '<li><button type="button" data-id="' + esc(x.id) + '"><div class="t">' + esc(x.titulo || x.id) + '</div><div class="m">' + esc([x.id, UI.corta(String(x.fecha || '').slice(0, 10)), x.estado].filter(Boolean).join(' · ')) + '</div></button><div data-det></div></li>').join('') + '</ul>' + (l.length > 300 ? '<p class="ayuda">Se muestran 300 de ' + l.length + '. Usa el buscador para encontrar los demás.</p>' : '') : '<div class="empty">Sin registros.</div>';   // v190: avisa si se recorta
 }
 document.addEventListener('click', async (e)=> {
   const b = e.target.closest('.au-l [data-id]'); if (!b) return; const box = b.parentElement.querySelector('[data-det]');
   if (box.innerHTML) { box.innerHTML = ''; return; }
   box.innerHTML = '<div class="empty">Abriendo…</div>';
-  const r = await q({ action: 'doc', id: b.dataset.id }); if (!r.ok) { box.innerHTML = '<div class="aviso mal">' + esc(r.error || '') + '</div>'; return; }
+  let r; try { r = await q({ action: 'doc', id: b.dataset.id }); } catch (er) { r = { ok: false, error: 'Sin señal.' }; } if (!r || !r.ok) { box.innerHTML = '<div class="aviso mal">' + esc(r.error || '') + '</div>'; return; }
   const d = r.doc || {}, plano = (v)=> Array.isArray(v) ? v.map(plano).filter(Boolean).join(' · ') : v && typeof v === 'object' ? Object.keys(v).map((k)=> k + ': ' + plano(v[k])).join('; ') : String(v == null ? '' : v);
-  box.innerHTML = '<dl class="au-d">' + Object.keys(d).filter((k)=> !/firma|foto|imagen|^adjuntos$|sello|^_/.test(k)).map((k)=> { const v = plano(d[k]); return v && !/^data:/.test(v) ? '<dt>' + esc(k) + '</dt><dd>' + esc(v.slice(0, 600)) + '</dd>' : ''; }).join('') + '</dl>';
+  box.innerHTML = '<dl class="au-d">' + Object.keys(d).filter((k)=> !/firma|foto|imagen|^adjuntos$|sello|^_/.test(k)).map((k)=> { const v = plano(d[k]); return v && !/^data:/.test(v) ? '<dt>' + esc(k) + '</dt><dd>' + esc(v.slice(0, 600)) + (v.length > 600 ? ' … (texto recortado)' : '') + '</dd>' : ''; }).join('') + '</dl>' + ((d.adjuntos || []).length ? '<p class="ayuda">Tiene ' + d.adjuntos.length + ' adjunto(s) y las firmas en el registro original: pídelos a la empresa si los necesitas.</p>' : '');
 });
 iniciar();
 </script>

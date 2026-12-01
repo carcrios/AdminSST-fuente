@@ -90,26 +90,29 @@
   }
   btn.addEventListener('click', formulario);
 
+  const programadas = {};
   // ✓ Hecha (en el calendario o en la lista de la semana)
   document.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-hecha]');
     if (!b) return;
     e.preventDefault();
     b.disabled = true;
-    const r = await SGSST.enviar({ action: 'parche', tipo: 'tarea', id: b.dataset.hecha, campos: { estado: 'HECHA', hechaEl: hoyISO() } });
+    let r;
+    try { r = await SGSST.enviar({ action: 'parche', tipo: 'tarea', id: b.dataset.hecha, campos: { estado: 'HECHA', hechaEl: hoyISO() } }); } catch (er) { r = { ok: false,
+        error: 'Sin conexión.' }; }   // v190
     if (!r.ok) {
       b.disabled = false;
       if (typeof UI !== 'undefined' && UI.toast) UI.toast(r.error || 'No se pudo marcar.', 'mal');
       return;
     }
     if (typeof UI !== 'undefined' && UI.toast) UI.toast('✓ Hecha');
+    if (programadas[b.dataset.hecha]) { clearTimeout(programadas[b.dataset.hecha]); programadas[b.dataset.hecha] = 'hecha'; }   // v190: sin aviso de una tarea ya hecha
     const it = b.closest('.p-item');
     if (it) it.remove();
     setTimeout(otraVez, 400);
   });
 
   // Aviso en pantalla a la hora de la tarea (si el portal está abierto)
-  const programadas = {};
   document.addEventListener('ssta-pend', () => {
     const p = window.__sstaPend || {},
       hoy = p.hoy || hoyISO();

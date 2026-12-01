@@ -33,7 +33,7 @@ const PLAN_SUGERIDO = (function () {
     add('rev-matriz', 'Planear', 'Actualizar la matriz de peligros con participación de los trabajadores', 'Peligros', [1], 'Se actualiza al menos una vez al año (estándares 4.1.1 y 4.1.2).', { auto: 'revmatriz' });
     add('politica', 'Planear', 'Revisar la política y los objetivos del SG-SST', 'Documental', [1], 'La política se revisa cada año (estándar 2.1.1).');
     if (g >= 21) add('matriz-legal', 'Planear', 'Actualizar la matriz legal', 'Documental', [1, 7], 'Estándar 2.7.1 y normas nuevas del semestre.');
-    add('autoevaluacion', 'Planear', 'Autoevaluación de estándares mínimos (Res. 0312)', 'Auditoría', [1], grupoTxt);
+    add('autoevaluacion', 'Planear', 'Autoevaluación de estándares mínimos (Res. 0312)', 'Auditoría', [12], grupoTxt);   // v190: al cierre del año (diciembre), no en enero
     if (g >= 21) add('sociodemografico', 'Planear', 'Actualizar el perfil sociodemográfico y el diagnóstico de condiciones de salud', 'Salud', [2], 'Estándar 3.1.1.');
     // ── Hacer: personas
     add('induccion', 'Hacer', 'Inducción y reinducción en SST', 'Capacitación', [2], 'Estándar 1.2.2: a todos los trabajadores, con registro.', { metaPersonas: trab || '', auto: 'induccion' });
@@ -47,7 +47,13 @@ const PLAN_SUGERIDO = (function () {
     if (conCopasst) add('copasst', 'Hacer', 'Reunión mensual del COPASST', 'Comité', T, (trab ? trab + ' trabajadores: ' : '') + 'COPASST con reunión mensual (Res. 2013 de 1986).', { auto: 'copasst', responsable: 'Presidente del COPASST' });
     else add('vigia', 'Hacer', 'Seguimiento del Vigía de SST a inspecciones, reportes y acciones', 'Comité', TRIM, 'Con menos de 10 trabajadores el SG-SST tiene Vigía de SST.');
     if (g >= 60) add('cap-copasst', 'Hacer', 'Capacitación del ' + (conCopasst ? 'COPASST' : 'Vigía de SST') + ' para cumplir sus funciones', 'Capacitación', [2], 'Estándar 1.1.7.');
-    add('convivencia', 'Hacer', 'Reunión ordinaria del Comité de Convivencia Laboral', 'Comité', TRIM, 'Estándar 1.1.8: comité conformado y funcionando.', { auto: 'convivencia', responsable: 'Presidente del Comité de Convivencia' });
+    add('convivencia', 'Hacer', 'Reunión ordinaria mensual del Comité de Convivencia Laboral', 'Comité', T,
+        'Estándar 1.1.8 y Res. 3461 de 2025: reunión ordinaria cada mes (antes trimestral).', { auto: 'convivencia', responsable: 'Presidente del Comité de Convivencia' });
+    // v190: Ley 2365 de 2024 y Decreto 1040 de 2026 — política, protocolo y formación contra el acoso y la violencia en el trabajo
+    add('acoso-politica', 'Planear', 'Revisar y divulgar la política y el protocolo de prevención del acoso laboral, el acoso sexual y la violencia en el trabajo', 'Documental',
+        [2], 'Ley 2365 de 2024 y Dec. 1040 de 2026 (Cap. 8 del Dec. 1072): política, protocolo y reglamento interno actualizados.');
+    add('acoso-capacitacion', 'Hacer', 'Capacitación en prevención del acoso y la violencia laboral (directivos, talento humano y Comité de Convivencia)', 'Capacitación', [5],
+        'Dec. 1040 de 2026: formación y actualización periódica.');
     add('inspecciones', 'Hacer', 'Inspecciones planeadas (cronograma de inspecciones)', 'Inspección', T, 'Estándar 4.2.4: con participación del COPASST o vigía.', { auto: 'inspecciones' });
     // ── Hacer: según los peligros de la matriz
     const P = ctx.peligros || [];
@@ -101,8 +107,10 @@ const PLAN_SUGERIDO = (function () {
     Actuar: { que: 'Corregir y mejorar', ej: 'Acciones correctivas, preventivas y de mejora (también las que salen de la auditoría y de la revisión por la dirección).' }
   };
   /* Tipos de actividad y la fase en que suelen ir. «Otro» deja escribir el tipo. */
-  const TIPOS = ['Capacitación', 'Inspección', 'Comité', 'Salud', 'Emergencias', 'Peligros', 'EPP', 'Documental', 'Indicadores', 'Auditoría', 'Mejora'];
-  const TIPO_CICLO = { 'Capacitación': 'Hacer', 'Inspección': 'Hacer', 'Comité': 'Hacer', 'Salud': 'Hacer', 'Emergencias': 'Hacer', 'EPP': 'Hacer', 'Peligros': 'Planear', 'Documental': 'Planear', 'Indicadores': 'Verificar', 'Auditoría': 'Verificar', 'Mejora': 'Actuar' };
+  const TIPOS = ['Capacitación', 'Inspección', 'Comité', 'Salud', 'Emergencias', 'Peligros', 'EPP', 'Documental', 'Indicadores', 'Auditoría', 'Mejora', 'Seguridad vial',
+      'Contratistas'];   // v190: sin tipos huérfanos
+  const TIPO_CICLO = { 'Capacitación': 'Hacer', 'Inspección': 'Hacer', 'Comité': 'Hacer', 'Salud': 'Hacer', 'Emergencias': 'Hacer', 'EPP': 'Hacer', 'Peligros': 'Planear',
+      'Documental': 'Planear', 'Indicadores': 'Verificar', 'Auditoría': 'Verificar', 'Mejora': 'Actuar', 'Seguridad vial': 'Hacer', 'Contratistas': 'Hacer' };
   /* Cómo se da por cumplida: con un registro del portal (la clave) o la marca quien la hace (''). */
   const AUTO = [['inspecciones', 'Inspecciones registradas en el portal'], ['copasst', 'Acta de reunión ordinaria del COPASST'], ['convivencia', 'Acta de reunión ordinaria del Comité de Convivencia'],
     ['charlas', 'Asistencia a charlas (planillas firmadas)'], ['induccion', 'Inducciones y reinducciones registradas'], ['simulacro', 'Simulacro registrado'], ['auditoria', 'Auditoría cerrada'],

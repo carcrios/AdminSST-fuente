@@ -247,13 +247,13 @@ function pintarCosto(d){
       '<tr><td>Tiempo de otras personas</td><td class="n">' + pesos(x.tiempos) + '</td></tr><tr><td>Materiales, equipos y daños</td><td class="n">' + pesos(x.materiales) + '</td></tr>' +
       '<tr><td><b>Costo del accidente</b></td><td class="n"><b>' + pesos(x.costo) + '</b></td></tr><tr><td>Menos reembolso</td><td class="n">' + pesos(x.reembolso) +
         '</td></tr><tr><td><b>Pérdida total</b></td><td class="n"><b>' + pesos(x.perdida) + '</b></td></tr></table>'; };
-  caja.addEventListener('input', res); res();
+  caja.oninput = res; res();   // v190: un solo oyente (antes se sumaba uno cada vez que se pintaba)
   $('cOk').addEventListener('click', async ()=> { const o = leerC(), x = calcularCosto(o, d.diasIncapacidad); o.total = Math.round(x.perdida); o.costo = Math.round(x.costo);
     await parche({ costo: o }, '✓ Costo guardado: ' + pesos(x.perdida)); });
 }
 /** Edad en el rango del Excel («31 - 35») a la fecha del accidente. */
 function rangoEdad(nac, f){ if (!nac || !f) return ''; const e = Math.floor((Date.parse(f) - Date.parse(nac)) / (365.25 * 864e5)); if (!(e > 0)) return '';
-  const a = Math.floor((e - 1) / 5) * 5 + 1; return e < 18 ? 'Menor de 18' : a + ' - ' + (a + 4); }
+  const a = Math.floor((e - 1) / 5) * 5 + 1; return e < 18 ? 'Menor de 18' : e <= 20 ? '18 - 20' : a + ' - ' + (a + 4); }   // v190: sin rangos que se cruzan
 let histDocs = null, histAnio = '';
 async function pintarHistorialAT(q){
   const at = filas.filter((x)=> x.resumen.clase === AT).sort((a, b)=> String(b.resumen.fecha).localeCompare(String(a.resumen.fecha)));
@@ -309,7 +309,8 @@ function excelATEL(filasH){
       ['Cliente / centro', 'cliente'], ['Tipo de lesión', 'lesion'],
     ['Parte del cuerpo afectada', 'parte'], ['Agente', 'agente'], ['Mecanismo', 'mecanismo'], ['Factores personales', 'fPersonales'], ['Factores de trabajo', 'fTrabajo'],
       ['Actos subestándar', 'actos'], ['Condiciones subestándar', 'condiciones'], ['Costo del accidente', 'costo']];
-  const cel = (v)=> { const t = String(v == null ? '' : v).replace(/\r?\n/g, ' '); return /[;"]/.test(t) ? '"' + t.replace(/"/g, '""') + '"' : t; };
+  const cel = (v)=> { let t = String(v == null ? '' : v).replace(/\r?\n/g, ' '); if (/^[=+\-@\t\r]/.test(t) && !/^[-+]?\d[\d.,]*$/.test(t)) t = "'" + t; return /[;"]/.test(t) ? '"'
+      + t.replace(/"/g, '""') + '"' : t; };
   const csv = '﻿' + [cols.map((c)=> c[0]).join(';')].concat(filasH.slice().reverse().map((f, i)=> cols.map(([, k])=> cel(k ? f[k] : i + 1)).join(';'))).join('\r\n');
   const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'Detalle-ATEL_' + (histAnio || 'todos') + '.csv';
   document.body.appendChild(a); a.click(); setTimeout(()=> { URL.revokeObjectURL(a.href); a.remove(); }, 3000);
@@ -456,7 +457,9 @@ $('btnEnviar').addEventListener('click', async ()=>{
   if (clase === AT) {
     doc.lesionado = { nombre: $('lNombre').value.trim(), cedula: $('lCedula').value.trim(), cargo: $('lCargo').value.trim(), parteCuerpo: $('lParte').value,
       tipoLesion: $('lTipo').value, mecanismo: $('lMecanismo').value, agente: $('lAgente').value, atencion: $('lAtencion').value };
-    doc.grave = $('lGrave').checked; doc.mortal = $('lMortal').checked; doc.diasIncapacidad = 0; doc.diasCargados = 0; doc.furat = { radicado: false };
+    doc.grave = $('lGrave').checked; doc.mortal = $('lMortal').checked; doc.diasIncapacidad = 0; doc.diasCargados = 0;
+    // v190: los datos del FURAT van dentro del reporte (así no se pierden si se envía sin señal); el PDF se adjunta al llegar
+    doc.furat = furatPdfPend ? { radicado: !!(furatPdfPend.fecha || furatPdfPend.numero), fecha: furatPdfPend.fecha, numero: furatPdfPend.numero } : { radicado: false };
   }
   if (clase === AT || clase === 'Incidente') doc.investigacion = { estado: 'PENDIENTE' };
   if (!anonimo) try { localStorage.setItem('ssta-reporta', doc.reportadoPor); } catch (e) {}
@@ -464,7 +467,8 @@ $('btnEnviar').addEventListener('click', async ()=>{
   const id = SGSST.nuevoId('REP');
   $('btnEnviar').disabled = true; msg.textContent = 'Enviando…';
   const res = { clase, categoria: doc.categoria || '', fecha: doc.fecha, hora: doc.hora, lugar: doc.lugar, centro: doc.centro, descripcion: doc.descripcion.slice(0, 160), potencial: doc.potencial,
-    reportadoPor: anonimo ? 'Anónimo' : doc.reportadoPor, lesionado: doc.lesionado ? doc.lesionado.nombre : '', fotos: doc.fotos.length, furat: { radicado: false }, investigacion: doc.investigacion || {}, mortal: !!doc.mortal, grave: !!doc.grave };
+    reportadoPor: anonimo ? 'Anónimo' : doc.reportadoPor, lesionado: doc.lesionado ? doc.lesionado.nombre : '', fotos: doc.fotos.length, furat: doc.furat || { radicado: false },
+        investigacion: doc.investigacion || {}, mortal: !!doc.mortal, grave: !!doc.grave };
   const r = await SGSST.enviar({ action:'guardar', tipo:'reporte', id, doc }, { estado: doc.estado, fecha: doc.fecha, resumen: res });
   $('btnEnviar').disabled = false;
   if (!r.ok) { msg.textContent = Errores.texto('envió', r); return; }
@@ -480,9 +484,12 @@ $('btnEnviar').addEventListener('click', async ()=>{
     return;
   }
   actual = Object.assign({ id, version: r.version || 1 }, doc);
+  if (furatPdfPend && clase === AT && r.enCola) {   // v190: sin señal el PDF no viaja en la cola: se avisa para adjuntarlo después
+    furatPdfPend = null;
+    await Dialogo.avisar('El accidente quedó guardado con los datos del FURAT, pero el PDF no se puede adjuntar sin señal. Cuando vuelva la conexión, ábrelo y usa «Subir el FURAT (PDF)».');
+  }
   if (furatPdfPend && clase === AT && !r.enCola) {   // v181: el accidente se registró desde el FURAT
     const fp = furatPdfPend; furatPdfPend = null;
-    await parche({ furat: { radicado: !!(fp.fecha || fp.numero), fecha: fp.fecha, numero: fp.numero } }, '✓');
     if (await adjuntarFurat(id, fp.f)) UI.toast('✓ Accidente registrado con su FURAT adjunto. Sigue con la investigación.');
   }
   pintarDetalle();
@@ -577,6 +584,9 @@ function pintarDetalle(){
       let carg = +$('fCargados').value || 0; if (mortal && !carg) carg = 6000;
       const campos = { furat: { radicado: !!fecha, fecha, numero: $('fNumero').value.trim() }, diasIncapacidad: +$('fDias').value || 0, diasCargados: carg, grave, mortal };
       if ($('mtFecha')) { campos.mintrabajo = { fecha: $('mtFecha').value, radicado: $('mtRad').value.trim() }; campos.remisionArl = { fecha: $('raFecha').value, radicado: $('raRad').value.trim() }; }
+      // v190: si cambian los días de incapacidad, el costo guardado se recalcula (antes quedaba con los días viejos)
+      if (d.costo && campos.diasIncapacidad !== (Number(d.diasIncapacidad) || 0)) { const x = calcularCosto(d.costo, campos.diasIncapacidad); campos.costo = Object.assign({},
+          d.costo, { total: Math.round(x.perdida), costo: Math.round(x.costo) }); }
       await parche(campos, '✓ Guardado');
     });
   } else $('dFurat').hidden = true;
@@ -613,7 +623,7 @@ async function parche(campos, ok){
   $('msgDet').textContent = 'Guardando…';
   const r = await SGSST.enviar({ action:'parche', tipo:'reporte', id: actual.id, campos });
   if (!r.ok) { $('msgDet').textContent = Errores.texto('guardó', r); return false; }
-  Object.assign(actual, campos);
+  Object.assign(actual, campos); if (histDocs) delete histDocs[actual.id];   // v190: el historial vuelve a leer este registro
   const i = filas.findIndex((x)=> x.id === actual.id);
   if (i !== -1 && r.resumen) { filas[i].resumen = r.resumen; filas[i].estado = r.estado || filas[i].estado; }
   else if (i !== -1) { Object.assign(filas[i].resumen, campos); if (campos.estado) filas[i].estado = campos.estado; }
@@ -642,7 +652,8 @@ $('btnCerrarRep').addEventListener('click', async ()=>{
     if (actual.clase === AT && !(actual.furat || {}).fecha) f.push('el FURAT radicado ante la ARL');
     if (inv.estado !== 'CERRADA') f.push('terminar la investigación');
     if (!acciones.length) f.push('al menos una acción en el plan de acción');
-    const vencidas = acciones.filter((a)=> a.estado !== 'CERRADA' && a.fechaCompromiso && a.fechaCompromiso < UI.hoy()).length;
+    const fc = (a)=> (a.resumen || {}).fechaCompromiso || a.fechaCompromiso || '';   // v190: la fecha está en el resumen (antes nunca bloqueaba)
+    const vencidas = acciones.filter((a)=> a.estado !== 'CERRADA' && fc(a) && fc(a) < UI.hoy()).length;
     if (vencidas) f.push('cerrar o reprogramar ' + vencidas + ' acción(es) vencida(s)');
     if (f.length) { await Dialogo.avisar('Para cerrar este ' + (actual.clase === AT ? 'accidente' : 'incidente') + ' falta: ' + f.join(', ') + '.'); return; }
   }
@@ -719,8 +730,9 @@ async function verificacionPrevia(){
         (def.apto && /restricci/i.test(r.apto || '') ? ' · apto con restricciones (revisa su ficha)' : '') + '.');
     });
     const rm = t.restr;
-    const afecta = rm && ctx.some((c)=> rm.para.indexOf(c) !== -1 || rm.para.indexOf('todo') !== -1);
-    if (rm && (rm.para || []).length && (!rm.hasta || rm.hasta >= fa)) fila(afecta ? false : null, 'Restricción médica', 'Tenía restricción para: ' + rm.para.join(', ') +
+    const para = (rm && Array.isArray(rm.para)) ? rm.para : [];   // v190: sin «para» no se cae
+    const afecta = rm && ctx.some((c)=> para.indexOf(c) !== -1 || para.indexOf('todo') !== -1);
+    if (rm && para.length && (!rm.hasta || rm.hasta >= fa)) fila(afecta ? false : null, 'Restricción médica', 'Tenía restricción para: ' + para.join(', ') +
       (rm.hasta ? ' (hasta el ' + UI.corta(rm.hasta) + ')' : '') + '.');
   }
   caja.innerHTML = '<div class="empty">Revisando el EPP entregado…</div>';
@@ -1005,6 +1017,7 @@ function leerFurat(){
   if (!$('iFuratCard').querySelector('[data-fur]')) return (actual.investigacion || {}).furat || null;   // aún no se pintó: no se borra lo guardado
   const f = {};
   $('iFuratCard').querySelectorAll('[data-fur]').forEach((x)=> { f[x.dataset.fur] = x.dataset.multi != null ? [...x.querySelectorAll('input:checked')].map((c)=> c.value) : x.value.trim(); });
+  f.respFirma = UI.firma('padResp') || ((actual.investigacion || {}).furat || {}).respFirma || null;   // v190: antes no se guardaba
   f.testigos = [...$('iTestigos').querySelectorAll('.testigo')].map((d)=> ({ nombre: d.querySelector('.tNom').value.trim(), firma: UI.firma(d.dataset.pad) || null, doc: d.querySelector('.tDoc').value.trim(), cargo: d.querySelector('.tCargo').value.trim(), declaracion: d.querySelector('.tDecl').value.trim() })).filter((x)=> x.nombre);
   return f;
 }
@@ -1181,7 +1194,7 @@ const pdfB64 = (f)=> new Promise((ok, mal)=> {
   const fr = new FileReader(); fr.onload = ()=> ok(String(fr.result).split(',')[1]); fr.onerror = ()=> mal(fr.error); fr.readAsDataURL(f); });
 async function leerFuratPdf(f){
   UI.toast('Leyendo el FURAT…');
-  try { return LectorExamen.furat(await LectorExamen.textoPdf(f), LISTAS); } catch (e) { UI.toast('No pude leer ese PDF: ' + e.message, 'mal'); return null; }
+  try { return LectorExamen.furat(await LectorExamen.textoPdf(f, { marcas: true }), LISTAS); } catch (e) { UI.toast('No pude leer ese PDF: ' + e.message, 'mal'); return null; }
 }
 // v186: lo que se leyó del PDF, a la vista, para que se note qué trajo y qué falta
 const ROT_FURAT = { numero: 'Radicado', fechaRadicado: 'Fecha de radicado', fecha: 'Fecha del accidente', hora: 'Hora', nombre: 'Accidentado',

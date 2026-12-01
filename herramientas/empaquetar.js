@@ -80,6 +80,12 @@ function sitioParaSubir(raiz, destino) {
     if (d.isDirectory()) { copiar(o, path.join(t2b, d.name)); continue; }   // v181: 2-archivos pasó de 100: los .js en 2, lo demás en 2b
     const dest = d.name === 'empresa.js' || d.name === 'manifest.json' ? t3
       : d.name.endsWith('.html') ? t1 : d.name.endsWith('.js') ? t2 : t2b;
+    if (d.name === 'sw.js') {
+      // v190: el sitio del cliente no lleva los archivos del proveedor: tampoco se piden al instalar (antes eran 404 en cada instalación)
+      const txt = fs.readFileSync(o, 'utf8').split('\n').filter((l) => ![...SOLO_PROVEEDOR].some((f) => l.trim() === "'./" + f + "',")).join('\n');
+      fs.writeFileSync(path.join(dest, d.name), txt);
+      continue;
+    }
     fs.copyFileSync(o, path.join(dest, d.name));
   }
   const cuenta = (d) => { let n = 0; for (const x of fs.readdirSync(d, { withFileTypes: true })) n += x.isDirectory() ? cuenta(path.join(d, x.name)) : 1; return n; };

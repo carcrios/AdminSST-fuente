@@ -28,7 +28,11 @@ const LectorExamen = (function () {
     if (m) return m[3] + '-' + dos(MESES[m[2]]) + '-' + dos(+m[1]);
     return '';
   }
-  const DIAG = /\b[A-TV-Z]\d{2}(\.\d{1,2})?\b|diagnost|impresion diagnost|enfermedad|patolog|cie-?10|cie 10|antecedente|hallazgo clinic|dx\b/i;
+  // v190: el código CIE-10 se busca en MAYÚSCULAS y suelto (no «m10» ni el «F-008» de un código de formato), y solo si
+  // va con su nombre («J45 Asma», «M54.5 - Lumbago») o con palabras de diagnóstico; antes cualquier «m10» bloqueaba un certificado limpio.
+  const CIE = /(?:^|[\s:(;,])([A-TV-Z]\d{2}(?:\.\d{1,2})?)(?=\s*(?:[-–:]\s*)?[A-ZÁÉÍÓÚÑa-záéíóúñ]{4,})/;
+  const DIAG_TXT = /diagnost|impresion diagnost|enfermedad|patolog|cie-?10|cie 10|antecedente|hallazgo clinic|\bdx\b/i;
+  const DIAG = { test: (t) => DIAG_TXT.test(t) || (CIE.test(t) && !/\b(formato|codigo|version|ssta|rev\.?)\b/i.test(t)) };
   /** ¿La línea es un rótulo nuevo? («Concepto:», o un título en MAYÚSCULAS solo en su línea). */
   const esRotulo = (x) =>
     (/^\s*[A-ZÁÉÍÓÚÑ][A-Za-zÁÉÍÓÚÑáéíóúñ /]{2,40}:/.test(x) && !/^\s*[-•*·]/.test(x)) ||
@@ -390,7 +394,10 @@ const LectorExamen = (function () {
   }
 
   /** Saca el texto de un PDF con pdf.js (se carga solo cuando se usa). */
-  async function textoPdf(archivo) {
+  /** v190: opciones.paginas (máximo de páginas; 6 por defecto, 40 para los informes de condiciones de salud de la IPS)
+   *  y opciones.marcas (buscar círculos marcados dibujando la página: solo el FURAT; consume mucha memoria en celulares). */
+  async function textoPdf(archivo, opciones) {
+    opciones = opciones || {};
     if (typeof pdfjsLib === 'undefined') {
       await new Promise((ok, mal) => {
         const s = document.createElement('script');
@@ -406,7 +413,7 @@ const LectorExamen = (function () {
     let pares = '';
     const filas = [],
       marcas = [];
-    for (let p = 1; p <= Math.min(pdf.numPages, 6); p++) {
+    for (let p = 1; p <= Math.min(pdf.numPages, opciones.paginas || 6); p++) {
       const pg = await pdf.getPage(p),
         c = await pg.getTextContent();
       // Formularios rellenables: el dato está en el campo, no en el texto
@@ -422,7 +429,7 @@ const LectorExamen = (function () {
         });
       } catch (e) {}
       ordenarCeldas(c.items, p).forEach((f) => filas.push(f));
-      try {
+      if (opciones.marcas) try {
         (await marcasPagina(pg, p)).forEach((m) => marcas.push(m));
       } catch (e) {}
     }

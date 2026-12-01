@@ -17,7 +17,7 @@
      la versión más nueva del formulario cuando hay señal).
    ============================================================ */
 
-const CACHE_NAME = 'ssta-portal-v189';
+const CACHE_NAME = 'ssta-portal-v190';
 
 const PAGES = [
   './',
@@ -179,7 +179,14 @@ const RESTO = APP_SHELL.filter((u) => NUCLEO.indexOf(u) === -1 && !/og\.png$|ico
 function datosBaratos() { const c = self.navigator && self.navigator.connection; return !!c && !c.saveData && (c.type === 'wifi' || c.type === 'ethernet'); }
 // v145: siempre la copia nueva del servidor (no la de la caché HTTP del navegador), para no guardar un archivo viejo toda la versión.
 const fresco = (url) => new Request(url, { cache: 'reload' });
-function guardarTodos(lista) { return caches.open(CACHE_NAME).then((cache) => Promise.all(lista.map((url) => cache.match(url).then((ya) => ya || fetch(fresco(url)).then((r) => { if (r && r.ok) return cache.put(url, r); })).catch(() => {})))); }
+// v190: de a 5 archivos a la vez (antes más de 100 descargas al tiempo ahogaban los celulares sencillos y los datos móviles)
+function guardarTodos(lista) {
+  return caches.open(CACHE_NAME).then(async (cache) => {
+    for (let i = 0; i < lista.length; i += 5) {
+      await Promise.all(lista.slice(i, i + 5).map((url) => cache.match(url).then((ya) => ya || fetch(fresco(url)).then((r) => { if (r && r.ok) return cache.put(url, r); })).catch(() => {})));
+    }
+  });
+}
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

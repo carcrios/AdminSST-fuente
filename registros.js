@@ -70,6 +70,15 @@ const Registros = (function () {
       m.el.querySelector('[data-cerrar]').insertAdjacentElement('beforebegin', UI.botonHistorial(d0.id, o.titulo));
     }
     if (o.alAbrir) o.alAbrir(m.el, pref);
+    // v190: «Cancelar» con cambios sin guardar pregunta antes de descartar lo escrito
+    const foto = () => [...m.el.querySelectorAll('input,select,textarea')].map((x) => (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)).join('\u0001');
+    setTimeout(() => { const inicial = foto();
+      m.el.addEventListener('click', async (e) => {
+        const c = e.target.closest('[data-cerrar]'); if (!c || c.dataset.ok) return;
+        if (foto() === inicial) return;
+        e.stopPropagation(); e.preventDefault();
+        if (await Dialogo.confirmar('Tienes cambios sin guardar. ¿Descartarlos y cerrar?')) m.cerrar();
+      }, true); }, 60);
     const msg = m.el.querySelector('[data-msg]');
     m.el.querySelector('[data-guardar]').addEventListener('click', async () => {
       const v = Object.assign({}, o.datos || {}, leer(o.campos, m.el, pref));
@@ -103,7 +112,15 @@ const Registros = (function () {
   }
   /** Abre el documento completo; si tiene cambios sin enviar desde este equipo, avisa. */
   async function abrir(id) {
-    if (SGSST._lsGet('ssta-sgsst-pend', {})[id]) { UI.toast('Este registro tiene cambios sin enviar desde este equipo. Ábrelo cuando se envíen.', 'mal'); return null; }
+    if (SGSST._lsGet('ssta-sgsst-pend', {})[id]) {
+      // v190: un botón para enviarlos ya (antes solo un aviso)
+      if (navigator.onLine && typeof Outbox !== 'undefined' && await Dialogo.confirmar('Este registro tiene cambios sin enviar desde este equipo. ¿Enviarlos ahora?')) {
+        try { await Outbox.flush(); } catch (e) {}
+        if (!SGSST._lsGet('ssta-sgsst-pend', {})[id]) return abrir(id);
+        UI.toast('Aún no se pudieron enviar. Revisa la señal o mira los pendientes en Estado.', 'mal');
+      } else UI.toast('Este registro tiene cambios sin enviar desde este equipo. Ábrelo cuando se envíen.', 'mal');
+      return null;
+    }
     const d = await SGSST.doc(id);
     if (!d) { UI.toast('No se pudo abrir (¿sin señal?).', 'mal'); return null; }
     delete d.nuevo;   // un registro guardado nunca es nuevo (se edita con su versión)

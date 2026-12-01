@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-32jVZCmxq6hzd5aWqOLIUk3nekg5Bsm//vV+TFQ7iO8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Re8kqnI1Vwmq6nef24r/N/JJuOEAOhEPmy4Vx8YyHjw='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Gestión de la salud · Portal SSTA</title>
@@ -65,7 +65,7 @@ details.norma ul{margin:8px 0 0;padding-left:18px;} details.norma li{margin-bott
     <button type="button" data-tab="reintegro">Reintegro <span class="n" id="nRei">0</span></button>
   </div>
   <div id="panel"><div class="empty">Cargando…</div></div>
-  <div class="version-portal">Portal SSTA · versión v189</div>
+  <div class="version-portal">Portal SSTA · versión v190</div>
 </div>
 </div>
 <script src="dialogo.js"></script>
@@ -667,7 +667,7 @@ function pintarPerfil(panel){
   $('leerPerf').addEventListener('click', ()=> $('fPerf').click());
   $('fPerf').addEventListener('change', async (e)=> { const f = e.target.files[0]; e.target.value = ''; if (!f) return;
     UI.toast('Leyendo el informe…');
-    let r; try { r = LectorExamen.condiciones(await LectorExamen.textoPdf(f)); } catch (er) { UI.toast('No pude leer ese PDF: ' + er.message, 'mal'); return; }
+    let r; try { r = LectorExamen.condiciones(await LectorExamen.textoPdf(f, { paginas: 40 })); } catch (er) { UI.toast('No pude leer ese PDF: ' + er.message, 'mal'); return; }
     const anio = String(r.campos.anio || UI.hoy().slice(0, 4)), id = 'PER-' + anio, ya = l.find((x)=> x.id === id);
     const base = ya ? await Registros.abrir(id) : { id, nuevo: true };
     if (!base) return;

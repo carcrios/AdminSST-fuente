@@ -24,7 +24,7 @@ const Valida = (function () {
     const s = limpiarCedula(v);
     if (!s) return 'falta';
     if (!/^\d+$/.test(s)) return 'solo números, sin letras';
-    if (s.length < 6 || s.length > 10) return 'debe tener de 6 a 10 dígitos (tiene ' + s.length + ')';
+    if (s.length < 5 || s.length > 10) return 'debe tener de 5 a 10 dígitos (tiene ' + s.length + ')';   // v190: cédulas antiguas de 5 dígitos
     if (/^(\d)\1+$/.test(s)) return 'no parece una cédula real';
     return '';
   }
@@ -51,7 +51,7 @@ const Valida = (function () {
     const s = txt(v);
     if (!s) return 'falta';
     if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return 'no es una fecha válida';
-    const d = new Date(s + 'T12:00:00');
+    const d = new Date(Date.UTC(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10))));   // v190: sin mezclar hora local y UTC
     if (isNaN(d) || d.toISOString().slice(0, 10) !== s) return 'no es una fecha válida';
     const a = Number(s.slice(0, 4)); if (a < 1950 || a > 2100) return 'el año no es válido';
     return '';
@@ -91,7 +91,9 @@ const Valida = (function () {
   function marcar(el, msg) {
     if (!el) return; estilos();
     el.classList.add('v-falta'); el.setAttribute('aria-invalid', 'true');
-    if (msg) { const m = document.createElement('div'); m.className = 'v-msg'; m.textContent = msg; el.insertAdjacentElement('afterend', m); }
+    // v190: el mensaje se anuncia (role=alert) y queda ligado al campo (aria-describedby)
+    if (msg) { const m = document.createElement('div'); m.className = 'v-msg'; m.setAttribute('role', 'alert'); m.id = 'vm' + Math.random().toString(36).slice(2, 8);
+        m.textContent = msg; el.insertAdjacentElement('afterend', m); el.setAttribute('aria-describedby', m.id); }
     const quitar = () => { el.classList.remove('v-falta'); el.removeAttribute('aria-invalid'); const n = el.nextElementSibling; if (n && n.classList.contains('v-msg')) n.remove(); };
     el.addEventListener(el.classList.contains('chips') ? 'click' : 'input', quitar, { once: true });
     if (el.tagName === 'SELECT') el.addEventListener('change', quitar, { once: true });
@@ -128,7 +130,8 @@ const Valida = (function () {
   /* ══ Capa automática (todas las páginas) ══ */
   const etiquetaDe = (el) => { const f = el.closest('.field, label, .grid2 > div, td'); const l = f && (f.tagName === 'LABEL' ? f : f.querySelector('label')); return txt((l && l.textContent) || el.getAttribute('aria-label') || el.placeholder || el.id || ''); };
   const pista = (el) => (etiquetaDe(el) + ' ' + (el.id || '') + ' ' + (el.name || '') + ' ' + (el.placeholder || '')).toLowerCase();
-  function correoMal(v) { return txt(v).split(/[,;\s]+/).filter(Boolean).find((c) => !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]{2,}$/.test(c)); }
+  function correoMal(v) { return txt(v).split(/[,;\s]+/).filter(Boolean).find((c) => !/^[^\s@,;]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i.test(c) || /@-|-\.|\.\.|@\./.test(c));
+      }   // v190: a@.com.co ya no pasa
   /** «Otro»: la opción abre un campo para escribir; lo escrito queda como opción elegida (select.value = texto). */
   function otro(sel) {
     if (!sel || sel.dataset.vOtro || sel.multiple || sel.hasAttribute('data-sin-otro')) return;
@@ -192,7 +195,13 @@ const Valida = (function () {
     }
     if (!/^(text|tel|search|)$/.test(t)) return;
     if (/buscar|filtr/.test(q)) return;
-    if (/c[eé]dula|n[uú]mero de documento|documento de identidad|n[uú]m\.? de identificaci|\bc\.c\b/.test(q) && !/nombre/.test(q)) {
+    // v190: «documento de identidad» o «número de documento» sin decir cédula admite CE, PPT, PEP y pasaporte (letras y números)
+    if (/n[uú]mero de documento|documento de identidad|n[uú]m\.? de identificaci/.test(q) && !/c[eé]dula|\bc\.c\b|nombre/.test(q)) {
+      el.addEventListener('input', () => { const c = el.value.toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 15); if (c !== el.value) el.value = c; });
+      el.addEventListener('blur', () => { const v = el.value.trim(); mostrarError(el, !v ? '' : /^\d+$/.test(v) ? cedula(v) : /^[A-Z0-9-]{4,15}$/.test(v) ? '' : 'documento no válido'); });
+      return;
+    }
+    if (/c[eé]dula|\bc\.c\b/.test(q) && !/nombre/.test(q)) {
       soloDigitos(el, 10);
       el.addEventListener('blur', () => { mostrarError(el, el.value ? cedula(el.value) : ''); });
       return;
@@ -200,7 +209,9 @@ const Valida = (function () {
     if (/\bnit\b/.test(q) && !/nombre|raz[oó]n/.test(q)) {
       el.setAttribute('inputmode', 'numeric');
       el.addEventListener('input', () => { const c = el.value.replace(/[^\d.-]/g, ''); if (c !== el.value) el.value = c; });
-      el.addEventListener('blur', () => { const s = el.value.replace(/\./g, ''); mostrarError(el, s && !/^\d{5,12}(-\d)?$/.test(s) ? 'NIT con dígitos y, si quieres, el de verificación (900123456-7)' : ''); });
+      // v190: si trae dígito de verificación, se comprueba con el cálculo de la DIAN
+      el.addEventListener('blur', () => { const s = el.value.replace(/\./g, ''); const e = s ? nit(s) : ''; mostrarError(el, !s ? '' : !/^\d{5,12}(-\d)?$/.test(s)
+          ? 'NIT con dígitos y, si quieres, el de verificación (900123456-7)' : /^falta el dígito/.test(e) ? '' : e); });
       return;
     }
     if (t === 'tel' || /tel[eé]fono|celular|whats/.test(q)) {

@@ -3,6 +3,70 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v190 — Todas las correcciones de las revisiones externas: confidencialidad, campo, cifras, norma y accesibilidad
+
+**Requiere volver a desplegar el servidor (Portal-SSTA.gs).** Lo más importante de las cuatro revisiones:
+
+**Confidencialidad y seguridad**
+- **Comité de Convivencia (Res. 3461 de 2025):** sus actas ya no salen por el enlace de firma, los adjuntos ni el historial a
+  quien no es del comité o SST; sus **compromisos** del plan de acción también son reservados; **no van al paquete de
+  auditoría**. Un usuario con rol «comité» **sin comités marcados ya no entra** a Convivencia (márcale «Convivencia» en
+  Usuarios a quien sí debe entrar).
+- **Contacto de emergencia sin usuario**: sigue sirviendo para la ambulancia, pero con tope (15 consultas y 6 cédulas que no
+  existen cada 10 minutos): ya no se pueden barrer cédulas para sacar RH y EPS.
+- Un usuario «consulta» que crea un reporte o una inducción pasa por la misma limpieza que quien no tiene usuario.
+- Firma de actas con enlace: no en actas cerradas; sin cédula en la lista hay que escribir el nombre igual; máximo 60.
+- **Claves con «pimienta»** (HMAC con un secreto del servidor): si alguien se lleva la hoja Usuarios no puede probar claves.
+  Las viejas siguen sirviendo y se cambian solas al entrar.
+- Comparaciones en tiempo constante en enlaces, sellos, firmas del proveedor y códigos; códigos y claves con aleatorio
+  criptográfico; tope de intentos al código de administrador; la cuenta se bloquea con 10 fallos (antes 20).
+- **La licencia también se cumple en el servidor**: a los 60 días de vencida queda en solo lectura (antes solo en el navegador).
+- El sello de una firma ya no se puede trasladar a otro registro (permisos, ATS, EPP, asistencia, personal).
+- **CSV sin fórmulas** (=, +, −, @) en todas las descargas.
+- Paquete del cliente, carpeta de auditoría y exportación ya no frenan la operación (salieron del candado); el portal del
+  contratista y la vigilancia escriben con candado; la bitácora se rota con candado y el archivo queda protegido.
+- La vigilancia solo consulta servidores de Apps Script (antes cualquier https) y escribe solo si algo cambió.
+- Un .zip con conceptos médicos nunca queda con enlace público.
+- Respaldo semanal a una **carpeta de Drive de otra cuenta** (propiedad RESPALDO_CARPETA) en vez del correo.
+- Hábeas data: no se marca respondida sin anotar cómo se verificó la identidad; «vencida» solo si tiene fecha.
+
+**Campo**
+- **Investigación: la firma del responsable del informe ahora sí se guarda.**
+- **No se cierra un accidente con acciones vencidas** (la revisión nunca bloqueaba).
+- FURAT sin señal: los datos van dentro del reporte y avisa que el PDF se sube después.
+- **Permisos: ampliar, suspender, reanudar y entregar turno funcionan sin señal** (quedan en cola). La **entrega de turno
+  lleva la firma de quien entrega y de quien recibe**. «✓ Todo cumple» se puede apagar por empresa (Configurar empresa).
+- Espacio confinado no abre sin lecturas de gases aunque falte el dato; trabajo en caliente ya no se confunde con confinado.
+- ATS: primero escribe y después borra (no se pierde con un corte); varios guardados sin señal ya no chocan; quien llega
+  tarde también debe estar habilitado; sus firmas no se pierden si el envío falla; «hasta» no puede ser antes de «desde».
+- **MEDEVAC**: los números #888, #322, *123 funcionan y se separan varios números; el hospital, la ambulancia y la ARL de cada
+  sede quedan en el celular para verlos sin señal; no queda a la vista la ficha de otra persona.
+- Costo del accidente: se recalcula al cambiar los días; inspecciones: el botón no queda bloqueado si algo falla y el
+  botiquín vencido cuenta aunque no se escriba la cantidad; preoperacional: no deja «Sí, se puede usar» con puntos en «Malo».
+
+**Cifras y norma**
+- **Severidad**: un accidente nuevo cuenta aunque la persona tuviera ausencias viejas. El informe mensual da **los mismos días
+  perdidos que Indicadores** (prórrogas y 6.000 por AT mortal), corta el mes en su último día real y en hora de Colombia.
+- **Convivencia mensual** (Res. 3461 de 2025) en el plan sugerido, el normograma y las alertas; 2 representantes por parte
+  solo con **más** de 20 trabajadores; los invitados no cuentan para el quórum; el periodo dura 2 años exactos; actas de 100 en adelante.
+- **Decreto 1040 de 2026** en la matriz legal base y en el plan sugerido (política, protocolo y capacitación contra el acoso).
+- Estándares 0312: un documento del kit con la revisión vencida ya no da «cumple»; la evidencia a mano necesita estado y
+  justificación; lo reservado de salud no baja el porcentaje de quien no lo ve. Autoevaluación sugerida en diciembre.
+- Normograma: sin exámenes no es «ok»; los indicadores no cambian con el buscador. Proveedores: puntaje con un decimal y
+  NIT completo. Presupuesto: gasto sin presupuesto se marca. Frases de indicadores con buena concordancia.
+
+**Pantallas y accesibilidad**
+- Diálogos: Enter sobre «Cancelar» cancela; Escape cierra solo el de encima.
+- Los formularios preguntan antes de descartar lo escrito y ofrecen **enviar lo pendiente** en un toque.
+- Validaciones: NIT con dígito de verificación, CE / PPT / pasaporte con letras, cédulas de 5 dígitos, correos mal escritos.
+- Importar desde Excel: documentos extranjeros y botón para **detener** una carga grande.
+- Lector de PDF: hasta 40 páginas en el informe de la IPS; las marcas del FURAT solo en el FURAT (menos memoria); un «m10» o
+  un código de formato ya no bloquean un certificado de aptitud limpio.
+- Verificar QR: dice «auténtico pero VENCIDO»; auditor: el enlace no queda en la barra; portal del contratista: no se cuelga
+  y achica las fotos grandes; estado: espacio usado en el celular; pantalla de planta: se apaga si revocan el enlace.
+- El celular descarga el sitio de a 5 archivos; el sitio del cliente ya no pide los archivos del proveedor.
+- **Errores de los celulares, anónimos, llegan a la consola del proveedor** (solo mensaje, página y versión).
+
 ## v189 — Tablero con gráficas, arranque rápido de empresa nueva y ayuda con IA para redactar
 
 - **Tablero de la gerencia con gráficas**: accidentes de trabajo de los últimos 12 meses, avance del plan de acción

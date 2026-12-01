@@ -82,7 +82,8 @@ const PermisoCore = (function () {
       const h4 = document.createElement('h4');
       h4.className = 'cat-cab';
       h4.innerHTML = '<span class="cat-nombre"></span><span class="cat-avance"></span>' +
-        '<button type="button" class="cat-todo">✓ Todo ' + esc(states_[0].label) + '</button>';
+        // v190: la empresa puede prohibir el marcado en bloque (clientes de alto riesgo: «sinTodoCumple» en empresa.js)
+        (typeof EMPRESA !== 'undefined' && EMPRESA.sinTodoCumple ? '' : '<button type="button" class="cat-todo">✓ Todo ' + esc(states_[0].label) + '</button>');
       h4.querySelector('.cat-nombre').textContent = cat.cat;
       catDiv.appendChild(h4);
       cat.items.forEach((text) => {
@@ -99,7 +100,7 @@ const PermisoCore = (function () {
       /* "Todo C / Todo SÍ": en listas de 40+ preguntas casi todas cumplen.
          Marca SOLO las que no tienen respuesta (un NA ya puesto no se toca) y
          pide confirmar que se verificaron: es una declaración, no un trámite. */
-      h4.querySelector('.cat-todo').addEventListener('click', async () => {
+      if (h4.querySelector('.cat-todo')) h4.querySelector('.cat-todo').addEventListener('click', async () => {
         if (locked) return;
         // v148: lo crítico (tensión, gases, rescate, extintor…) no se marca en bloque: se verifica uno por uno.
         const pendientes = [...catDiv.querySelectorAll('.check-item:not(.critico)')].filter((r) => !r.querySelector('button[aria-pressed="true"]'));
@@ -113,7 +114,7 @@ const PermisoCore = (function () {
         const av = h4.querySelector('.cat-avance');
         av.textContent = hechas + '/' + filas.length;
         av.classList.toggle('completo', hechas === filas.length);
-        h4.querySelector('.cat-todo').hidden = hechas === filas.length;
+        if (h4.querySelector('.cat-todo')) h4.querySelector('.cat-todo').hidden = hechas === filas.length;
       };
       catDiv.addEventListener('click', () => setTimeout(pintarAvance, 0));
       catDiv._pintarAvance = pintarAvance;
@@ -322,11 +323,6 @@ const PermisoCore = (function () {
      categoría (como checklistGroups), sino intercaladas a mano dentro de las
      secciones del formulario junto con fechas, campos de texto, etc. — el
      caso de Alturas. Se activa con cfg.freeformYN = true. */
-  function keyFromText(prefix, text) {
-    let hash = 0;
-    for (let i = 0; i < text.length; i++) hash = ((hash << 5) - hash + text.charCodeAt(i)) | 0;
-    return prefix + '_' + Math.abs(hash).toString(36);
-  }
   function ynGroupKey(group, idx) {
     const label = group.previousElementSibling;
     const texto = label ? label.textContent.trim() : null;
@@ -908,8 +904,9 @@ const PermisoCore = (function () {
     }
     inputEl.addEventListener('input', abrir);
     inputEl.addEventListener('focus', abrir);
-    inputEl.addEventListener('blur', () => setTimeout(cerrar, 150));
-    window.addEventListener('scroll', cerrar, true);
+    // v190: el oyente de desplazamiento vive solo mientras el campo tiene el foco (antes se sumaba uno por ejecutante y nunca se quitaba)
+    inputEl.addEventListener('focus', () => window.addEventListener('scroll', cerrar, true));
+    inputEl.addEventListener('blur', () => { setTimeout(cerrar, 150); window.removeEventListener('scroll', cerrar, true); });
   }
 
   /* ================= VALIDACIÓN ================= */
@@ -1404,6 +1401,30 @@ const PermisoCore = (function () {
       (nov.length ? '<ul style="margin:10px 0 0;padding-left:18px;font-size:var(--fs-menor);">' + nov.slice(-8).map((x) => '<li>' + esc(NOM[x.tipo] || x.tipo) + ' · ' + esc(String(x.en || '').slice(0, 16).replace('T', ' ')) + (x.hasta ? ' · hasta ' + esc(x.hasta) : '') + (x.quien ? ' · ' + esc(x.quien) : '') + (x.nota ? ' — ' + esc(x.nota) : '') + '</li>').join('') + '</ul>' : '');
     caja.querySelectorAll('[data-nov]').forEach((b) => { b.onclick = () => registrarNovedad_(b.dataset.nov, data); });
   }
+  /** v190: firma de quien entrega y de quien recibe el turno, en una ventana. Devuelve { entrega, recibe } o null. */
+  function firmasTurno_(entrega, recibe) {
+    return new Promise((fin) => {
+      const ov = document.createElement('div');
+      ov.className = 'dlg-fondo';
+      ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Firmas de la entrega de turno');
+      ov.innerHTML = '<div class="dlg" style="max-width:560px;width:94vw;"><h3>Entrega de turno: firmas</h3>' +
+        '<div class="field"><label>Entrega: ' + esc(entrega) + '</label><canvas class="sigpad" id="turnoEntrega" style="width:100%;height:150px;"></canvas></div>' +
+        '<div class="field"><label>Recibe: ' + esc(recibe) + '</label><canvas class="sigpad" id="turnoRecibe" style="width:100%;height:150px;"></canvas></div>' +
+        '<div class="status" id="turnoMsg" role="alert"></div><div class="fila-btn"><button type="button" class="btn" id="turnoOk">Guardar la entrega</button>' +
+        '<button type="button" class="btn ghost" id="turnoNo">Cancelar</button></div></div>';
+      document.body.appendChild(ov);
+      const m = SignaturePad.createManager();
+      ['turnoEntrega', 'turnoRecibe'].forEach((id) => { const c = document.getElementById(id); const r = window.devicePixelRatio || 1; c.width = c.offsetWidth * r;
+          c.height = 150 * r; c.getContext('2d').scale(r, r); m.setup(c); });
+      const cerrar = (v) => { ov.remove(); fin(v); };
+      ov.querySelector('#turnoNo').onclick = () => cerrar(null);
+      ov.querySelector('#turnoOk').onclick = () => {
+        const a = m.pads.turnoEntrega && m.pads.turnoEntrega.getDataUrl(), b = m.pads.turnoRecibe && m.pads.turnoRecibe.getDataUrl();
+        if (!a || !b) { ov.querySelector('#turnoMsg').textContent = 'Faltan las dos firmas: quien entrega y quien recibe.'; return; }
+        cerrar({ entrega: a, recibe: b });
+      };
+    });
+  }
   async function registrarNovedad_(tipo, data) {
     const n = { tipo };
     // v148: Res. 0491 de 2020 — en espacios confinados no se amplía ni se reanuda sin una lectura de gases reciente y en rango.
@@ -1434,6 +1455,10 @@ const PermisoCore = (function () {
       if (!await Dialogo.confirmar(n.quien + ': ¿revisaste en el sitio las condiciones, los controles y al personal, y aceptas el permiso desde ahora?')) return;
       n.cedula = cc;
       n.nota = (await Dialogo.pedir('Qué se entrega (avance, riesgos pendientes, equipos):', '')) || '';
+      // v190: firman quien entrega y quien recibe (valor probatorio del traspaso de responsabilidad)
+      const f = await firmasTurno_(yo || data.responsableTrabajo || 'Quien entrega', n.quien);
+      if (!f) return;
+      n.entrega = yo || data.responsableTrabajo || ''; n.firmaEntrega = f.entrega; n.firmaRecibe = f.recibe;
     } else {
       n.quien = yo;
       n.nota = (await Dialogo.pedir(tipo === 'suspender' ? 'Motivo de la suspensión (lluvia, tormenta, alarma, condición insegura…):' : '¿Se verificaron de nuevo las condiciones? Anota qué se revisó:', '')) || '';
@@ -1441,15 +1466,22 @@ const PermisoCore = (function () {
     }
     const payload = { action: 'novedad', permitCode: permitCode, novedad: n, opId: permitCode + '-nov-' + Date.now() + '-' + Math.random().toString(36).slice(2), token: PORTAL_CONFIG.API_TOKEN };
     let res;
-    try { const r = await fetchWithRetry(getWebAppUrl(), { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); res = await r.json(); }
-    catch (e) { res = { ok: false, error: 'Sin conexión. Intenta de nuevo cuando tengas señal.' }; }
+    const aLaCola = async () => {   // v190: sin señal la novedad queda en cola y se envía sola (antes se perdía)
+      try { await Outbox.add(getWebAppUrl(), payload); return { ok: true, enCola: true, novedad: Object.assign({ fecha: new Date().toISOString(), pendiente: true }, n) }; }
+      catch (e2) { return { ok: false, error: 'No se pudo guardar en el equipo.' }; }
+    };
+    if (!navigator.onLine) res = await aLaCola();
+    else {
+      try { const r = await fetchWithRetry(getWebAppUrl(), { method: 'POST', body: JSON.stringify(payload), headers: { 'Content-Type': 'text/plain;charset=utf-8' } }); res = await r.json(); }
+      catch (e) { res = await aLaCola(); }
+    }
     if (!res || !res.ok) { await Dialogo.avisar('No se guardó: ' + ((res && res.error) || 'error desconocido')); return; }
     data.novedades = (data.novedades || []).concat([res.novedad || n]);
     if (tipo === 'ampliar') { data.hastaFecha = n.hastaFecha; data.hastaHora = n.hastaHora; }
     if (tipo === 'suspender') data.suspendido = true;
     if (tipo === 'reanudar') data.suspendido = false;
     pintarNovedades_(data);
-    $('footerStatus').textContent = 'Novedad guardada.';
+    $('footerStatus').textContent = res.enCola ? '⏳ Novedad guardada en el equipo: se envía sola al volver la señal.' : 'Novedad guardada.';
   }
 
   /* Rellena la sección de cierre con lo que quedó guardado en la hoja. Antes

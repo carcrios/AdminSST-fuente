@@ -93,14 +93,20 @@ const I18N = (function () {
   let obs = null;
   function vigilar() {
     if (lang !== 'en' || obs || typeof MutationObserver === 'undefined') return;
-    let pend = false;
-    obs = new MutationObserver(() => {
+    // v190: solo se traduce lo que cambió (antes se recorría todo el documento en cada cambio)
+    let pend = false, raices = new Set();
+    obs = new MutationObserver((recs) => {
+      recs.forEach((r) => {
+        if (r.type === 'characterData') { if (r.target.parentElement) raices.add(r.target.parentElement); }
+        else r.addedNodes.forEach((n) => raices.add(n.nodeType === 3 ? n.parentElement : n));
+      });
       if (pend) return;
       pend = true;
       requestAnimationFrame(() => {
         pend = false;
         obs.disconnect();
-        traducir(document.body);
+        const l = [...raices].filter((n) => n && n.isConnected); raices = new Set();
+        l.forEach((n) => { if (n.nodeType === 1) traducir(n); });
         obs.observe(document.body, { childList: true, subtree: true, characterData: true });
       });
     });

@@ -137,6 +137,7 @@ function pintar(d, viejo) {
   $('tvEstado').hidden = false;
   $('tvEstado').textContent = (viejo ? I18N.t('Sin conexión: datos de las') + ' ' : I18N.t('Actualizado a las') + ' ') + hora;
 }
+let sondeo = null;
 async function leer() {
   let r;
   try {
@@ -151,9 +152,13 @@ async function leer() {
     pintar(r, false);
     return;
   }
-  if (r && r.codigoError === 'CLAVE') {
+  if (r && (r.codigoError === 'CLAVE' || r.codigoError === 'PERMISO')) {
+    // v190: enlace cambiado o revocado: se borran las cifras guardadas y se deja de preguntar
     $('tvDias').textContent = '—';
-    $('tvDet').textContent = I18N.t(r.error);
+    $('tvDet').textContent = I18N.t(r.error || 'Este enlace ya no sirve. Pide uno nuevo al área SST.');
+    ['tvRep', 'tvAcc', 'tvIns'].forEach((k) => { if ($(k)) $(k).textContent = '—'; }); ['tvRepD', 'tvAccD'].forEach((k) => { if ($(k)) $(k).textContent = ''; });
+    try { localStorage.removeItem(CACHE); } catch (e) {}
+    if (sondeo) { clearInterval(sondeo); sondeo = null; }
     return;
   }
   try {
@@ -192,7 +197,7 @@ function modoTv() {
   mensaje();
   setInterval(mensaje, 20000);
   leer();
-  setInterval(leer, 5 * 60000);
+  sondeo = setInterval(leer, 5 * 60000);
   despierto();
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') {
@@ -211,7 +216,9 @@ function modoTv() {
     tCur = setTimeout(() => document.body.classList.add('sin-cursor'), 3000);
   });
   // Una vez al día se recarga (toma la versión nueva del portal si la hay).
-  setTimeout(() => location.reload(), 24 * 3600000);
+  // v190: se recarga una vez al día, pero solo con señal (sin señal la recarga dejaba el televisor en una página de error)
+  const recargar = () => { if (navigator.onLine) location.reload(); else setTimeout(recargar, 10 * 60000); };
+  setTimeout(recargar, 24 * 3600000);
 }
 
 if (K) modoTv();

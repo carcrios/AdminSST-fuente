@@ -14,7 +14,8 @@ const $ = UI.$;
 let rows = [];
 const de = (t) => rows.filter((x) => x.tipo === t);
 const pesos = (n) => '$ ' + Math.round(Number(n) || 0).toLocaleString('es-CO');
-const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : 0);
+// v190: gasto en un rubro con $0 presupuestado = más de lo presupuestado (antes salía 0 % y sin alerta)
+const pct = (a, b) => (b > 0 ? Math.round((a / b) * 100) : a > 0 ? 999 : 0);
 const RUBROS_BASE = [
   'Evaluaciones médicas ocupacionales',
   'Elementos de protección personal y dotación',
@@ -115,6 +116,7 @@ function pintar() {
     esperado = String(anio) < h.slice(0, 4) ? 100 : String(anio) > h.slice(0, 4) ? 0 : Math.round((Number(h.slice(5, 7)) / 12) * 100);
   const barra = (e, pr) => {
     const v = pct(e, pr);
+    if (!(pr > 0) && e > 0) return '<div class="pp-barra" role="img" aria-label="Gasto sin presupuesto"><i class="mal" style="width:100%"></i></div>';
     return (
       '<div class="pp-barra" role="img" aria-label="' +
       v +
@@ -130,7 +132,7 @@ function pintar() {
       ? '<div class="aviso mal">Se gastó más de lo presupuestado: ' +
         esc(pesos(tE - tP)) +
         ' por encima. Ajusta el presupuesto y deja la aprobación de la gerencia.</div>'
-      : esperado && pct(tE, tP) + 25 < esperado
+      : esperado && tP > 0 && pct(tE, tP) + 25 < esperado   /* v190: sin presupuesto no hay «subejecución» */
         ? '<div class="aviso alerta">La ejecución va en ' +
           pct(tE, tP) +
           ' % y a esta altura del año debería ir cerca del ' +
@@ -157,8 +159,8 @@ function pintar() {
           '</td><td class="n">' +
           esc(pesos(r.ejecutado)) +
           '<br><small>' +
-          pct(r.ejecutado, r.presupuestado) +
-          ' %</small></td><td class="n ocultar-cel">' +
+          (!(r.presupuestado > 0) && r.ejecutado > 0 ? 'gasto sin presupuesto' : pct(r.ejecutado, r.presupuestado) + ' %') +
+          '</small></td><td class="n ocultar-cel">' +
           esc(pesos(r.presupuestado - r.ejecutado)) +
           '</td></tr>',
       )
@@ -397,8 +399,8 @@ function pdf(anio, p, l, gastos, tP, tE) {
             '</td><td class="a">' +
             esc(pesos(r.ejecutado)) +
             '</td><td class="a">' +
-            pct(r.ejecutado, r.presupuestado) +
-            ' %</td><td class="a">' +
+            (!(r.presupuestado > 0) && r.ejecutado > 0 ? 'Gasto sin presupuesto' : pct(r.ejecutado, r.presupuestado) + ' %') +
+            '</td><td class="a">' +
             esc(pesos(r.presupuestado - r.ejecutado)) +
             '</td></tr>',
         )

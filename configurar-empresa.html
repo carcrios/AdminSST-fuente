@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-48Ess/PhS/JIKjrLipXqIVrcZVCK75B3uTZuH5DTvz8=' 'sha256-lupPwTLPchVKaAXHMJO4YnzP+RccYRQSpxpvopXTs0A=' 'sha256-Mp3LALzUdVjFil6jzujl1G9xGqf3RqtL7cvDe8iZHLA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mP/2kgMiK/K7hni8fS+0lQWNfHc1bjLvt9xqRIqYfe8=' 'sha256-lupPwTLPchVKaAXHMJO4YnzP+RccYRQSpxpvopXTs0A=' 'sha256-Mp3LALzUdVjFil6jzujl1G9xGqf3RqtL7cvDe8iZHLA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Configurar empresa · Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -213,6 +213,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--
     </div>
     <label style="display:flex;gap:9px;align-items:flex-start;font-weight:600;margin-top:12px;"><input type="checkbox" id="cAgro" style="width:20px;height:20px;flex:0 0 auto;"> <span>Es una <b>unidad de producción agropecuaria</b> (con 10 o menos trabajadores permanentes, le aplican 3 estándares, art. 7)</span></label>
     <div id="r0312"></div>
+    <label style="display:flex;gap:9px;align-items:flex-start;font-weight:600;margin-top:12px;"><input type="checkbox" id="cSinTodo" style="width:20px;height:20px;flex:0 0 auto;"> <span>En los permisos de trabajo, <b>no permitir «✓ Todo cumple»</b>: cada pregunta se responde una por una (lo exigen algunos clientes de alto riesgo: petróleo, energía, minería).</span></label>
   </div>
 
   <div class="card" id="cFormatos">
@@ -316,6 +317,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--
     $('cSub').value = 'Sistema de Gestión SST';
   }
   if (E.colorMarca && !nuevaEnMulti) $('cColor').value = E.colorMarca;
+  if ($('cSinTodo')) $('cSinTodo').checked = !!E.sinTodoCumple && !nuevaEnMulti;
   // v113: perfil de la Res. 0312 guardado en la instalación
   if (E.perfil0312 && !esFabrica && !nuevaEnMulti) { $('cTrab').value = E.perfil0312.trabajadores || ''; $('cRiesgo').value = E.perfil0312.claseRiesgo || 'I'; $('cAgro').checked = !!E.perfil0312.agropecuaria; }
   $('cCodigo').value = (ME && E.codigo) || '';
@@ -487,7 +489,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--
     const p0312 = perfil0312();
     return Object.assign(otros, {
       nombre: $('cNombre').value.trim(), nombreCorto: $('cCorto').value.trim().toUpperCase(), nit: $('cNit').value.trim(), licencia: $('cLicencia').value.trim() || undefined, subtitulo: $('cSub').value.trim(),
-      logo: logo || '', colorMarca: $('cColor').value, formatos, modulos,
+      logo: logo || '', colorMarca: $('cColor').value, formatos, modulos, sinTodoCumple: $('cSinTodo').checked || undefined,
       correos: { aprobacionEpp: $('cCorreoEpp').value.trim(), dominio: $('cDominio').value.trim().replace(/^@/, '') },
       privacidad: { correo: $('cPrivCorreo').value.trim(), politica: /^https:\/\//.test($('cPrivPolitica').value.trim()) ? $('cPrivPolitica').value.trim() : '' },
       contactoEpp: { nombre: $('cWaNombre').value.trim(), cargo: '', whatsapp: $('cWaNumero').value.trim() },

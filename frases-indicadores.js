@@ -22,7 +22,10 @@ const FrasesInd = (function () {
       b = num(antes);
     if (a === null || b === null) return null;
     const Nom = nombre.charAt(0).toUpperCase() + nombre.slice(1);
-    if (a === b) return { texto: Nom + ' está igual que ' + contra + ' (' + fmt(a) + ').', tono: 'igual' };
+    // v190: concordancia («las inspecciones están») y contracción («del mes pasado», no «de el mes pasado»)
+    const esta = /^(las|los)\s/i.test(nombre) || /s$/i.test(nombre.split(' ')[0]) ? 'están' : 'está';
+    const deC = /^el\s/i.test(contra) ? 'del ' + contra.slice(3) : 'de ' + contra;
+    if (a === b) return { texto: Nom + ' ' + esta + ' igual que ' + contra + ' (' + fmt(a) + ').', tono: 'igual' };
     if (b === 0) {
       const sube = a > b,
         bien = sube !== menosEsMejor;
@@ -31,9 +34,10 @@ const FrasesInd = (function () {
     const p = Math.round((Math.abs(a - b) / Math.abs(b)) * 100),
       sube = a > b,
       bien = sube !== menosEsMejor;
+    if (p === 0) return { texto: Nom + ' ' + esta + ' casi igual que ' + contra + ' (' + fmt(a) + ' frente a ' + fmt(b) + ').', tono: 'igual' };   // v190: no «0 % por encima»
     if (a === 0 && menosEsMejor) return { texto: Nom + ': 0, frente a ' + fmt(b) + ' ' + contra + '.', tono: 'bien' };
     return {
-      texto: Nom + ' está ' + p + ' % ' + (sube ? 'por encima' : 'por debajo') + ' de ' + contra + ' (' + fmt(a) + ' frente a ' + fmt(b) + ').',
+      texto: Nom + ' ' + esta + ' ' + p + ' % ' + (sube ? 'por encima' : 'por debajo') + ' ' + deC + ' (' + fmt(a) + ' frente a ' + fmt(b) + ').',
       tono: bien ? 'bien' : 'mal',
     };
   }
@@ -41,7 +45,7 @@ const FrasesInd = (function () {
   function diasSinAT(fechasAT, hoy) {
     const l = (fechasAT || [])
       .map((f) => String(f || '').slice(0, 10))
-      .filter((f) => f && f <= hoy)
+      .filter((f) => /^\d{4}-\d{2}-\d{2}$/.test(f) && f <= hoy)   // v190: solo fechas AAAA-MM-DD válidas
       .sort();
     if (!l.length) return null;
     return Math.round((Date.parse(hoy + 'T12:00:00Z') - Date.parse(l[l.length - 1] + 'T12:00:00Z')) / 864e5);

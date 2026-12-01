@@ -47,8 +47,8 @@ const Normograma = (function () {
       return R(r.length + ' reunión(es) del COPASST en 45 días', r.length ? 'ok' : 'mal', 'copasst.html');
     }
     if (/convivencia|1010|3461/.test(t)) {
-      const r = de('reunion').filter((x) => N(x.resumen.comite).includes('convivencia') && String(x.resumen.fecha) >= hace(100));
-      return R(r.length + ' reunión(es) de Convivencia en el trimestre', r.length ? 'ok' : 'mal', 'convivencia.html');
+      const r = de('reunion').filter((x) => N(x.resumen.comite).includes('convivencia') && String(x.resumen.fecha) >= hace(35));   // v190: Res. 3461 de 2025, mensual
+      return R(r.length + ' reunión(es) de Convivencia en el último mes', r.length ? 'ok' : 'mal', 'convivencia.html');
     }
     if (/1401|accidente|156 de 2005|furat/.test(t)) {
       const at = de('reporte').filter((x) => /Accidente|Incidente/.test(x.resumen.clase || '')),
@@ -82,7 +82,7 @@ const Normograma = (function () {
     }
     if (/medic|1843|examen/.test(t))
       return esSst
-        ? R(de('examen').filter((x) => String(x.resumen.fecha) >= hace(365)).length + ' examen(es) en el último año', 'ok', 'salud.html')
+        ? ((n) => R(n + ' examen(es) en el último año', n ? 'ok' : 'mal', 'salud.html'))(de('examen').filter((x) => String(x.resumen.fecha) >= hace(365)).length)   // v190: sin exámenes no es «ok»
         : R('Lo ve SST', '', '');
     if (/psicosocial|2646|2764/.test(t))
       return esSst
@@ -125,7 +125,8 @@ const Normograma = (function () {
   function pintar() {
     const q = N($('ngQ').value),
       solo = $('ngSolo').checked;
-    const l = de('legal')
+    // v190: los indicadores se cuentan sobre las normas vigentes, sin depender de lo escrito en el buscador
+    const base = de('legal')
       .filter((x) => x.resumen.vigente !== 'No')
       .map((x) => {
         const s = x.resumen,
@@ -136,10 +137,10 @@ const Normograma = (function () {
             .trim(),
           cambios = nov.filter((n) => nn.length > 6 && N(n.titulo).includes(nn));
         return { x, s, ev, rev, cambios, atencion: ev[1] === 'mal' || rev || cambios.length || s.cumple === 'No' };
-      })
-      .filter((y) => (!q || N([y.s.norma, y.s.tema, y.s.requisito, y.s.responsable].join(' ')).includes(q)) && (!solo || y.atencion));
-    const todos = de('legal').length,
-      at = l.filter((y) => y.atencion).length;
+      });
+    const l = base.filter((y) => (!q || N([y.s.norma, y.s.tema, y.s.requisito, y.s.responsable].join(' ')).includes(q)) && (!solo || y.atencion));
+    const todos = base.length,
+      at = base.filter((y) => y.atencion).length;
     $('ngK').innerHTML =
       '<div class="fx-s"><div class="n">Requisitos</div><div class="v">' +
       todos +

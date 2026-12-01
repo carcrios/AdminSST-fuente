@@ -1600,7 +1600,7 @@ grupo('Comités y auditorías: cifrado, reglas y pantallas', async () => {
   const cj = leer('comites.js');
   const reglas = new Function('return (' + /const REGLAS = (\{[\s\S]*?\n  \});/.exec(cj)[1] + ');')();
   ok('COPASST: integrantes según Res. 2013 (vigía <10; 1, 2, 3, 4 por parte)', reglas.copasst(8).vigia && reglas.copasst(30).porParte === 1 && reglas.copasst(80).porParte === 2 && reglas.copasst(600).porParte === 3 && reglas.copasst(1500).porParte === 4);
-  ok('Convivencia: integrantes según Res. 3461 de 2025 (1 por parte <20; 2 por parte desde 20; sin suplentes <5)', reglas.convivencia(3).suplentes === false && reglas.convivencia(12).porParte === 1 && reglas.convivencia(20).porParte === 2);
+  ok('Convivencia: integrantes según Res. 3461 de 2025 (1 por parte hasta 20; 2 por parte con más de 20; sin suplentes <5)', reglas.convivencia(3).suplentes === false && reglas.convivencia(12).porParte === 1 && reglas.convivencia(20).porParte === 1 && reglas.convivencia(21).porParte === 2);
   const quorum = new Function('return (' + /  function quorum\(asis\) (\{[\s\S]*?\n  \})/.exec(cj)[0].replace('function quorum(asis)', 'function (asis)') + ');')();
   const A = (rep, cal, s) => ({ representa: rep, calidad: cal, asistio: s });
   ok('quórum: mitad más uno; el suplente reemplaza al principal ausente', quorum([A('Empleador', 'Principal', 'Sí'), A('Empleador', 'Principal', 'No'), A('Trabajadores', 'Principal', 'Sí'), A('Trabajadores', 'Principal', 'No')]).ok === false &&
@@ -1710,7 +1710,7 @@ grupo('Usuarios, adjuntos, respaldo y contratistas (v94): servidor', () => {
   const SA = adm.sesion;
   ok('el código crea el primer administrador y entra de una vez', adm.ok && /^v1\./.test(SA) && adm.yo.rol === 'admin' && adm.yo.usuario === 'carc');
   ok('el código sirve una sola vez', P({ action: 'primerAdmin', codigo, usuario: 'otro', nombre: 'Otro', salt: sal(), pruebaNueva: 'y'.repeat(44) }).ok === false);
-  ok('en la hoja "Usuarios" queda la huella de la prueba, nunca la prueba ni la clave', E.hojas.Usuarios && !todoElTexto().includes(pA) && !todoElTexto().includes('ClaveAdmin2026') && todoElTexto().includes(crypto.createHash('sha256').update(pA).digest('hex')));
+  ok('en la hoja "Usuarios" queda la huella de la prueba, nunca la prueba ni la clave', E.hojas.Usuarios && !todoElTexto().includes(pA) && !todoElTexto().includes('ClaveAdmin2026') && !todoElTexto().includes(crypto.createHash('sha256').update(pA).digest('hex')) && /p1:[\w-]{20,}/.test(todoElTexto()));   // v190: huella con pimienta (HMAC)
 
   // ── Con usuarios: leer y escribir exigen sesión ──
   ok('con usuarios: sin sesión no se lista ni se abre nada (pide entrar)', G({ action: 'list', tipo: 'accion' }).codigoError === 'SESION' && G({ id: 'ACC-1' }).codigoError === 'SESION');
@@ -3113,7 +3113,7 @@ grupo('v146–v147: jornada del supervisor, ISO y RUC', () => {
   const g = leer('backends/backend-sgsst.gs');
   ok('matrices ISO: cinco tipos nuevos en el servidor y su pantalla', ['competencia', 'auditorint', 'calibracion', 'comunicacion', 'retencion'].every((t) => new RegExp('\\n  ' + t + ': \\{ hoja:').test(g)) && /matrices-iso\.html/.test(leer('sw.js')) && /href="matrices-iso\.html"/.test(leer('index.html')));
   ok('calidad: sistema, exclusiones 4.3 y consulta 45001 5.4; matriz legal con otros requisitos; aspectos con ciclo de vida', /k: 'sistema'/.test(leer('calidad.html')) && /exclusionesT/.test(leer('calidad.html')) && /consultaT/.test(leer('calidad.html')) && /tipoRequisito/.test(leer('documental.html')) && /seg\('cicloVida'/.test(leer('ambiental.html')));
-  ok('bloqueo por equipo: 5 fallos bloquean ese equipo; la cuenta entera solo con 20', /'fallo:' \+ u\.usuario \+ ':' \+ disp/.test(g) && /u\.intentos >= \(disp \? 20 : 5\)/.test(g) && /disp \}\);/.test(leer('common.js')));
+  ok('bloqueo por equipo: 5 fallos bloquean ese equipo; la cuenta entera con 10 (v190: antes 20)', /'fallo:' \+ u\.usuario \+ ':' \+ disp/.test(g) && /u\.intentos >= \(disp \? 10 : 5\)/.test(g) && /disp \}\);/.test(leer('common.js')));
   const dlg = leer('dialogo.js'); let verbo; vm.runInNewContext(dlg.match(/function verbo[\s\S]*?\n  \}/)[0] + ';this.v=verbo', (verbo = {}));
   ok('confirmaciones con el verbo de la acción en vez de «Aceptar»', verbo.v('confirmar', '¿Borrar este registro?') === 'Borrar' && verbo.v('confirmar', 'Esto es raro') === 'Sí, continuar' && !/'Aceptar'/.test(dlg));
   ok('instalar.html y la guía dicen lo obligatorio (administrador, RESPALDO_EXTERNO, restauración)', /RESPALDO_EXTERNO/.test(leer('instalar.html')) && /probarRestauracion/.test(leer('instalar.html')) && /RESPALDO_EXTERNO/.test(leer('herramientas/guia/hacer-guia.js')) && /const VERSION = /.test(leer('herramientas/guia/hacer-guia.js')));
@@ -3154,7 +3154,7 @@ grupo('v148: lo que encontraron los 14 revisores por módulo', () => {
   ok('salud: los adjuntos de salud del personal y las incapacidades de un reporte solo para SST; la lesión del AT tampoco', /Este soporte solo lo ven el administrador y SST/.test(g) && /doc\.lesionado = \{ nombre: doc\.lesionado\.nombre/.test(g));
   ok('salud: el celular no guarda copia de las listas de salud, quejas ni buzón', /RESERVADOS: \['examen', 'ausencia', 'perfil', 'sve', 'pvecaso', 'psico', 'preopsalud', 'cliente', 'queja', 'buzon'\]/.test(leer('common.js')));
   ok('comités: quejas y actas de Convivencia solo para su comité y SST; motivo y temas no van a la hoja', /function deConvivencia_/.test(g) && /function actaReservada_/.test(g) && /'convivencia' \? '' : corto_\(d\.motivo/.test(g));
-  ok('comités: inhabilidad bloquea, periodo de 2 años exactos, texto de la extraordinaria', /Falta la declaración de inhabilidad/.test(leer('comites.js')) && /Festivos\.sumarDias\(sumarAnios\(UI\.hoy\(\), 2\), -1\)/.test(leer('comites.js')) && /intervención inmediata/.test(leer('convivencia.html')));
+  ok('comités: inhabilidad bloquea, periodo de 2 años exactos, texto de la extraordinaria', /Falta la declaración de inhabilidad/.test(leer('comites.js')) && /fin: sumarAnios\(UI\.hoy\(\), 2\),/.test(leer('comites.js')) && /intervención inmediata/.test(leer('convivencia.html')));
   // Habilitación
   const ctx = { console, localStorage: { getItem: () => null, setItem() {} }, Date, JSON, Math, String, Object, Array, RegExp, Number, setTimeout };
   vm.createContext(ctx);
@@ -3883,7 +3883,7 @@ grupo('v181: accidentes e investigación a la vista y el FURAT en PDF', () => {
 grupo('v182: empezar el día, paso a paso, cruce al investigar, indicadores que hablan, paquete de auditoría y fotos con GPS', () => {
   const F = require(path.join(RAIZ, 'frases-indicadores.js'));
   const a = F.comparar('tu frecuencia de accidentalidad', 0.82, 1, 'el mismo mes del año pasado', true);
-  ok('indicadores que hablan: «18 % por debajo» y en verde cuando bajar es bueno', /18 % por debajo de el mismo mes/.test(a.texto) && a.tono === 'bien', a.texto);
+  ok('indicadores que hablan: «18 % por debajo» y en verde cuando bajar es bueno', /18 % por debajo del mismo mes/.test(a.texto) && /^Los actos están/.test(F.comparar('los actos', 5, 10, 'el mes pasado', false).texto) && a.tono === 'bien', a.texto);
   const b = F.comparar('los actos y condiciones reportados', 5, 10, 'el mes pasado', false);
   ok('indicadores que hablan: menos reportes es malo (en rojo)', b.tono === 'mal' && /50 % por debajo/.test(b.texto));
   ok('indicadores que hablan: sin dato no hay frase; días sin accidentes', F.comparar('x', null, 3, 'y', true) === null && F.diasSinAT(['2026-10-01', '2026-11-01'], '2026-11-21') === 20);
@@ -3976,6 +3976,78 @@ grupo('v189: tablero con gráficas, arranque rápido e IA para redactar', () => 
   ok('el reporte y la investigación tienen los botones de IA', /IA\.boton\(\$\('nDesc'\)/.test(leer('reportes.app.js')) && /'causas'/.test(leer('reportes.app.js')));
   ok('la gerencia tiene las tres gráficas', /function graficas/.test(leer('gerencia.html')) && /g-grid/.test(leer('gerencia.html')));
   ok('por dónde iniciar tiene el arranque rápido', /function arranque/.test(leer('empezar.app.js')) && /MINUTOS/.test(leer('empezar.app.js')));
+});
+
+grupo('v190: correcciones de las cuatro revisiones (seguridad, campo, cifras, norma y accesibilidad)', () => {
+  const g = leer('backends/backend-sgsst.gs'), por = leer('herramientas/servidor-unico-portal.gs');
+  // Confidencialidad
+  ok('Convivencia: sin comités marcados el rol comité ya no entra (antes sí)', /return !!c && c\.split/.test(g));
+  ok('Convivencia: adjuntos, historial y enlace de firma revisan si el acta es reservada', (g.match(/filaReservada_\(r\)/g) || []).length >= 2 && /filaReservada_\(rA\)/.test(g));
+  ok('Convivencia: sus compromisos del plan de acción también son reservados', /tipo === 'accion'\s*&& \/convivencia\/i\.test/.test(g));
+  ok('paquete de auditoría sin actas ni compromisos de Convivencia', /const reservado = \(tipo, x\)/.test(leer('paquete-auditoria.js')) && /!reservado\(tipo, x\)/.test(leer('paquete-auditoria.js')));
+  ok('contacto de emergencia sin usuario con tope de consultas (no se pueden barrer cédulas)', /emer:t:/.test(g) && /nTot >= 15 \|\| nMal >= 6/.test(g));
+  ok('con usuario pero sin permiso propio, lo creado se limpia como si fuera sin usuario', /function comoPublico_/.test(g) && /!comoPublico_\(tipo\)/.test(g));
+  ok('firma de actas con enlace: no en actas cerradas, nombre igual si no hay cédula, máximo 60', /El acta ya está cerrada/.test(g) && /Escribe tu nombre igual/.test(g) && /length >= 60/.test(g));
+  ok('claves con pimienta (HMAC) y las viejas pasan solas al entrar', /function hashClaveUsuario_/.test(g) && /function claveCoincide_/.test(g) && /indexOf\('p1:'\) !== 0\) u\.hash = hashClaveUsuario_/.test(g));
+  ok('comparaciones en tiempo constante en enlaces, sellos y códigos', /igualSeguro_\(String\(k\), claveActa_/.test(g) && /igualSeguro_\(s\.codigo, selloCodigo_/.test(g) && /igualPortal_\(firma, esperada\)/.test(por));
+  ok('códigos y claves con aleatorio criptográfico (no Math.random)', !/Math\.random\(\) \* a\.length/.test(por) && /getUuid\(\) \+ Utilities\.getUuid\(\) \+ bytes\.length/.test(por));
+  ok('el código de administrador tiene tope de intentos por hora', /primerAdmin:/.test(g));
+  ok('la licencia también se cumple en el servidor (solo lectura a los 60 días)', /function licenciaBloquea_/.test(por) && /LICENCIA_HASTA/.test(por) && /licenciaHasta/.test(g));
+  ok('exportaciones fuera del candado y contratistas dentro de él', /body\.action === 'paqueteCliente' \|\| body\.action === 'carpetaAuditoria'/.test(g) && /contratistaSubir' \|\| body\.action === 'contratistaTrabajador'\) \{\n\s+\/\/ v190/.test(g));
+  ok('vigilancia: solo servidores de Apps Script (no cualquier https) y escribe solo si cambió', /script\\\.google/.test(g) && /if \(cambio\) conCandado_/.test(g));
+  ok('rotación de la bitácora con candado y archivo protegido', /function rotarEventosEnLock_/.test(g) && /Bitácora archivada/.test(g));
+  ok('secretos que se crean una sola vez (sin carrera)', /function secretoUnico_/.test(g) && !/let sec = pr\.getProperty\('ENLACE_PANTALLA'\); if \(!sec\)/.test(g));
+  ok('respaldo a una carpeta externa de Drive en vez del correo', /RESPALDO_CARPETA/.test(g));
+  ok('el .zip con conceptos médicos nunca queda con enlace público', /body\.compartir === true && !medico/.test(g));
+  ok('hábeas data: no se marca respondida sin verificar la identidad (servidor y pantalla)', /Primero anota cómo se verificó la identidad/.test(g) && /Identidad verificada/.test(leer('habeas.html')));
+  // CSV
+  const neu = /\^\[=\+\\-@\\t\\r\]/;
+  ok('ningún CSV deja fórmulas (=, +, -, @) para Excel', ['paquete-auditoria.js', 'proveedores.app.js', 'preoperacional.html', 'reportes.app.js', 'backends/backend-sgsst.gs'].every((f) => neu.test(leer(f))));
+  // Permisos, ATS
+  const core = leer('backends/permisos/core.gs'), pc = leer('permiso-core.js');
+  ok('espacio confinado no abre sin lecturas de gases aunque no venga la clave', /body\.gases\s*&& Array\.isArray\(body\.gases\.lecturas\) && body\.gases\.lecturas\.length\)\) return/.test(core) && !/\^PTC-\|\^PEC-\|confin\/i\.test\(code\) \|\|/.test(core));
+  ok('reconstruir permisos tiene en cuenta las novedades y la fecha de fin', /accion === 'NOVEDAD'/.test(core) && /'hastaFecha', 'hastaHora'\]\)\);/.test(core));
+  ok('novedades del permiso sin señal quedan en cola; la entrega de turno lleva dos firmas', /const aLaCola = async/.test(pc) && /function firmasTurno_/.test(pc) && /firmaRecibe/.test(core));
+  ok('«Todo cumple» se puede apagar por empresa', /EMPRESA\.sinTodoCumple/.test(pc) && /id="cSinTodo"/.test(leer('configurar-empresa.html')));
+  ok('el sello de una firma no se puede pasar a otro registro (todos los módulos)', ['backends/backend-ats.gs', 'backends/backend-epp.gs', 'backends/backend-asistencia.gs', 'backends/backend-personal-autorizado.gs', 'backends/permisos/core.gs'].every((f) => /selloValido_\(obj\[k \+ '_sello'\], huella, ctx\.ref\)/.test(leer(f))));
+  ok('ATS: primero escribe y después borra lo viejo', /function reemplazarTrozos_/.test(leer('backends/backend-ats.gs')) && !/borrarFilasDe_\(datos, code\);\n\s+const trozos/.test(leer('backends/backend-ats.gs')));
+  const ats = leer('ats.app.js');
+  ok('ATS: un solo envío pendiente por ATS, habilitación de quien llega tarde y firmas que no se pierden', /un solo envío pendiente por ATS/.test(ats) && /quien llega tarde también tiene que estar habilitado/.test(ats) && /b\.action === 'agregarParticipantes' && Array\.isArray/.test(ats) && /ats\.cab && ats\.cab\.hasta\)\)/.test(ats));
+  // Reportes
+  const ra = leer('reportes.app.js');
+  ok('investigación: se guarda la firma del responsable del informe', /f\.respFirma = UI\.firma\('padResp'\)/.test(ra));
+  ok('no se cierra un accidente con acciones vencidas (la fecha está en el resumen)', /\(a\.resumen \|\| \{\}\)\.fechaCompromiso/.test(ra));
+  ok('FURAT sin señal: los datos van dentro del reporte y avisa que el PDF se sube después', /furatPdfPend && clase === AT && r\.enCola/.test(ra));
+  ok('costo del accidente: un solo oyente y se recalcula al cambiar los días', /caja\.oninput = res/.test(ra) && /el costo guardado se recalcula/.test(ra));
+  // MEDEVAC
+  const mv = leer('medevac-app.js');
+  ok('MEDEVAC: conserva # y * y separa varios números', /\[\^\\d\+#\*\]/.test(mv) && /function botonesTel/.test(mv) && /%23/.test(mv) && /ssta-medevac-sedes/.test(mv));
+  // Cifras y norma
+  const ir = leer('informe-reglas.js'), ps = leer('plan-sugerido.js');
+  ok('severidad: un AT nuevo cuenta aunque la persona tenga ausencias viejas', /const ausDesde = /.test(ir));
+  ok('Convivencia mensual (Res. 3461) en plan, normograma y alertas', /Reunión ordinaria mensual del Comité de Convivencia/.test(ps) && /hace\(35\)/.test(leer('normograma-app.js')) && /cv\.dias > 40/.test(ir));
+  ok('Decreto 1040 de 2026 en la matriz legal base y en el plan sugerido', /Decreto 1040 de 2026/.test(leer('normas-base.js')) && /acoso-capacitacion/.test(ps));
+  ok('0312: documento vencido no da «ok» y lo reservado no baja el porcentaje', /revisión vencida\\\)\/\.test\(t\)/.test(leer('evidencias-reglas.js')) && /x\.e !== 'reservado'/.test(leer('evidencias-reglas.js')));
+  const im = leer('informe-mes-reglas.js');
+  ok('informe mensual: último día real del mes, hora de Colombia y mismos días perdidos que Indicadores', /Date\.UTC\(Number\(mes\.slice\(0, 4\)\), Number\(mes\.slice\(5, 7\)\), 0\)/.test(im) && /INFORME\.diasAT\(rows, mes\)/.test(im));
+  ok('presupuesto: gasto sin presupuesto se marca y sin presupuesto no hay «subejecución»', /a > 0 \? 999 : 0/.test(leer('presupuesto.app.js')) && /tP > 0 && pct/.test(leer('presupuesto.app.js')));
+  ok('proveedores: puntaje con un decimal y NIT completo (no por prefijo)', /Math\.round\(u\.pct \* 10\) \/ 10/.test(leer('proveedores.app.js')) && /const baseNit = /.test(leer('proveedores.app.js')));
+  ok('comités: 2 por parte solo con más de 20, invitados fuera del quórum, actas de 3 dígitos', /t <= 20 \? 1 : 2/.test(leer('comites.js')) && /los invitados no cuentan para el quórum/.test(leer('comites.js')) && /n < 10 \? '0' \+ n : String\(n\)/.test(leer('comites.js')));
+  // UI y accesibilidad
+  ok('diálogos: Enter sobre «Cancelar» cancela y Escape solo cierra el de encima', /Enter sobre «Cancelar» cancela/.test(leer('dialogo.js')) && /todas\[todas\.length - 1\] !== f/.test(leer('dialogo.js')));
+  ok('formularios: preguntan antes de descartar cambios y ofrecen enviar lo pendiente', /Tienes cambios sin guardar/.test(leer('registros.js')) && /¿Enviarlos ahora\?/.test(leer('registros.js')));
+  const va = leer('valida.js'), vm = require('vm'), ctx = {}; vm.createContext(ctx);
+  ok('correo: a@.com.co ya no pasa; documento genérico admite CE/pasaporte; cédula de 5 dígitos', /@\\\./.test(va) && /admite CE, PPT, PEP y pasaporte/.test(va) && /s\.length < 5/.test(va));
+  ok('importar: CE y pasaporte con letras al inicio; la carga grande se puede detener', /\[A-Za-z\]\{1,3\}-\?\\d\{4,12\}/.test(leer('importar.js')) && /Detener la carga/.test(leer('importar.js')));
+  ok('verificar QR: auténtico pero VENCIDO se dice claro', /Certificado auténtico, pero VENCIDO/.test(leer('verificar.html')));
+  ok('auditor: el enlace no queda en la barra de direcciones', /history\.replaceState\(null, '', location\.pathname\)/.test(leer('auditor.html')));
+  ok('páginas públicas con data-sin-clave', ['verificar.html', 'privacidad.html', 'terminos.html', 'licencia.html'].every((f) => /<body data-sin-clave>/.test(leer(f))));
+  ok('el celular descarga el sitio de a 5 archivos', /i \+= 5/.test(leer('sw.js')));
+  ok('lector de PDF: páginas según el documento y marcas solo en el FURAT', /opciones\.paginas \|\| 6/.test(leer('lector-examen.js')) && /if \(opciones\.marcas\)/.test(leer('lector-examen.js')) && /paginas: 40/.test(leer('salud.html')));
+  const le = leer('lector-examen.js'); vm.runInContext(le.match(/const CIE = [^\n]+\n[^\n]+\n[^\n]+/)[0] + ';this.D = DIAG;', ctx);
+  ok('diagnóstico CIE-10: «m10» o un código de formato no bloquean; «J45 Asma» sí', !ctx.D.test('m10 de altura') && !ctx.D.test('Formato F01 versión 2') && ctx.D.test('J45 Asma bronquial'));
+  ok('errores de los celulares llegan anónimos al servidor y a la consola', /__error/.test(leer('fuente/common/18-errores-remotos.js')) && /function guardarErrorCliente_/.test(por) && /function erroresClientes/.test(leer('admin.html')));
+  ok('preoperacional: no deja «Sí, se puede usar» con puntos en «Malo»', /No se puede marcar «Sí, se puede usar»/.test(leer('preoperacional.html')));
 });
 
 /* ═══════════════════════════════════════════════════════════ */

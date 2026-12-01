@@ -12,7 +12,7 @@ if (typeof OutboxBadge !== 'undefined') OutboxBadge.init();
 if (typeof UpdateManager !== 'undefined') UpdateManager.init();
 const $ = UI.$;
 const IM = INFORME_MES;
-const TIPOS_SG = 'reporte,inspeccion,induccion,entrega,preop,simulacro,reunion,accion';
+const TIPOS_SG = 'reporte,inspeccion,induccion,entrega,preop,simulacro,reunion,accion,ausencia';   // v190: ausencias para los días perdidos (como Indicadores)
 let datos = null,
   mes = IM.porDefecto(UI.hoy()),
   R = null;

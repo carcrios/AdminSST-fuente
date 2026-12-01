@@ -445,7 +445,10 @@ function selloSecreto_() {
 }
 function selloHex_(b) { return b.map(function (x) { return ((x < 0 ? x + 256 : x).toString(16)).padStart(2, '0'); }).join(''); }
 function selloCodigo_(s) { return selloHex_(Utilities.computeHmacSha256Signature([s.huella, s.fecha, s.usuario, s.equipo, s.gps, s.ref].join('|'), selloSecreto_())); }
-function selloValido_(s, huella) { return !!(s && typeof s === 'object' && s.huella === huella && s.codigo === selloCodigo_(s)); }
+// v190: el sello vale solo para el registro donde se puso (no se puede trasladar a otro) y se compara en tiempo constante
+function selloValido_(s, huella, ref) { return !!(s && typeof s === 'object' && s.huella === huella && selloIgual_(s.codigo, selloCodigo_(s)) && (ref === undefined || !s.ref || s.ref === ref)); }
+function selloIgual_(a, b) { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i)
+    || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 function ctxSello_(body, usuario, ref) {
   const d = (body && body._disp && typeof body._disp === 'object') ? body._disp : {}, g = d.gps || {};
   const gps = isFinite(g.lat) && isFinite(g.lon) && g.lat !== null && g.lon !== null ? Number(g.lat).toFixed(5) + ',' + Number(g.lon).toFixed(5) + (isFinite(g.prec) && g.prec !== null ? ' ±' + Math.round(g.prec) + ' m' : '') : '';
@@ -460,7 +463,7 @@ function sellarFirmas_(obj, ctx, prof) {
     if (/_sello$/.test(k) || k === '_disp') return;
     if (typeof v === 'string' && v.indexOf('data:image') === 0 && /firma|sig/i.test(k)) {
       const huella = selloHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, v));
-      if (selloValido_(obj[k + '_sello'], huella)) return;
+      if (selloValido_(obj[k + '_sello'], huella, ctx.ref)) return;
       const s = { fecha: new Date().toISOString(), usuario: ctx.usuario, equipo: ctx.equipo, gps: ctx.gps, ref: ctx.ref, huella: huella };
       s.codigo = selloCodigo_(s); obj[k + '_sello'] = s; n++;
     } else if (v && typeof v === 'object') n += sellarFirmas_(v, ctx, prof + 1);
@@ -556,6 +559,12 @@ function doPost(e) {
       if (body.opId && reg._appliedOps.indexOf(body.opId) !== -1) return jsonOut_({ ok: true, permitCode: code });
       const limpio = function (v, max) { return String(v == null ? '' : v).slice(0, max || 300); };
       const item = { tipo: n.tipo, quien: limpio(n.quien, 120), nota: limpio(n.nota, 500), en: new Date().toISOString() };
+      // v190: entrega de turno firmada por quien entrega y quien recibe (las imágenes van a la hoja Firmas, aquí solo la referencia)
+      if (n.tipo === 'turno' && /^data:image\//.test(String(n.firmaEntrega || '')) && /^data:image\//.test(String(n.firmaRecibe || ''))) {
+        const mapaT = [], fT = extraerFirmas_({ firmaEntrega: String(n.firmaEntrega), firmaRecibe: String(n.firmaRecibe) }, mapaT);
+        guardarFirmas_(code, mapaT);
+        item.entrega = limpio(n.entrega, 120); item.firmaEntrega = fT.firmaEntrega; item.firmaRecibe = fT.firmaRecibe;
+      }
       if (n.tipo === 'ampliar') {
         if (!/^\d{4}-\d{2}-\d{2}$/.test(String(n.hastaFecha || '')) || !/^\d{2}:\d{2}$/.test(String(n.hastaHora || ''))) return jsonOut_({ ok: false, error: 'Indica la nueva fecha y hora de fin.' });
         // v148: la ampliación es hacia adelante y dentro de la jornada (máximo 24 h desde ahora).
@@ -602,7 +611,9 @@ function doPost(e) {
     if (body.status === 'ABIERTO' && body.firstSave === true) {
       const conNombre = (body.ejecutantes || []).filter(function (x) { return x && String(x.nombre || '').trim(); });
       if (!conNombre.length) return jsonOut_({ ok: false, error: 'El permiso necesita al menos un ejecutante.' });
-      if (/^PTC-|^PEC-|confin/i.test(code) && body.gases && !(body.gases.lecturas || []).length) return jsonOut_({ ok: false, error: 'Espacio confinado sin medición de gases: no se abre.' });
+      if ((/^PEC-|confin/i.test(code) || /confinad/i.test(String(typeof PERMISO_NOMBRE !== 'undefined' ? PERMISO_NOMBRE : ''))) && !(body.gases
+          && Array.isArray(body.gases.lecturas) && body.gases.lecturas.length)) return jsonOut_({ ok: false, error: 'Espacio confinado sin medición de gases: no se abre.' });
+          // v190: sin la clave «gases» tampoco abre
     }
 
     if (rowIndex === -1) {
@@ -850,6 +861,17 @@ function reconstruirDesdeEventos_() {
         actual.ejecutantes = (actual.ejecutantes || []).concat(JSON.parse(dataJson || '[]'));
         est.dataJson = JSON.stringify(actual);
       } catch (err) { /* evento ilegible; se conserva el estado anterior */ }
+    } else if (accion === 'NOVEDAD') {
+      // v190: ampliar, suspender, reanudar y entrega de turno también cambian el permiso
+      try {
+        const actual = JSON.parse(est.dataJson || '{}'), it = JSON.parse(dataJson || '{}');
+        actual.novedades = (actual.novedades || []).concat([it]).slice(-100);
+        if (it.tipo === 'ampliar' && it.hasta) { const p = String(it.hasta).split(' '); actual.hastaFecha = p[0]; actual.hastaHora = p[1] || actual.hastaHora; }
+        if (it.tipo === 'suspender') actual.suspendido = true;
+        if (it.tipo === 'reanudar') actual.suspendido = false;
+        if (it.tipo === 'turno' && it.quien) actual.responsableTrabajo = it.quien;
+        est.dataJson = JSON.stringify(actual);
+      } catch (err) {}
     } else if (accion === 'ABRIR' || accion === 'ACTUALIZAR' || accion === 'CERRAR' || accion === 'MIGRACION') {
       if (dataJson) est.dataJson = dataJson;
       if (accion === 'CERRAR') est.status = 'CERRADO';
@@ -916,17 +938,18 @@ function reconstruirPermisosDesdeEventos() {
   const filas = [];
   for (const code in estados) {
     const est = estados[code];
-    let responsable = '', sitio = '';
+    let responsable = '', sitio = '', hF = '', hH = '';
     try {
       const parsed = JSON.parse(est.dataJson || '{}');
       responsable = parsed.responsable || '';
       sitio = parsed.sitio || '';
+      hF = parsed.hastaFecha || ''; hH = parsed.hastaHora || '';   // v190: no se pierden la fecha y hora de fin
     } catch (err) { /* sin JSON legible */ }
-    filas.push([code, est.status, est.dataJson, est.updatedAt, est.openedAt, responsable, sitio]);
+    filas.push([code, est.status, est.dataJson, est.updatedAt, est.openedAt, responsable, sitio, hF, hH]);
   }
   sheet.clear();
-  sheet.appendRow(filaSegura_(['permitCode', 'status', 'dataJson', 'updatedAt', 'openedAt', 'responsable', 'sitio']));
-  if (filas.length) sheet.getRange(2, 1, filas.length, 7).setValues(filaSegura_(filas));
+  sheet.appendRow(filaSegura_(['permitCode', 'status', 'dataJson', 'updatedAt', 'openedAt', 'responsable', 'sitio', 'hastaFecha', 'hastaHora']));
+  if (filas.length) sheet.getRange(2, 1, filas.length, 9).setValues(filaSegura_(filas));
   SpreadsheetApp.flush();
   const msg = 'Reconstruidos ' + filas.length + ' permiso(s) desde la bitácora. La hoja anterior quedó como "Permisos-respaldo-' + sello + '".';
   console.log(msg);

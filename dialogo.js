@@ -56,11 +56,16 @@ const Dialogo = (function () {
       const ok = () => cerrar(tipo === 'confirmar' ? true : tipo === 'pedir' ? inp.value : undefined);
       const no = () => cerrar(tipo === 'confirmar' ? false : tipo === 'pedir' ? null : undefined);
       function tecla(e) {
+        // v190: con dos ventanas abiertas, las teclas son solo de la de encima (antes Escape cerraba todas)
+        const todas = document.querySelectorAll('.dlg-fondo'); if (todas[todas.length - 1] !== f) return;
         if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); no(); }
-        else if (e.key === 'Enter' && (tipo !== 'confirmar' || document.activeElement === f.querySelector('.dlg-ok'))) { e.preventDefault(); ok(); }
+        else if (e.key === 'Enter' && document.activeElement === f.querySelector('.dlg-no')) { e.preventDefault(); e.stopPropagation(); no(); }   // v190: Enter sobre «Cancelar» cancela
+        else if (e.key === 'Enter' && (tipo !== 'confirmar' || document.activeElement === f.querySelector('.dlg-ok'))) { e.preventDefault(); e.stopPropagation(); ok(); }
         else if (e.key === 'Tab') {   // el foco no se sale de la ventana
+          e.stopPropagation();
           const b = [...f.querySelectorAll('input,button')]; const i = b.indexOf(document.activeElement);
-          if (e.shiftKey && i <= 0) { e.preventDefault(); b[b.length - 1].focus(); } else if (!e.shiftKey && i === b.length - 1) { e.preventDefault(); b[0].focus(); }
+          if (i === -1) { e.preventDefault(); (e.shiftKey ? b[b.length - 1] : b[0]).focus(); }   // v190: si el foco quedó en el contenedor
+          else if (e.shiftKey && i === 0) { e.preventDefault(); b[b.length - 1].focus(); } else if (!e.shiftKey && i === b.length - 1) { e.preventDefault(); b[0].focus(); }
         }
       }
       document.addEventListener('keydown', tecla, true);

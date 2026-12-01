@@ -30,7 +30,8 @@ function armarListas(){
 const activas = ()=> LISTA.filter((p)=> p.activa !== false && (typeof Empresa === 'undefined' || !Empresa.visible || Empresa.visible('inspecciones', p.id)));
 function pintarCategorias(incluir){
   const l = activas().slice(); if (incluir && PL[incluir] && !l.includes(PL[incluir])) l.push(PL[incluir]);
-  $('eqCat').innerHTML = l.map((p)=> '<option value="' + esc(p.id) + '">' + p.icono + ' ' + esc(p.nombre) + '</option>').join('') + '<option value="__nueva">➕ Otra categoría (crearla)…</option>';
+  $('eqCat').innerHTML = l.map((p)=> '<option value="' + esc(p.id) + '">' + esc(p.icono || '') + ' ' + esc(p.nombre) + '</option>').join('')
+      + '<option value="__nueva">➕ Otra categoría (crearla)…</option>';
 }
 const pl = (id)=> PL[id] || { id, nombre: id || 'Lista', icono: '📋', items: [], vencimientos: [], frecuencia: 'mensual' };
 armarListas();
@@ -121,7 +122,8 @@ function pintar(){
   ultimosFiltrados = l;
   l = l.sort((a, b)=> ({ mal:0, pronto:1, ok:2, gris:3 }[a.s.c] - { mal:0, pronto:1, ok:2, gris:3 }[b.s.c]) || String(a.s.proxima).localeCompare(String(b.s.proxima)));
   $('lista').innerHTML = l.length ? l.map(({ e, s })=>{ const r = e.resumen, p = PL[r.categoria] || {};
-    return '<button type="button" class="item ' + s.c + '" data-eq="' + esc(e.id) + '"><div class="fila"><div><div class="t">' + (p.icono || '') + ' ' + esc((r.codigo ? r.codigo + ' · ' : '') + (r.nombre || p.nombre || '')) + '</div>' +
+    return '<button type="button" class="item ' + s.c + '" data-eq="' + esc(e.id) + '"><div class="fila"><div><div class="t">' + esc(p.icono || '') + ' ' + esc((r.codigo ? r.codigo
+        + ' · ' : '') + (r.nombre || p.nombre || '')) + '</div>' +
       '<div class="m">' + esc(r.ubicacion || '') + (r.ultimaInspeccion ? ' · última ' + esc(UI.corta(r.ultimaInspeccion)) : ' · sin inspecciones') + ' · próxima ' + esc(UI.corta(s.proxima)) + (e.pendiente ? ' · <span class="pend">⏳ pendiente</span>' : '') + '</div>' +
       '<div class="m eq-cat">' + esc(p.nombre || r.categoria || 'Sin categoría') + (r.subtipo ? ' · tipo ' + esc(r.subtipo) : '') + (r.area ? ' · ' + esc(r.area) : '') + (r.mantTipo && r.mantTipo !== 'No aplica' ? ' · mant. ' + esc(r.mantTipo.toLowerCase()) + (r.mantProximo ? ' ' + esc(UI.corta(r.mantProximo)) : '') : '') + '</div>' +
       (s.motivos.length ? '<div class="m" style="color:' + (s.c === 'mal' ? 'var(--mal)' : '#7a5800') + ';font-weight:600;">' + esc(s.motivos.join(' · ')) + '</div>' : '') +
@@ -428,6 +430,7 @@ function iniciarInspeccion(cat, eq, extra){
   $('inSub').textContent = eq ? (eq.ubicacion || '') : 'Sin equipo del inventario';
   $('inFecha').value = UI.hoy(); $('inLugar').value = extra.lugar || (eq ? (eq.ubicacion || '') : ''); $('inObs').value = '';
   try { $('inInsp').value = localStorage.getItem('ssta-reporta') || ''; } catch (e) {}
+  $('inInspCC').value = '';   // v190: no queda la cédula del inspector anterior
   // v123: «Sección | pregunta» → la sección sale como título y la pregunta sin el prefijo.
   let secAnt = '';
   $('inItems').innerHTML = insp.p.items.map((t, i)=> { const pp = partesItem(t), cab = pp.sec && pp.sec !== secAnt ? '<h3 class="sec-insp">' + esc(pp.sec) + '</h3>' : ''; secAnt = pp.sec || secAnt; return cab + '<div class="preg" data-i="' + i + '"><div class="q">' + (i + 1) + '. ' + esc(pp.t) + '</div><div class="op">' +
@@ -445,8 +448,8 @@ $('inItems').addEventListener('input', (e)=> {
   const d = e.target.closest('.preg'); if (!d || !e.target.matches('.hay, .vence')) return;
   const i = +d.dataset.i, q = insp.req[i]; if (!q) return;
   const hay = d.querySelector('.hay').value, ve = d.querySelector('.vence').value;
-  if (hay === '') return;
-  const falta = Number(hay) < q.min, vencido = ve && ve < UI.hoy();
+  if (hay === '' && !(ve && ve < UI.hoy())) return;   // v190: vencido cuenta aunque no se haya escrito la cantidad
+  const falta = hay !== '' && Number(hay) < q.min, vencido = ve && ve < UI.hoy();
   insp.respuestas[i].r = falta || vencido ? 'NC' : 'C';
   const o = d.querySelector('.obs'); if (insp.respuestas[i].r === 'NC' && (!o.value || o.dataset.auto)) { o.value = (falta ? 'Hay ' + hay + ' de ' + q.min + ' mínimo' : '') + (falta && vencido ? '; ' : '') + (vencido ? 'vencido (' + UI.corta(ve) + ')' : ''); o.dataset.auto = '1'; }
   d.querySelectorAll('.op button').forEach((x)=> x.classList.toggle('on', x.dataset.v === insp.respuestas[i].r));
@@ -503,7 +506,10 @@ $('btnAddPart').addEventListener('click', ()=> {
   UI.activarPad('fPart_' + i); n.focus();
 });
 
-$('btnGuardarInsp').addEventListener('click', async ()=>{
+// v190: si algo falla a mitad de camino el botón no queda bloqueado
+$('btnGuardarInsp').addEventListener('click', async ()=> { try { await guardarInsp(); } catch (e) { $('msgInsp').textContent = 'No se guardó: ' + (e.message || e);
+    } finally { $('btnGuardarInsp').disabled = false; } });
+async function guardarInsp(){
   const p = insp.p, msg = $('msgInsp');
   const sin = insp.respuestas.findIndex((x)=> !x.r);
   if (sin !== -1) { msg.textContent = 'Falta responder la pregunta ' + (sin + 1) + '.'; $('inItems').querySelector('[data-i="' + sin + '"]').scrollIntoView({ block:'center' }); return; }
@@ -559,7 +565,7 @@ $('btnGuardarInsp').addEventListener('click', async ()=>{
   $('btnGuardarInsp').disabled = false;
   UI.toast(r.enCola ? '⏳ Inspección guardada en el equipo; se envía al volver la señal.' : '✓ Inspección guardada' + (nc.length ? ' y ' + nc.length + ' acción(es) creada(s)' : ''));
   show('scrLista'); pintar();
-});
+}
 
 /* ── Ver una inspección ── */
 async function verInspeccion(id){

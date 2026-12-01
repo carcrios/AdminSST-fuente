@@ -86,8 +86,10 @@ const Importar = (function () {
     const s = String(v == null ? '' : v).trim(); if (!s) return { v: '' };
     if (/e\+?\d/i.test(s)) return { v: null, e: 'salió en notación científica (ej. 1,02E+09): en Excel dale a esa columna formato Número sin decimales y vuelve a copiar' };
     const d = s.replace(/[.\s,]/g, '');
-    if (!/^\d+$/.test(d)) return { v: null, e: 'solo números (sin letras ni guiones)' };
-    if (d.length < 6 || d.length > 10) return { v: null, e: 'debe tener de 6 a 10 dígitos (tiene ' + d.length + ')' };
+    // v190: CE, PPT, PEP y pasaporte llevan letras; las cédulas antiguas tienen 5 dígitos (como acepta el servidor)
+    if (!/^\d+$/.test(d)) return /^[A-Za-z]{1,3}-?\d{4,12}$/.test(d) ? { v: d.toUpperCase().replace('-', '') } : { v: null,
+        e: 'solo números (o CE / PPT / pasaporte: letras al inicio y luego números, ej. PA1234567)' };
+    if (d.length < 5 || d.length > 15) return { v: null, e: 'debe tener de 5 a 10 dígitos (tiene ' + d.length + ')' };
     return { v: d };
   }
 
@@ -232,8 +234,14 @@ const Importar = (function () {
   /** Guarda las filas buenas por lotes (el mismo camino para la tabla y para lo pegado). */
   async function guardarFilas(cfg, buenas, msg) {
     let hechas = 0; const fallas = [], okN = [];
+    // v190: una carga grande se puede detener (y se detiene sola si se cae la señal); lo guardado queda y lo demás se reintenta después
+    let detener = false, btnD = null;
+    if (msg && buenas.length > LOTE) { btnD = document.createElement('button'); btnD.type = 'button'; btnD.className = 'btn ghost mini'; btnD.textContent = 'Detener la carga';
+        btnD.onclick = () => { detener = true; btnD.disabled = true; btnD.textContent = 'Deteniendo…'; }; msg.insertAdjacentElement('afterend', btnD); }
     for (let i = 0; i < buenas.length; i += LOTE) {
       const lote = buenas.slice(i, i + LOTE);
+      if (detener || !navigator.onLine) { buenas.slice(i).forEach((x) => fallas.push({ n: x.n, error: detener
+          ? 'carga detenida: vuelve a guardar para seguir' : 'sin señal: vuelve a guardar cuando vuelva la conexión' })); break; }
       if (msg) msg.textContent = 'Guardando ' + Math.min(i + LOTE, buenas.length) + ' de ' + buenas.length + '…';
       const items = lote.map((x) => ({ tipo: cfg.tipoDoc, id: x.id, campos: soloLlenos(cfg.armar(x.f, x.existe), x.existe) }));
       let r;
@@ -241,6 +249,7 @@ const Importar = (function () {
       if (!r || !r.ok) { lote.forEach((x) => fallas.push({ n: x.n, error: (r && r.error) || 'error' })); if (r && (r.codigoError === 'SESION' || r.clave || r.codigoError === 'PERMISO')) break; continue; }
       (r.resultados || []).forEach((res, k) => { if (res.ok) { hechas++; okN.push(lote[k].n); } else fallas.push({ n: lote[k].n, error: res.error || 'error' }); });
     }
+    if (btnD) btnD.remove();
     return { hechas, fallas, okN };
   }
   function informe(res) {
@@ -572,7 +581,10 @@ const Importar = (function () {
       if (!intentado) $c('[data-borrador]').innerHTML = '';
       if (cfg.alTerminar && res.hechas) cfg.alTerminar(res.hechas);
     });
+    // v190: el oyente se quita al cerrar la ventana (antes quedaba uno por cada vez que se abría)
     window.addEventListener('resize', numerar);
+    const vigia = new MutationObserver(() => { if (!document.body.contains(tb)) { window.removeEventListener('resize', numerar); vigia.disconnect(); } });
+    vigia.observe(document.body, { childList: true, subtree: true });
     return { tb, revisar, poner: (i, k, v) => { while (tb.rows.length <= i) agregar(1); poner(tb.rows[i], cols.find((c) => c.k === k), v); revisar(); } };
   }
 

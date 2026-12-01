@@ -16,9 +16,14 @@ const INFORME_MES = (function () {
   function iso(v) {
     if (v === null || v === undefined || v === '') return '';
     const s = String(v);
-    if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+    // v190: una marca de tiempo con zona (…Z o -05:00) se pasa a la hora de Colombia (antes un registro de las 8 p. m. del
+    // último día del mes caía en el mes siguiente)
+    const conZona = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}.*(Z|[+-]\d{2}:?\d{2})$/.test(s);
+    if (/^\d{4}-\d{2}-\d{2}/.test(s) && !conZona) return s.slice(0, 10);
     const d = new Date(v);
-    return isNaN(d.getTime()) ? '' : d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
+    if (isNaN(d.getTime())) return '';
+    const co = new Date(d.getTime() - 5 * 3600000);
+    return co.getUTCFullYear() + '-' + dos(co.getUTCMonth() + 1) + '-' + dos(co.getUTCDate());
   }
   const enMes = (v, mes) => iso(v).slice(0, 7) === mes;
   const nombreMes = (mes) => MESES[Number(mes.slice(5, 7)) - 1] + ' de ' + mes.slice(0, 4);
@@ -118,7 +123,9 @@ const INFORME_MES = (function () {
       incidentes: rep.filter((x) => es(x, /^Incidente/i)).length,
       actos: rep.filter((x) => es(x, /^Acto/i)).length,
       condiciones: rep.filter((x) => es(x, /^Condici/i)).length,
-      dias: at.reduce((a, x) => a + n0(x.resumen.diasIncapacidad) + n0(x.resumen.diasCargados), 0),
+      // v190: los mismos días perdidos que Indicadores (prórrogas en ausentismo y 6.000 cargados por AT mortal): antes daban otra cifra
+      dias: typeof INFORME !== 'undefined' && INFORME.diasAT ? INFORME.diasAT(rows, mes).total : at.reduce((a, x) => a + n0(x.resumen.diasIncapacidad) + (n0(x.resumen.diasCargados)
+          || (x.resumen.mortal ? 6000 : 0)), 0),
       sinFurat: at.filter((x) => !(x.resumen.furat || {}).radicado).length,
       sinInvestigar: rep.filter((x) => es(x, /^(Accidente|Incidente)/i) && (x.resumen.investigacion || {}).estado !== 'CERRADA').length,
       porClase: contar(rep, (x) => x.resumen.clase || 'Otro'),
@@ -203,7 +210,7 @@ const INFORME_MES = (function () {
         (x) => x.resumen.comite || x.resumen.tipo || 'Comité',
       ),
     };
-    const fin = mes + '-31';
+    const fin = mes + '-' + dos(new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)), 0)).getUTCDate());   // v190: último día real del mes
     const acc = de('accion');
     R.acciones = {
       nuevas: acc.filter((x) => enMes(x.fecha || x.resumen.fecha, mes)).length,

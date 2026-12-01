@@ -23,7 +23,7 @@ const PaqueteAuditoria = (function () {
     ['accion', '07-plan-de-accion', 'Plan de acción', 'fecha'],
     ['inspeccion', '08-inspecciones', 'Inspecciones', 'fecha'],
     ['preop', '09-preoperacionales', 'Preoperacionales', 'fecha'],
-    ['reunion', '10-actas-de-comites', 'Actas de comités (COPASST, convivencia…)', 'fecha'],
+    ['reunion', '10-actas-de-comites', 'Actas de comités (COPASST, emergencias y reuniones)', 'fecha'],
     ['auditoria', '11-auditorias', 'Auditorías', 'ejecutada'],
     ['induccion', '12-inducciones', 'Inducciones y reinducciones', 'fecha'],
     ['entrega', '13-entregas-de-epp', 'Entregas de EPP', 'fecha'],
@@ -32,6 +32,9 @@ const PaqueteAuditoria = (function () {
     ['cambio', '16-gestion-del-cambio', 'Gestión del cambio', 'fecha'],
     ['medicion', '17-mediciones-ambientales', 'Mediciones ambientales', 'fecha'],
   ];
+  // v190: lo del Comité de Convivencia es reservado (Res. 3461 de 2025): ni sus actas ni sus compromisos van al paquete
+  const reservado = (tipo, x) => (tipo === 'reunion' && String((x.resumen || {}).comite).toLowerCase() === 'convivencia') || (tipo === 'accion'
+      && /convivencia/i.test(String((x.resumen || {}).origen || '')));
   const SALUD = /^(examen|pvecaso|psico|reintegro|ausencia|custodiahc|preopsalud|sve)$/;
   const plano = (v) => {
     if (v === null || v === undefined) return '';
@@ -45,7 +48,8 @@ const PaqueteAuditoria = (function () {
       .join(' · ');
   };
   const celda = (t) => {
-    const s = String(t).replace(/\r?\n/g, ' ').slice(0, 30000);
+    let s = String(t).replace(/\r?\n/g, ' ').slice(0, 30000);
+    if (/^[=+\-@\t\r]/.test(s) && !/^[-+]?\d[\d.,]*$/.test(s)) s = "'" + s;   // v190: que Excel no lo tome como fórmula
     return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
   };
   /** CSV con separador «;» (Excel en español) y BOM para que lea las tildes. */
@@ -68,7 +72,7 @@ const PaqueteAuditoria = (function () {
       resumen = [];
     PARTES.forEach(([tipo, arch, nombre, campo]) => {
       if (SALUD.test(tipo)) return;
-      const l = (rows[tipo] || []).filter((x) => (campo ? dentro(x.resumen[campo] || x.resumen.fecha, desde, hasta) : x.resumen.estado !== 'Obsoleto'));
+      const l = (rows[tipo] || []).filter((x) => !reservado(tipo, x) && (campo ? dentro(x.resumen[campo] || x.resumen.fecha, desde, hasta) : x.resumen.estado !== 'Obsoleto'));
       resumen.push([nombre, l.length, campo ? 'del periodo' : 'vigente']);
       if (!l.length) return;
       archivos[arch + '.csv'] = csv(l.map((x) => Object.assign({ id: x.id, estado: x.estado || x.resumen.estado || '' }, x.resumen)));

@@ -17,6 +17,7 @@ const NORMAS_BASE = [
   ['Ley 1010 de 2006', '2006', 'Congreso', 'Convivencia laboral', 'Toda', 'Prevenir, corregir y sancionar el acoso laboral.'],
   ['Resolución 3461 de 2025', '2025', 'Min. Trabajo', 'Convivencia laboral', 'Toda', 'Conformación y funcionamiento del Comité de Convivencia Laboral; procedimiento de quejas e informes.'],
   ['Ley 2365 de 2024', '2024', 'Congreso', 'Acoso sexual', 'Toda', 'Prevención, protección y atención del acoso sexual en el ámbito laboral.'],
+  ['Decreto 1040 de 2026', '2026', 'Min. Trabajo', 'Acoso y violencia laboral', 'Toda', 'Adiciona el Capítulo 8 al Dec. 1072 de 2015: política, protocolo y capacitación para prevenir el acoso, la violencia basada en género y la discriminación en el trabajo; articulado con el SG-SST y el Comité de Convivencia; incluirlo en el reglamento interno.'],
   ['Resolución 2646 de 2008', '2008', 'Min. Protección Social', 'Riesgo psicosocial', 'Toda', 'Identificación, evaluación, prevención e intervención de los factores de riesgo psicosocial.'],
   ['Resolución 2764 de 2022', '2022', 'Min. Trabajo', 'Riesgo psicosocial', 'Toda', 'Batería de instrumentos de riesgo psicosocial y su periodicidad de aplicación.'],
   ['Ley 2191 de 2022', '2022', 'Congreso', 'Riesgo psicosocial', 'Toda', 'Desconexión laboral.'],

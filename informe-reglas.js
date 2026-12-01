@@ -65,11 +65,13 @@ const INFORME = (function () {
   function diasAT(rows, m) {
     const ini = m + '-01', fin = sumarDias(mesMas(m, 1) + '-01', -1);
     const aus = rows.filter((x) => x.tipo === 'ausencia' && x.resumen.causa === AT && x.resumen.inicio && x.resumen.fin);
-    const conAus = new Set(aus.map((x) => cc(x.resumen.cedula)).filter(Boolean));
     let inc = 0;
     aus.forEach((x) => { const a = x.resumen.inicio > ini ? x.resumen.inicio : ini, b = x.resumen.fin < fin ? x.resumen.fin : fin; if (b >= a) inc += Math.round((Date.parse(b) - Date.parse(a)) / 864e5) + 1; });
     const atM = rows.filter((x) => x.tipo === 'reporte' && x.resumen.clase === AT && enMes(x.resumen.fecha, m));
-    atM.forEach((x) => { const c = cc(x.resumen.lesionadoCc); if (!c || !conAus.has(c)) inc += n0(x.resumen.diasIncapacidad); });
+    // v190: solo cuentan las ausencias por AT que empiezan desde la fecha de ESTE accidente (antes cualquier ausencia vieja de la
+    // persona hacía que se ignoraran los días de un accidente nuevo y la severidad salía por debajo)
+    const ausDesde = (c, f) => aus.some((a) => cc(a.resumen.cedula) === c && String(a.resumen.inicio) >= String(f || '').slice(0, 10));
+    atM.forEach((x) => { const c = cc(x.resumen.lesionadoCc); if (!c || !ausDesde(c, x.resumen.fecha)) inc += n0(x.resumen.diasIncapacidad); });
     const carg = atM.reduce((a, x) => a + (n0(x.resumen.diasCargados) || (x.resumen.mortal ? 6000 : 0)), 0);
     return { incapacidad: inc, cargados: carg, total: inc + carg, mortalSinCargados: atM.some((x) => x.resumen.mortal && !n0(x.resumen.diasCargados)) };
   }
@@ -206,7 +208,7 @@ const INFORME = (function () {
 
     /* Comités */
     const comite = (k) => { const c = de('comite').find((x) => x.resumen.comite === k), per = c && c.resumen.periodo;
-      const reu = de('reunion').filter((x) => x.resumen.comite === k && (k !== 'copasst' || x.resumen.tipo === 'Ordinaria'));
+      const reu = de('reunion').filter((x) => x.resumen.comite === k && x.resumen.tipo === 'Ordinaria');
       const ult = ultimo(reu, 'fecha');
       return { existe: !!c, vigente: !!(per && per.fin >= hoy), fin: per ? per.fin : '', ultima: ult, dias: ult ? diasEntre(ult, hoy) : null, reunionesP: reu.filter((x) => enP(x.resumen.fecha)).length, creado: c ? String(c.creado || c.fecha || '').slice(0, 10) : '' }; };
     K.comites = { copasst: comite('copasst'), convivencia: comite('convivencia'), quejasAbiertas: de('queja').filter((x) => x.estado === 'ABIERTA' || x.resumen.estado === 'ABIERTA').length,
@@ -345,7 +347,7 @@ const INFORME = (function () {
     if (!cv.existe) add(S('convivencia', 'media', 'Comités', 'No hay Comité de Convivencia Laboral en el portal', 'Es obligatorio para prevenir y atender el acoso laboral.', 'Ley 1010 de 2006; Res. 3461 de 2025', 'convivencia.html', 'Conformar el Comité de Convivencia Laboral.'));
     else {
       if (!cv.vigente) add(S('convivencia_periodo', 'media', 'Comités', 'El periodo del Comité de Convivencia está vencido', cv.fin ? 'Venció el ' + fd(cv.fin) + '.' : 'No tiene periodo vigente.', 'Res. 3461 de 2025', 'convivencia.html', 'Elegir el nuevo Comité de Convivencia Laboral.'));
-      if (cv.dias !== null ? cv.dias > 62 : (cv.creado && diasEntre(cv.creado, hoy) > 45)) add(S('convivencia_reunion', 'media', 'Comités', 'El Comité de Convivencia ' + (cv.dias === null ? 'no tiene reuniones registradas' : 'lleva ' + Math.floor(cv.dias / 30) + ' meses sin reunión'), 'Se reúne ordinariamente cada mes' + (cv.ultima ? '; la última fue el ' + cv.ultima : '') + '.', 'Res. 3461 de 2025, art. 9', 'convivencia.html', 'Programar la reunión mensual del Comité de Convivencia y dejar el acta.'));
+      if (cv.dias !== null ? cv.dias > 40 : (cv.creado && diasEntre(cv.creado, hoy) > 45)) add(S('convivencia_reunion', 'media', 'Comités', 'El Comité de Convivencia ' + (cv.dias === null ? 'no tiene reuniones registradas' : 'lleva ' + Math.floor(cv.dias / 30) + ' meses sin reunión'), 'Se reúne ordinariamente cada mes' + (cv.ultima ? '; la última fue el ' + cv.ultima : '') + '.', 'Res. 3461 de 2025, art. 9', 'convivencia.html', 'Programar la reunión mensual del Comité de Convivencia y dejar el acta.'));
     }
     /* Salud (solo SST) */
     if (K.salud) {

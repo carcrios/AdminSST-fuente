@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-6jvrbYxhLLhYIgwM3iB4heOrZPHAUToEaSvxKD+oa1w='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-085U/BIZqtJ/ae+QNpCXIFkGj3LqMj9furA8eI2S5Pg='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Permisos · Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -24,7 +24,7 @@
   .header a{font-size:var(--fs-menor);color:var(--ambar-300);text-decoration:none;font-weight:600;}
 
   .tabs{display:flex;gap:8px;margin-bottom:12px;}
-  .tab{flex:1;text-align:center;padding:11px 8px;border-radius:var(--r-m);border:1.5px solid var(--line,var(--line));background:var(--paper,#fff);font-size:var(--fs-base);font-weight:700;color:var(--ink-soft,#666);cursor:pointer;}
+  .tab{flex:1;text-align:center;font:inherit;cursor:pointer;padding:11px 8px;border-radius:var(--r-m);border:1.5px solid var(--line,var(--line));background:var(--paper,#fff);font-size:var(--fs-base);font-weight:700;color:var(--ink-soft,#666);cursor:pointer;}
   .tab.active{background:var(--ink,var(--ink));color:#fff;border-color:var(--ink,var(--ink));}
   .tab .count{margin-left:5px;opacity:.75;}
 
@@ -131,9 +131,9 @@
     <div class="kpi-t ok"><b id="kCerrados">–</b><span>Cerrados</span></div>
   </div>
 
-  <div class="tabs">
-    <div class="tab active" id="tabAbiertos" data-tab="abiertos">Abiertos <span class="count" id="countAbiertos"></span></div>
-    <div class="tab" id="tabCerrados" data-tab="cerrados">Histórico <span class="count" id="countCerrados"></span></div>
+  <div class="tabs" role="tablist" aria-label="Permisos">
+    <button type="button" class="tab active" id="tabAbiertos" data-tab="abiertos" role="tab" aria-selected="true">Abiertos <span class="count" id="countAbiertos"></span></button>
+    <button type="button" class="tab" id="tabCerrados" data-tab="cerrados" role="tab" aria-selected="false">Histórico <span class="count" id="countCerrados"></span></button>
   </div>
 
   <div class="searchbar">
@@ -369,31 +369,7 @@ function avisosJornada(){
    Se toma la ÚLTIMA inspección de cada persona, no la suma de todas: sumar el
    historial mostraría como pendiente lo que ya le repusieron hace meses, y
    este es justo el listado que se usa para reclamarle a almacén. */
-async function cargarEpp(){
-  if(!EPP_BACKEND || !EPP_BACKEND.url || EPP_BACKEND.url.indexOf('http')!==0) return;
-  try{
-    const res = await fetchWithRetry(EPP_BACKEND.url + '?list=1&token=' + encodeURIComponent(PORTAL_CONFIG.API_TOKEN));
-    const data = await res.json();
-    if(!data.ok || !Array.isArray(data.rows)) return;
-    const ultimaPorPersona = {};
-    data.rows.forEach(r=>{
-      const cc = String(r.cedula||'').trim() || String(r.nombre||'').trim();
-      if(!cc) return;
-      const previa = ultimaPorPersona[cc];
-      if(!previa || new Date(r.updatedAt) > new Date(previa.updatedAt)) ultimaPorPersona[cc] = r;
-    });
-    eppPendientes = Object.values(ultimaPorPersona)
-      .map(r=>({
-        nombre: r.nombre||'—', cedula: r.cedula||'', cargo: r.cargo||'',
-        fecha: r.fechaInspeccion||'', inspector: r.inspector||'', updatedAt: r.updatedAt,
-        elementos: String(r.malos||'').split('|').map(x=>x.trim()).filter(Boolean)
-      }))
-      .filter(p=>p.elementos.length);
-    eppPendientes.sort((a,b)=> new Date(a.updatedAt) - new Date(b.updatedAt)); // lo más viejo primero: es lo más atrasado
-    eppCargado = true;
-    document.getElementById('countEpp').textContent = eppPendientes.length ? '('+eppPendientes.length+')' : '';
-  }catch(e){ /* sin señal o backend no configurado: la pestaña queda vacía */ }
-}
+/* v190: se quitó cargarEpp (no se llamaba y escribía en #countEpp, que ya no existe) */
 
 function diasDesde(v){
   const t = new Date(v).getTime();
@@ -519,8 +495,8 @@ function render(){
 
 document.querySelectorAll('.tab').forEach(tab=>{
   tab.addEventListener('click', ()=>{
-    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
-    tab.classList.add('active');
+    document.querySelectorAll('.tab').forEach(t=>{ t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+    tab.classList.add('active'); tab.setAttribute('aria-selected', 'true');
     tabActual = tab.dataset.tab;
     render();
   });

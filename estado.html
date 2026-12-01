@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-wbQYIn1ca+Tnd/DrJqSmt2nLghs83d3qLIwU+xhdlPI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fbKvyEOTJfI0OJMDlAp25YodQpqY0l+7WgKlVuvG4eM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Estado del sistema · Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -17,7 +17,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="common.css">
 <style>
-:root{ --muted:#6b7884; --warn:#b26a00; --mal:var(--warn); --amber:var(--ambar-600); }
+:root{ --muted:#6b7884; --warn:#b26a00; --mal:var(--rojo-700); --amber:var(--ambar-600); }   /* v190: lo malo en rojo, no en naranja */
 *{box-sizing:border-box;}
 body{margin:0;background:var(--bg,var(--bg));color:var(--ink);font-family:var(--font-family,-apple-system,sans-serif);padding-bottom:110px;}
 .wrap{max-width:680px;margin:0 auto;padding:0 14px;}
@@ -74,15 +74,17 @@ body{margin:0;background:var(--bg,var(--bg));color:var(--ink);font-family:var(--
   <button class="btn amber" id="btnProbar">↻ Probar de nuevo</button>
   <div class="grid2">
     <button class="btn ghost" id="btnCopiar">📋 Copiar informe</button>
-    <a class="btn ghost" id="btnWhatsapp" href="#" target="_blank" rel="noopener">💬 Enviar por WhatsApp</a>
+    <a class="btn ghost" id="btnWhatsapp" target="_blank" rel="noopener" aria-disabled="true">💬 Enviar por WhatsApp</a>
   </div>
+
+  <div class="card mt-14" id="espacio" hidden></div>
 
   <div class="card mt-14">
     <h2>Este equipo</h2>
     <div id="equipo"></div>
   </div>
   <p class="nota">Esta página solo LEE de cada servidor: no guarda ni cambia nada. Si un servidor sale en rojo, toca «Abrir enlace de prueba»: lo que muestre esa página (datos o una pantalla de Google) es exactamente lo que recibe el portal.</p>
-  <div class="nota u-centro">Portal SSTA · versión v189</div>
+  <div class="nota u-centro">Portal SSTA · versión v190</div>
 </div>
 
 <script src="dialogo.js"></script>
@@ -105,7 +107,7 @@ if (typeof UpdateManager !== 'undefined') UpdateManager.init();
    asistencia quedaba "pendiente" y solo abriendo el enlace a mano se vio
    que la implementación no era pública.
    ============================================================ */
-const VERSION = 'v189';
+const VERSION = 'v190';
 const $ = (id)=>document.getElementById(id);
 // Qué se consulta en cada uno (siempre algo de solo lectura).
 const PRUEBAS = [
@@ -194,7 +196,10 @@ function pintar(){
   actualizarInforme();
 }
 
-async function probarTodo(){
+let probando = null;
+// v190: una sola prueba a la vez (el evento «online» podía lanzar otra encima de la que corría)
+function probarTodo(){ if (!probando) probando = probarTodo_().finally(() => { probando = null; }); return probando; }
+async function probarTodo_(){
   const b = $('btnProbar'); b.disabled = true; b.textContent = 'Probando…';
   resultados = PRUEBAS.map(t=>{ const x = (PORTAL_CONFIG.BACKENDS || {})[t.k]; return { t, nombre: x ? x.nombre : t.k, icono: x && x.icono }; });
   pintar();
@@ -275,7 +280,7 @@ function actualizarInforme(p, sw){
       'Raíz del servidor: ' + ({ ok: 'responde', error: 'responde con error', cae: 'no responde', sin: 'sin dirección' }[diag.raiz]) + (diag.dev ? ' (dirección /dev: debe ser /exec)' : '') + '\n' +
       'Servidor: ' + (diag.base || '—') + '\nRevisar: implementación con acceso «Cualquier usuario», ejecutar verConfiguracion para autorizar, y que la dirección sea la /exec vigente.'
     : resultados.filter(r=>r.estado).map(r=> (r.estado === 'ok' ? '✅ ' : r.estado === 'gris' ? '⚪ ' : r.estado === 'clave' ? '🔑 ' : '❌ ') + r.nombre + ': ' + r.chip + (r.estado !== 'ok' && r.det ? ' — ' + r.det : (r.det ? ' (' + r.det + ')' : ''))).join('\n'));
-  $('btnWhatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  $('btnWhatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(txt); $('btnWhatsapp').removeAttribute('aria-disabled');
   $('btnCopiar').dataset.txt = txt;
 }
 $('btnCopiar').addEventListener('click', async ()=>{
@@ -284,6 +289,19 @@ $('btnCopiar').addEventListener('click', async ()=>{
   catch(e){ await Dialogo.pedir('Copia este informe:', t); }
   setTimeout(()=> $('btnCopiar').textContent = '📋 Copiar informe', 2500);
 });
+// v190: cuánto espacio queda en el celular para lo que espera señal (fotos y firmas): avisa antes de que se llene
+async function pintarEspacio(){
+  const c = $('espacio'); if (!c || !navigator.storage || !navigator.storage.estimate) return;
+  let e; try { e = await navigator.storage.estimate(); } catch (x) { return; }
+  if (!e || !e.quota) return;
+  const usado = e.usage || 0, pct = Math.round(usado * 100 / e.quota), mb = (n)=> (n / 1048576).toLocaleString('es-CO', { maximumFractionDigits: 0 }) + ' MB';
+  let pend = 0; try { pend = await Outbox.count(); } catch (x) {}
+  c.hidden = false;
+  c.innerHTML = '<h2>Espacio en este equipo</h2><p>' + mb(usado) + ' usados de ' + mb(e.quota) + ' disponibles para el portal (' + pct + ' %).' + (pend ? ' Hay ' + pend + ' envío(s) esperando señal.' : '') + '</p>' +
+    '<div class="ep-barra" style="height:10px;background:var(--n-150);border-radius:var(--r-pill);overflow:hidden;"><span style="display:block;height:100%;width:' + Math.min(100, pct) + '%;background:' + (pct >= 80 ? 'var(--rojo-700)' : 'var(--ok)') + ';"></span></div>' +
+    (pct >= 80 ? '<p class="aviso mal u-mt8">El espacio casi se llena: busca señal para que se envíe lo pendiente antes de tomar más fotos.</p>' : '');
+}
+pintarEspacio();
 $('btnProbar').addEventListener('click', probarTodo);
 window.addEventListener('online', probarTodo);
 probarTodo();

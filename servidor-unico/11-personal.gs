@@ -620,7 +620,10 @@ function selloSecreto_() {
 }
 function selloHex_(b) { return b.map(function (x) { return ((x < 0 ? x + 256 : x).toString(16)).padStart(2, '0'); }).join(''); }
 function selloCodigo_(s) { return selloHex_(Utilities.computeHmacSha256Signature([s.huella, s.fecha, s.usuario, s.equipo, s.gps, s.ref].join('|'), selloSecreto_())); }
-function selloValido_(s, huella) { return !!(s && typeof s === 'object' && s.huella === huella && s.codigo === selloCodigo_(s)); }
+// v190: el sello vale solo para el registro donde se puso (no se puede trasladar a otro) y se compara en tiempo constante
+function selloValido_(s, huella, ref) { return !!(s && typeof s === 'object' && s.huella === huella && selloIgual_(s.codigo, selloCodigo_(s)) && (ref === undefined || !s.ref || s.ref === ref)); }
+function selloIgual_(a, b) { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i)
+    || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 function ctxSello_(body, usuario, ref) {
   const d = (body && body._disp && typeof body._disp === 'object') ? body._disp : {}, g = d.gps || {};
   const gps = isFinite(g.lat) && isFinite(g.lon) && g.lat !== null && g.lon !== null ? Number(g.lat).toFixed(5) + ',' + Number(g.lon).toFixed(5) + (isFinite(g.prec) && g.prec !== null ? ' ±' + Math.round(g.prec) + ' m' : '') : '';
@@ -635,7 +638,7 @@ function sellarFirmas_(obj, ctx, prof) {
     if (/_sello$/.test(k) || k === '_disp') return;
     if (typeof v === 'string' && v.indexOf('data:image') === 0 && /firma|sig/i.test(k)) {
       const huella = selloHex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, v));
-      if (selloValido_(obj[k + '_sello'], huella)) return;
+      if (selloValido_(obj[k + '_sello'], huella, ctx.ref)) return;
       const s = { fecha: new Date().toISOString(), usuario: ctx.usuario, equipo: ctx.equipo, gps: ctx.gps, ref: ctx.ref, huella: huella };
       s.codigo = selloCodigo_(s); obj[k + '_sello'] = s; n++;
     } else if (v && typeof v === 'object') n += sellarFirmas_(v, ctx, prof + 1);
@@ -835,7 +838,7 @@ function reconstruirDesdeEventos_() {
       obras[clave].permisosJson = d.nuevo || '[]';
     } else if (entidad === 'REGISTRO' && (accion === 'GUARDAR_REGISTRO' || accion === 'MIGRACION')) {
       const partes = String(clave).split('|');
-      registros[clave] = { obraId: partes[0], fecha: partes[1], dataJson: dataJson, updatedAt: ts };
+      registros[clave] = { obraId: partes[0], fecha: fechaISO_(partes[1]), dataJson: dataJson, updatedAt: ts };
     }
   }
   return { obras: obras, registros: registros };
@@ -954,11 +957,13 @@ function reconstruirDesdeEventos() {
   const filasRegs = [];
   for (const clave in esperado.registros) {
     const r = esperado.registros[clave];
-    filasRegs.push([r.obraId, r.fecha, r.dataJson, r.updatedAt]);
+    // v190: las 6 columnas (antes se perdían cantidad y verificador) y la fecha en formato AAAA-MM-DD
+    let dj = {}; try { dj = JSON.parse(r.dataJson || '{}') || {}; } catch (err) {}
+    filasRegs.push([r.obraId, fechaISO_(r.fecha), r.dataJson, r.updatedAt, (dj.trabajadores || []).length, (dj.verificador && dj.verificador.nombre) || '']);
   }
   hojaRegs.clear();
-  hojaRegs.appendRow(filaSegura_(['obraId', 'fecha', 'dataJson', 'updatedAt']));
-  if (filasRegs.length) hojaRegs.getRange(2, 1, filasRegs.length, 4).setValues(filaSegura_(filasRegs));
+  hojaRegs.appendRow(filaSegura_(['obraId', 'fecha', 'dataJson', 'updatedAt', 'cantidad', 'verificador']));
+  if (filasRegs.length) hojaRegs.getRange(2, 1, filasRegs.length, 6).setValues(filaSegura_(filasRegs));
 
   SpreadsheetApp.flush();
   const msg = 'Reconstruidas ' + filasObras.length + ' obra(s) y ' + filasRegs.length +

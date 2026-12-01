@@ -5,7 +5,7 @@
    ============================================================ */
 :root{ --amber:#c9a227; --ink:#151b24; --line:#dde3e8; --muted:#5c6a76; --ok:#1d7a4c; --warn:#b26a00; --mal:#c0392b; --azul:#2f6fbf; }
 *{box-sizing:border-box;}
-body{margin:0;background:var(--bg,var(--bg));color:var(--ink);font-family:var(--font-family,-apple-system,sans-serif);padding-bottom:120px;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-family,-apple-system,sans-serif);padding-bottom:120px;}
 .wrap{max-width:720px;margin:0 auto;padding:0 14px;}
 .hdr{display:block;background:var(--ink);padding:1.3rem 1.2rem 1.05rem;margin:0 -14px 14px;border-radius:0 0 16px 16px;}
 .hdr .eyebrow{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--n-400);margin-bottom:6px;}
@@ -79,10 +79,12 @@ p.ayuda{margin:0 0 10px;}
 .fotos{display:flex;flex-wrap:wrap;gap:8px;}
 .fotos .f{position:relative;width:92px;height:92px;border-radius:var(--r-m);overflow:hidden;border:1px solid var(--line);background:var(--n-50);}
 .fotos .f img{width:100%;height:100%;object-fit:cover;display:block;}
-.fotos .f button{position:absolute;top:3px;right:3px;border:0;border-radius:50%;width:26px;height:26px;background:#000a;color:#fff;font-weight:700;cursor:pointer;}
+.fotos .f button{position:absolute;top:2px;right:2px;border:0;border-radius:50%;width:36px;height:36px;background:#000a;color:#fff;font-weight:700;cursor:pointer;}
 .fotos label.add{width:92px;height:92px;border:1.5px dashed var(--n-300);border-radius:var(--r-m);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:var(--fs-menor);font-weight:700;color:var(--muted);cursor:pointer;text-align:center;background:var(--n-0);}
 .fotos label.add span{font-size:var(--fs-subtitulo);}
-.fotos input[type=file]{display:none;}
+/* v190: el campo de archivo queda alcanzable con el teclado (antes display:none) y se ve el foco en «Agregar foto» */
+.fotos input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);}
+.fotos label.add:focus-within{outline:3px solid var(--azul-600);outline-offset:2px;}
 
 /* Firma */
 canvas.mini-pad{width:100%;height:160px;border:1.5px dashed #b9b2a2;border-radius:var(--r-s);background:#fff;touch-action:none;cursor:crosshair;display:block;}
@@ -192,7 +194,7 @@ label.check input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;}
 .acciones-top .btn{margin:0;min-height:44px;width:100%;font-size:var(--fs-base);padding:10px 12px;}
 .acciones-top .btn:only-child{grid-column:1 / -1;}
 /* v107: barra fija para el botón Guardar en formularios largos (celular) */
-.barra-guardar{position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg,var(--bg)) 25%);padding:12px 0 calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;}
+.barra-guardar{position:sticky;bottom:0;z-index:5;background:linear-gradient(transparent,var(--bg) 25%);padding:12px 0 calc(8px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;}
 .barra-guardar .btn{margin:0;}
 
 /* v109: cifras que llevan a lo que falta (data-ir) */
@@ -219,7 +221,7 @@ label.check input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;}
 :root{ --ink:#10213a; --line:rgba(16,33,58,.10); --muted:#4d5f78; --ok:#0b7d4e; --mal:#c42b1c; --warn:#e08a00; --azul:#2a5ee8; --amber:#ffc62e;
   --v-card:rgba(255,255,255,.78); --v-borde:rgba(255,255,255,.95); --v-sombra:0 12px 30px rgba(40,90,170,.11); }
 body{background:radial-gradient(60% 30% at 0% 0%,#aef0f5 0,transparent 62%),radial-gradient(50% 26% at 100% 6%,var(--ambar-200) 0,transparent 62%),
-  radial-gradient(60% 34% at 90% 70%,var(--azul-100) 0,transparent 62%),radial-gradient(50% 30% at 0% 95%,var(--verde-50) 0,transparent 62%),var(--n-50);background-attachment:fixed;}
+  radial-gradient(60% 34% at 90% 70%,var(--azul-100) 0,transparent 62%),radial-gradient(50% 30% at 0% 95%,var(--verde-50) 0,transparent 62%),var(--n-50);}   /* v190: sin background-attachment:fixed (en celulares hacía lento el desplazamiento) */
 .hdr{position:relative;overflow:hidden;border-radius:0 0 30px 30px;padding:1.2rem 1.2rem 1.35rem;box-shadow:0 16px 36px rgba(47,107,255,.22);
   background:radial-gradient(70% 100% at 100% 0,rgba(255,198,46,.7),transparent 60%),radial-gradient(80% 100% at 0 100%,#5a3dff,transparent 65%),linear-gradient(135deg,var(--cian-500),var(--azul));}
 .hdr::before{right:auto;left:0;top:0;width:100%;height:100%;border-radius:0;background-image:radial-gradient(rgba(255,255,255,.2) 1px,transparent 1.3px);background-size:15px 15px;background-color:transparent;
@@ -267,3 +269,12 @@ body{background:radial-gradient(60% 30% at 0% 0%,#aef0f5 0,transparent 62%),radi
 .toast{border-radius:var(--r-pill);}
 .preg .op button{border-radius:var(--r-pill);}
 table.tabla{border-radius:var(--r-l);overflow:hidden;}
+
+/* v190: al imprimir, sin fondos ni botones */
+@media print{
+  body:not(.hp-lista){background:none !important;}
+  body:not(.hp-lista) .barra-guardar,body:not(.hp-lista) .fotos label.add,body:not(.hp-lista) .fotos .f button{display:none !important;}
+  body:not(.hp-lista) .card{box-shadow:none !important;break-inside:avoid;}
+}
+/* v190: en modo de alto contraste del sistema el foco siempre se ve */
+@media (forced-colors: active){ :focus,:focus-visible{outline:2px solid CanvasText !important;outline-offset:2px;} }

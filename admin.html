@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-fwSUzjymFII3YLwRz9p7IMgHQsjiB/5nDXF5Bxpul3s='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-K6UODaczdJ0mbbN/gW+qRhtvNoD4TnEvor2U9zFn64A='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0b1424">
 <meta name="robots" content="noindex, nofollow">
@@ -107,6 +107,7 @@ details.c-card summary{cursor:pointer;font-weight:800;font-size:var(--fs-campo);
       <a href="asesor.html"><span class="ic">✓</span><span><b>Panel del asesor y tareas</b><small>Tareas, visitas y avance de cada cliente</small></span></a>
     </div>
     <div id="guiaSin"></div>
+    <div id="erroresCli"></div>
     <div class="c-sec"><h2>Clientes</h2><input type="search" id="buscar" placeholder="Buscar cliente"></div>
     <div id="lista"></div>
 
@@ -405,7 +406,7 @@ function pintar(){
     '<div class="c-kpi ' + (caidos ? 'mal' : revisados ? 'ok' : '') + '"><div class="v">' + (revisados ? caidos : '—') + '</div><div class="n">' + (revisados ? 'servidores con problemas' + (ultima ? ' · revisión ' + esc(new Date(ultima).toLocaleString('es-CO', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })) : '') : 'toca «Revisar todos» para probarlos') + '</div></div>' +
     '<div class="c-kpi ' + (desact ? 'pronto' : 'ok') + '"><div class="v">' + desact + '</div><div class="n">servidores por actualizar (portal ' + esc(VERSION_PORTAL_WEB) + ')</div></div>' +
     '<div class="c-kpi ' + (venc ? 'mal' : 'ok') + '"><div class="v">' + venc + '</div><div class="n">tareas vencidas en los clientes</div></div>';
-  guiaSinRespuesta(act);
+  guiaSinRespuesta(act); erroresClientes(act);
   const q = UI.norm($('buscar').value).trim();
   const l = rows.filter((x)=> !q || UI.norm(x.titulo + ' ' + (x.resumen.nit || '') + ' ' + (x.resumen.codigo || '') + ' ' + (x.resumen.ciudad || '')).includes(q))
     .sort((a, b)=> (a.estado === 'INACTIVO') - (b.estado === 'INACTIVO') || (est(b) === 'mal') - (est(a) === 'mal') || String(a.titulo).localeCompare(String(b.titulo)));
@@ -453,6 +454,15 @@ function guiaSinRespuesta(act){
     const txt = 'Preguntas que la guía del portal no supo responder:\n' + l.map((p, i)=> (i + 1) + '. ' + p.t + ' (' + p.n + ')').join('\n');
     try { await navigator.clipboard.writeText(txt); $('gsCopiar').textContent = '✓ Copiada'; } catch (e) { Dialogo.avisar(txt); }
   });
+}
+/* v190 · Errores en los celulares de tus clientes (anónimos: mensaje, página y versión). La vigilancia los trae cada mañana. */
+function erroresClientes(act){
+  const l = [];
+  act.forEach((x)=> { let e = []; try { e = JSON.parse(x.resumen.erroresServidor || '[]') || []; } catch (er) { e = []; } e.forEach((y)=> l.push(Object.assign({ c: x.titulo }, y))); });
+  if (!l.length) { $('erroresCli').innerHTML = ''; return; }
+  l.sort((a, b)=> (String(b.u) > String(a.u) ? 1 : -1) || b.n - a.n);
+  $('erroresCli').innerHTML = '<details class="c-card"><summary><b>' + l.length + ' error' + (l.length === 1 ? '' : 'es') + ' en los celulares de tus clientes</b><small> · anónimos: sin datos de personas</small></summary><ol class="gs-l">' +
+    l.slice(0, 40).map((y)=> '<li>' + esc(y.m) + ' <small>· ' + esc(y.p || '') + ' · ' + esc(y.v || '') + ' · ' + (Number(y.n) || 1) + ' vez(es) · ' + esc(y.c) + (y.u ? ' · ' + esc(UI.corta(y.u)) : '') + '</small></li>').join('') + '</ol></details>';
 }
 /* v169 · Uso por módulo: lo que guarda cada cliente en cada módulo (lo cuenta su servidor; la vigilancia lo trae cada
    mañana). Dice qué usa, qué no, y si el plan le queda grande o pequeño. Solo números: ningún dato de personas. */

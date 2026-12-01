@@ -34,7 +34,7 @@ const Comite = (function () {
     convivencia: (t) => {
       if (!t) return null;
       if (t < 5) return { porParte: 1, suplentes: false, texto: 'Menos de 5 trabajadores: 1 representante del empleador y 1 de los trabajadores (Res. 3461 de 2025, art. 3).' };
-      const n = t < 20 ? 1 : 2;
+      const n = t <= 20 ? 1 : 2;   // v190: Res. 3461, art. 3: 2 por parte solo con MÁS de 20 trabajadores
       return { porParte: n, suplentes: true, texto: t + ' trabajadores: ' + n + ' representante' + (n > 1 ? 's' : '') + ' del empleador y ' + n + ' de los trabajadores, todos con suplente (Res. 3461 de 2025, art. 3).' };
     }
   };
@@ -235,7 +235,8 @@ const Comite = (function () {
     const leido = await docComite();
     if (comite && (!leido || !leido.version)) { UI.toast('Sin conexión no se puede editar la conformación (se perdería el historial). Inténtalo con señal.', 'mal'); return; }
     const d = leido || { comite: C.clave, periodos: [] };
-    const per = !nuevo && d.periodos && d.periodos.length ? JSON.parse(JSON.stringify(d.periodos[d.periodos.length - 1])) : { uid: SGSST.nuevoOpId(), inicio: UI.hoy(), fin: Festivos.sumarDias(sumarAnios(UI.hoy(), 2), -1), fechaEleccion: '', mecanismo: '', miembros: [] };
+    const per = !nuevo && d.periodos && d.periodos.length ? JSON.parse(JSON.stringify(d.periodos[d.periodos.length - 1])) : { uid: SGSST.nuevoOpId(), inicio: UI.hoy(),
+        fin: sumarAnios(UI.hoy(), 2),   /* v190: sumarAnios ya resta el día (antes se restaban dos) */ fechaEleccion: '', mecanismo: '', miembros: [] };
     if (nuevo && d.periodos && d.periodos.length) {
       // Se precargan los integrantes del periodo anterior para no escribirlos todos.
       per.miembros = JSON.parse(JSON.stringify(d.periodos[d.periodos.length - 1].miembros || [])).map((m) => Object.assign(m, C.clave === 'convivencia' ? { confidencialidad: false, inhabilidad: false } : {}));
@@ -328,7 +329,7 @@ const Comite = (function () {
   function siguienteNumero(fecha) {
     const a = String(fecha).slice(0, 4);
     const n = reuniones.filter((x) => String(x.resumen.fecha).slice(0, 4) === a).length + 1;
-    return ('0' + n).slice(-2) + '-' + a;
+    return (n < 10 ? '0' + n : String(n)) + '-' + a;   // v190: de 100 en adelante no se repite el número
   }
   async function nuevaActa(tipoReunion, opc) {
     if (!C.libre && !periodo()) { UI.toast('Primero registra la conformación del comité.', 'mal'); tab = 'conformacion'; document.querySelectorAll('#tabs button').forEach((x) => x.classList.toggle('on', x.dataset.tab === 'conformacion')); pintar(); return; }
@@ -357,6 +358,7 @@ const Comite = (function () {
     pintarActa();
   }
   function quorum(asis) {
+    asis = asis.filter((a) => a.calidad !== 'Invitado' && a.rol !== 'Invitado');   // v190: los invitados no cuentan para el quórum
     const princ = asis.filter((a) => a.calidad === 'Principal'), total = princ.length || asis.length;
     let pres = 0;
     ['Empleador', 'Trabajadores'].forEach((rep) => {
@@ -526,7 +528,14 @@ const Comite = (function () {
     const r = await SGSST.enviar({ action: 'guardar', tipo: 'reunion', id: a.id, doc, versionBase: a.nuevo ? 0 : a.version },
       { estado: 'REALIZADA', fecha: a.fecha, titulo: C.corto + ' · Acta ' + a.numero, resumen: { comite: C.clave, numero: a.numero, tipo: a.tipoReunion, fecha: a.fecha, lugar: a.lugar, asistentes: a.asistentes.filter((p) => p.asistio === 'Sí').length, convocados: a.asistentes.length, quorum: a.quorum, motivo: a.motivo, compromisos: (a.compromisos || []).length, temas: a.ordenDia.slice(0, 6) } });
     b.disabled = false;
-    if (!r.ok) { msg.textContent = r.conflicto ? 'Otra persona cambió esta acta. Vuelve a abrirla.' : Errores.texto('guardó', r); pintarCompromisosActa(); return; }
+    if (!r.ok) {
+      // v190: si el acta no se guardó, los compromisos recién creados no quedan sueltos en el plan de acción
+      for (const c of nuevos) { const idc = ((a.compromisosDetalle || []).find((x) => x.accion === c.accion) || {}).id; if (idc) { try { await SGSST.enviar({ action: 'borrar',
+          tipo: 'accion', id: idc }, null, { sinCola: true }); } catch (e) {} } }
+      a.compromisos = (a.compromisos || []).filter((id) => !nuevos.some((c) => ((a.compromisosDetalle || []).find((x) => x.accion === c.accion) || {}).id === id));
+      a.compromisosDetalle = (a.compromisosDetalle || []).filter((x) => !nuevos.some((c) => c.accion === x.accion));
+      compNuevos = nuevos;
+      msg.textContent = r.conflicto ? 'Otra persona cambió esta acta. Vuelve a abrirla.' : Errores.texto('guardó', r); pintarCompromisosActa(); return; }
     if (r.enCola) { UI.toast('⏳ Acta guardada en el equipo; se envía al volver la señal.'); show('scrInicio'); await cargar(); return; }
     if (r.version) a.version = r.version;
     a.nuevo = false;

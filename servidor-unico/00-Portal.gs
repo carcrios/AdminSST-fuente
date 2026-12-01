@@ -21,7 +21,7 @@
 
 // Los datos de la empresa (nombre, correos, WhatsApp de EPP) están en 01-Empresa.gs:
 // así una actualización del portal puede reemplazar este archivo sin tocarlos.
-const VERSION_PORTAL = 'v189';
+const VERSION_PORTAL = 'v190';
 
 /* ════════════════════════════════════════════════════════════
    De aquí para abajo no hace falta tocar nada.
@@ -59,13 +59,15 @@ function despachar_(e, metodo) {
   if (!ruta) {
     if (metodo === 'doPost') { const pr = comandoProveedor_(e); if (pr) return salidaJson_(pr); }
     if (metodo === 'doPost') { const g = guardarPreguntaGuia_(e); if (g) return salidaJson_(g); }   // v173
+    if (metodo === 'doPost') { const er = guardarErrorCliente_(e); if (er) return salidaJson_(er); }   // v190
     return salidaJson_({ ok: true, servicio: 'Portal SSTA', version: VERSION_PORTAL, empresa: nombreEmpresa_(), modulos: Object.keys(mods), correos: estadoCorreos_(),
-                         capacidades: ['consultaPost', 'modulosProveedor', 'uso', 'guia'], apagados: modulosApagados_(), uso: usoResumen_(), guia: guiaResumen_(),
+                         capacidades: ['consultaPost', 'modulosProveedor', 'uso', 'guia', 'errores'], apagados: modulosApagados_(), uso: usoResumen_(), guia: guiaResumen_(),
+                             errores: erroresResumen_(),
                          nota: 'Cada módulo responde en esta misma URL terminada en /<módulo>.' });
   }
   if (!mods[ruta]) return salidaJson_({ ok: false, error: 'Módulo desconocido: ' + ruta + '. Disponibles: ' + Object.keys(mods).join(', ') });
   e = tokenPublicoComoClave_(e);
-  const apagado = moduloApagadoEn_(ruta, e, metodo);
+  const apagado = moduloApagadoEn_(ruta, e, metodo) || licenciaBloquea_(ruta, e, metodo);
   if (apagado) return salidaJson_(apagado);
   const sinSesion = exigirSesionObra_(ruta, e, metodo);
   if (sinSesion) return salidaJson_(sinSesion);
@@ -134,7 +136,9 @@ function contarUso_(ruta, e) {
 function guardarPreguntaGuia_(e) {
   const b = cuerpoJson_(e);
   if (!b || !b.__guia) return null;
-  const t = String(b.__guia.texto || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+  // v190: sin cédulas, teléfonos ni correos aunque alguien los escriba en la pregunta
+  const t = String(b.__guia.texto || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[correo]').replace(/\d[\d .-]{4,}\d/g, '[número]').replace(/\s+/g,
+      ' ').trim().slice(0, 140);
   if (t.length < 4) return { ok: false, error: 'Pregunta vacía.' };
   const lock = LockService.getScriptLock(); if (!lock.tryLock(2000)) return { ok: false, codigoError: 'TEMPORAL', error: 'Ocupado, se reintenta.' };
   try {
@@ -146,6 +150,25 @@ function guardarPreguntaGuia_(e) {
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
+/* v190 · Errores de JavaScript y de seguridad (CSP) de los celulares, ANÓNIMOS: solo el mensaje, la página y la versión
+   (nada de lo escrito, ni usuario, ni cédulas). Los últimos 20, para que el proveedor los vea en su consola sin esperar capturas. */
+function guardarErrorCliente_(e) {
+  const b = cuerpoJson_(e);
+  if (!b || !b.__error) return null;
+  const limpia = function (v, n) { return String(v || '').replace(/[\u0000-\u001f<>]/g, ' ').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[correo]').replace(/\d{5,}/g,
+      '[número]').replace(/\s+/g, ' ').trim().slice(0, n); };
+  const m = limpia(b.__error.m, 160), pg = limpia(b.__error.p, 40).replace(/[^\w.-]/g, ''), v = limpia(b.__error.v, 10);
+  if (m.length < 3) return { ok: false };
+  const lock = LockService.getScriptLock(); if (!lock.tryLock(2000)) return { ok: false, codigoError: 'TEMPORAL' };
+  try {
+    const pr = propiedades_(); let l = []; try { l = JSON.parse(pr.getProperty('ERRORES_CLIENTE') || '[]'); } catch (x) { l = []; }
+    const hoy = Utilities.formatDate(new Date(), 'America/Bogota', 'yyyy-MM-dd'), x = l.filter(function (y) { return y.m === m && y.p === pg; })[0];
+    if (x) { x.n = (Number(x.n) || 0) + 1; x.u = hoy; x.v = v; } else l.unshift({ m: m, p: pg, v: v, n: 1, u: hoy });
+    pr.setProperty('ERRORES_CLIENTE', JSON.stringify(l.slice(0, 20)));
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function erroresResumen_() { try { return JSON.parse(propiedades_().getProperty('ERRORES_CLIENTE') || '[]'); } catch (err) { return []; } }
 function guiaResumen_() {
   try { return JSON.parse(propiedades_().getProperty('GUIA_SIN_RESPUESTA') || '[]').slice(0, 40); } catch (err) { return []; }
 }
@@ -157,13 +180,16 @@ function usoResumen_() {
     return out;
   } catch (err) { return {}; }
 }
+/** v190: comparación en tiempo constante para firmas y claves de enlace. */
+function igualPortal_(a, b) { a = String(a || ''); b = String(b || ''); let d = a.length ^ b.length; for (let i = 0; i < Math.max(a.length, b.length); i++) d |= (a.charCodeAt(i)
+    || 0) ^ (b.charCodeAt(i) || 0); return d === 0; }
 /** Mensaje firmado de quien vende el portal: { __proveedor: { carga: '{"apagados":[…],"ts":…}', firma } }. */
 function comandoProveedor_(e) {
   const b = cuerpoJson_(e);
   if (!b || !b.__proveedor) return null;
   const carga = String(b.__proveedor.carga || ''), firma = String(b.__proveedor.firma || '');
   const esperada = Utilities.base64Encode(Utilities.computeHmacSha256Signature(carga, llaveProveedor_()));
-  if (!carga || firma.length !== esperada.length || firma !== esperada) return { ok: false, codigoError: 'FIRMA', error: 'Firma del proveedor inválida.' };
+  if (!carga || !igualPortal_(firma, esperada)) return { ok: false, codigoError: 'FIRMA', error: 'Firma del proveedor inválida.' };
   let c; try { c = JSON.parse(carga); } catch (err) { return { ok: false, error: 'Mensaje ilegible.' }; }
   if (!c || !Array.isArray(c.apagados) || !(Math.abs(Date.now() - Number(c.ts)) < 15 * 60000)) return { ok: false, error: 'Mensaje vencido o incompleto.' };
   const ultimo = Number(propiedades_().getProperty('MODULOS_TS') || 0);
@@ -171,7 +197,22 @@ function comandoProveedor_(e) {
   const ap = c.apagados.map(String).filter(function (x) { return /^[a-z0-9]{2,30}$/.test(x); }).slice(0, 80).sort();
   propiedades_().setProperty('MODULOS_APAGADOS', JSON.stringify(ap));
   propiedades_().setProperty('MODULOS_TS', String(Number(c.ts)));
-  return { ok: true, apagados: ap };
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(c.licenciaHasta || ''))) propiedades_().setProperty('LICENCIA_HASTA', String(c.licenciaHasta));   // v190
+  return { ok: true, apagados: ap, licenciaHasta: propiedades_().getProperty('LICENCIA_HASTA') || '' };
+}
+/** v190: la licencia también se hace cumplir en el servidor (antes solo en el navegador). A los 60 días de vencida
+ *  (la fecha la manda el proveedor firmada, con los módulos) solo se puede entrar, reportar accidentes y recibir
+ *  quejas, PQRS y solicitudes de datos; leer y descargar todo sigue igual. Nunca se borra nada. */
+const LIBRE_CON_LICENCIA_VENCIDA_ = ['reporte', 'pqrs', 'buzon', 'queja', 'habeas'];
+function licenciaBloquea_(ruta, e, metodo) {
+  if (metodo !== 'doPost') return null;
+  const h = String(propiedades_().getProperty('LICENCIA_HASTA') || ''); if (!h) return null;
+  const lim = new Date(h + 'T23:59:59-05:00').getTime() + 60 * 864e5; if (!(Date.now() > lim)) return null;
+  const b = cuerpoJson_(e) || {};
+  if (['entrar', 'cambiarMiClave', 'consulta', 'firmarActa'].indexOf(String(b.action)) !== -1) return null;
+  if (ruta === 'sgsst' && (b.action === 'guardar' || b.action === 'adjuntar') && LIBRE_CON_LICENCIA_VENCIDA_.indexOf(String(b.tipo || '')) !== -1) return null;
+  return { ok: false, codigoError: 'LICENCIA', error: 'La licencia del portal venció el ' + h
+      + ': está en solo lectura. Puedes ver y descargar todo y reportar accidentes; para registrar lo demás, renueva con tu proveedor.' };
 }
 /** ¿La petición es para escribir en un módulo apagado? */
 function moduloApagadoEn_(ruta, e, metodo) {
@@ -245,8 +286,8 @@ function exigirSesionObra_(ruta, e, metodo) {
   if (ruta === 'ats' && (r.error || !r.rol)) {
     try {
       if (metodo === 'doPost') { const b = JSON.parse((e.postData && e.postData.contents) || '{}');
-        if (b.action === 'agregarParticipantes' && b.clave && String(b.clave) === claveFirmaEnlace_(b.code)) return null; }
-      else { const q = e.parameter || {}; if (q.code && q.k && !q.action && String(q.k) === claveFirmaEnlace_(q.code)) return null; }
+        if (b.action === 'agregarParticipantes' && b.clave && igualPortal_(String(b.clave), claveFirmaEnlace_(b.code))) return null; }
+      else { const q = e.parameter || {}; if (q.code && q.k && !q.action && igualPortal_(String(q.k), claveFirmaEnlace_(q.code))) return null; }
     } catch (err) {}
   }
   if (r.error) return r.error;
@@ -397,7 +438,10 @@ function carpeta_() {
 function aleatorio_(n, alfabeto) {
   const a = alfabeto || 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
   let s = '';
-  for (let i = 0; i < n; i++) s += a.charAt(Math.floor(Math.random() * a.length));
+  // v190: aleatorio criptográfico (Math.random no sirve para claves)
+  let bytes = [];
+  while (bytes.length < n) bytes = bytes.concat(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, Utilities.getUuid() + Utilities.getUuid() + bytes.length));
+  for (let i = 0; i < n; i++) s += a.charAt(((bytes[i] + 256) % 256) % a.length);
   return s;
 }
 

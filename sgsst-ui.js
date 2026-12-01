@@ -24,6 +24,7 @@ const UI = (function () {
   }
   /** Ventana inferior. Devuelve {el, cerrar}. fijo: no se cierra tocando afuera. */
   function modal(html, fijo) {
+    // El rol de diálogo, el foco adentro, el Tab que no se sale y Escape los pone fuente/common/11-accesibilidad.js (v130).
     const f = document.createElement('div');
     f.className = 'modal-fondo';
     f.innerHTML = '<div class="modal">' + html + '</div>';

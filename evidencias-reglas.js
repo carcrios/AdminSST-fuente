@@ -173,15 +173,22 @@ const EVIDENCIAS = (function () {
       // v148: lo que el portal no registra se puede soportar a mano: «No aplica» justificado o evidencia con fecha (tipo evid0312).
       if (r.e === 'manual' || r.e === 'falta') {
         const m = c.de('evid0312').filter((x) => x.resumen.estandar === it[0] && String(x.resumen.fecha || '') >= c.menos(400)).sort((a, b) => String(b.resumen.fecha).localeCompare(String(a.resumen.fecha)))[0];
-        if (m) r = R('ok', (m.resumen.estado === 'No aplica' ? 'No aplica: ' : 'Evidencia registrada: ') + (m.resumen.justificacion || '') + ' (' + m.resumen.fecha + ')', r.href, '');
+        // v190: la evidencia a mano cuenta solo si tiene estado y justificación (antes cualquier registro daba «ok»)
+        if (m && !(String(m.resumen.estado || '').trim() && String(m.resumen.justificacion || '').trim().length >= 10)) r = R('parcial',
+            'Evidencia registrada sin estado o sin justificación suficiente (' + m.resumen.fecha + ')', r.href, 'Completa el estado y la justificación de la evidencia.');
+        else if (m) r = R('ok', (m.resumen.estado === 'No aplica' ? 'No aplica: ' : 'Evidencia registrada: ') + (m.resumen.justificacion || '') + ' (' + m.resumen.fecha + ')', r.href, '');
         r.registrable = true;
       }
+      // v190: un documento del kit con la revisión vencida no da «ok» (antes los 11 estándares con documento salían cumplidos)
+      if (r.e === 'ok' && r.ev.some((t) => /\(revisión vencida\)/.test(t))) { r.e = 'parcial'; r.que = r.que || 'Actualiza el documento: su revisión está vencida.'; }
       out.push(Object.assign({ id: it[0], ciclo: it[1], grupo: it[2], valor: it[3], texto: it[4] }, r));
     }
     return out;
   }
   function resumen(lista) {
-    const tot = lista.reduce((a, x) => a + (Number(x.valor) || 0), 0), ok = lista.filter((x) => x.e === 'ok');
+    // v190: lo «reservado» (salud, que solo ve SST) no cuenta en el porcentaje de quien no puede verlo (antes lo bajaba)
+    const base = lista.filter((x) => x.e !== 'reservado');
+    const tot = base.reduce((a, x) => a + (Number(x.valor) || 0), 0), ok = base.filter((x) => x.e === 'ok');
     const cnt = (e) => lista.filter((x) => x.e === e).length;
     return { pct: tot ? Math.round(ok.reduce((a, x) => a + (Number(x.valor) || 0), 0) * 1000 / tot) / 10 : 0, ok: cnt('ok'), parcial: cnt('parcial'), falta: cnt('falta'), manual: cnt('manual'), reservado: cnt('reservado'), total: lista.length };
   }

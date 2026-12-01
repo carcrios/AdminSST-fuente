@@ -178,19 +178,23 @@ const Medevac = (function () {
       ' a.llamar-blanco{background:#fff;color:var(--rojo-700);border-color:#fff;font-size:var(--fs-titulo);}' +
     '.med-alerta{background:var(--rojo-700);color:#fff;border-radius:var(--r-m);padding:12px 14px;font-weight:800;font-size:var(--fs-titulo);margin-bottom:12px;}.med-alerta' +
       ' small{display:block;font-weight:600;font-size:var(--fs-menor);margin-top:6px;}';
-  const soloNum = (t) => String(t || '').replace(/[^\d+]/g, '');
+  // v190: conserva # y * (líneas cortas como #888, #322, *123) y no pega dos números separados por / , ;
+  const soloNum = (t) => String(t || '').replace(/[^\d+#*]/g, '');
+  const numeros = (t) => String(t || '').split(/\s*(?:[\/,;|]|\by\b|\bo\b)\s*/).map(soloNum).filter((n) => n.replace(/\D/g, '').length >= 3).slice(0, 4);
   const waNum = (t) => {
     let n = String(t || '').replace(/\D/g, '');
     if (n.length === 10 && n[0] === '3') n = '57' + n;
     return n;
   };
   function botonesTel(t, nombre) {
-    const n = soloNum(t);
+    const ns = numeros(t);
+    if (ns.length > 1) return ns.map((n) => botonesTel(n, nombre + ' (' + n + ')')).join('');
+    const n = ns[0];
     if (!n) return '';
     const esCel = /^(\+?57)?3\d{9}$/.test(n);
     return (
       '<div class="med-tels"><a class="llamar" href="tel:' +
-      esc(n) +
+      esc(n.replace(/#/g, '%23')) +
       '" aria-label="Llamar a ' +
       esc(nombre) +
       '">Llamar</a>' +
@@ -367,6 +371,10 @@ const Medevac = (function () {
       const p = personas.find((x) => (ced && String(x.resumen.cedula) === ced) || (x.resumen.nombre || '').toLowerCase() === v.split(' · ')[0]);
       if (p) elegir(p);
       else if (ced) porCedula(ced);
+      else {   // v190: no deja a la vista la ficha de la persona anterior
+        elegida = null;
+        $m('medFicha').innerHTML = v ? '<div class="empty">No está en el personal. Escribe la cédula completa.</div>' : '';
+      }
     });
     $m('medCopiar').addEventListener('click', async () => {
       const s = elegida ? elegida.resumen : {},
@@ -411,6 +419,11 @@ const Medevac = (function () {
       if (!opc.planes) {
         const e = await SGSST.listar('emergencia', { sinPedir: true });
         planes = e.rows || [];
+        // v190: el hospital, la ambulancia y la ARL de cada sede quedan en este equipo (solo eso: sin datos de personas)
+        // para verlos sin señal o sin usuario en una emergencia.
+        const CL = 'ssta-medevac-sedes';
+        if (planes.length) { try { localStorage.setItem(CL, JSON.stringify(planes.map((x) => ({ resumen: x.resumen })))); } catch (er) {} }
+        else { try { const c = JSON.parse(localStorage.getItem(CL) || '[]'); if (c.length) planes = c; } catch (er) {} }
         if (!planes.length && e && e.codigoError === 'SESION') {
           $m('medSede').innerHTML = '<option value="">Entra con tu usuario para ver el hospital y la ambulancia</option>';
           $m('medSedeDatos').innerHTML =

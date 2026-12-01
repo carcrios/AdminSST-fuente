@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OjLYn9qIwbQti2WKevey1NBeo22t5DcdUyo0u+DkV78='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Enc+h1oTdsuvW/k/u6diQXMsTHbRfg/xau9yp0GgKo4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Solicitudes de datos personales · Portal SSTA</title>
@@ -52,9 +52,10 @@ const $ = UI.$;
 let rows = [];
 async function cargar(){
   if (UI.avisoServidor($('avisoSrv'))) return;
-  const r = await SGSST.listar('habeas'); rows = (r.rows || []).sort((a, b)=> String(b.resumen.fecha).localeCompare(String(a.resumen.fecha)));
+  let r; try { r = await SGSST.listar('habeas'); } catch (e) { r = { rows: [] }; }   // v190
+  rows = (r.rows || []).sort((a, b)=> String(b.resumen.fecha).localeCompare(String(a.resumen.fecha)));
   const h = UI.hoy();
-  $('hbLista').innerHTML = rows.length ? '<ul class="hb-l">' + rows.map((x)=> { const s = x.resumen, abierta = s.estado !== 'RESPONDIDA', venc = abierta && s.vence < h;
+  $('hbLista').innerHTML = rows.length ? '<ul class="hb-l">' + rows.map((x)=> { const s = x.resumen, abierta = s.estado !== 'RESPONDIDA', venc = abierta && !!s.vence && s.vence < h;   /* v190: sin fecha no es «vencida» */
     return '<li><div class="t">' + esc(s.radicado || x.id) + ' · ' + esc(s.clase) + ' · ' + esc(s.nombre) + ' <span class="chip ' + (!abierta ? 'ok' : venc ? 'mal' : 'pronto') + '">' + (!abierta ? 'Respondida' : venc ? 'Vencida' : 'Responder antes del ' + esc(UI.corta(s.vence))) + '</span></div>' +
       '<div>' + esc(s.derecho) + ' · CC ' + esc(s.cedula) + ' · ' + esc(s.contacto) + '</div>' + (s.detalle ? '<div class="m">' + esc(s.detalle) + '</div>' : '') +
       '<div class="m">Identidad: ' + esc(s.verificacion || '') + '</div>' + (s.respuesta ? '<div class="aviso ok u-mt8">' + esc(UI.corta(s.fechaRespuesta)) + ': ' + esc(s.respuesta) + '</div>' : '') +
@@ -65,7 +66,10 @@ document.addEventListener('click', async (e)=> {
   const id = (v || r).dataset.ver || (v || r).dataset.resp;
   if (v) { const q = await Dialogo.pedir('¿Cómo se verificó la identidad? (ej.: presentó la cédula en persona, respondió desde su correo registrado)');
     if (!q) return; const x = await SGSST.enviar({ action: 'parche', tipo: 'habeas', id, campos: { verificacion: 'Verificada el ' + UI.corta(UI.hoy()) + ': ' + q } }); UI.toast(x.ok ? '✓ Anotado' : Errores.texto('guardó', x), x.ok ? '' : 'mal'); cargar(); return; }
-  const m = UI.modal('<h3>Responder la solicitud</h3><div class="field"><label for="hbR">Respuesta (lo que se le contestó y por qué medio)</label><textarea id="hbR" rows="5" maxlength="1500"></textarea></div><button type="button" class="btn" id="hbOk">Guardar respuesta</button><button type="button" class="btn ghost" data-cerrar>Cancelar</button>');
+  // v190: no se responde ni se cierra sin dejar anotado cómo se verificó la identidad del titular (Ley 1581)
+  const fila = rows.find((x)=> x.id === id);
+  if (fila && !String(fila.resumen.verificacion || '').trim()) { await Dialogo.avisar('Primero anota cómo se verificó la identidad del titular (botón «Identidad verificada»). Sin eso no se le puede entregar información.'); return; }
+  const m = UI.modal('<h3>Responder la solicitud</h3><p class="ayuda">El portal no le envía correo al titular: contéstale por el medio que indicó y anota aquí qué se le respondió.</p><div class="field"><label for="hbR">Respuesta (lo que se le contestó y por qué medio)</label><textarea id="hbR" rows="5" maxlength="1500"></textarea></div><button type="button" class="btn" id="hbOk">Guardar respuesta</button><button type="button" class="btn ghost" data-cerrar>Cancelar</button>');
   m.el.querySelector('#hbOk').addEventListener('click', async ()=> { const t = m.el.querySelector('#hbR').value.trim(); if (t.length < 10) { UI.toast('Escribe la respuesta.'); return; }
     const x = await SGSST.enviar({ action: 'parche', tipo: 'habeas', id, campos: { respuesta: t, fechaRespuesta: UI.hoy(), estado: 'RESPONDIDA' } }); m.cerrar(); UI.toast(x.ok ? '✓ Respondida' : Errores.texto('guardó', x), x.ok ? '' : 'mal'); cargar(); });
 });
