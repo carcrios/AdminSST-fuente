@@ -80,6 +80,9 @@ const modulosEncendidos = (lista) => { const m = datosEmpresa().modulos || {}; r
 /* ═══════════════════════════════════════════════════════════
    1. FIRMAS — el fallo que ya nos costó semanas
    ═══════════════════════════════════════════════════════════ */
+// El día 1 de cada mes el aviso diario manda antes el informe del mes: las pruebas miran solo el aviso
+const sinInformeMes = (E) => E.correos.splice(0, E.correos.length, ...E.correos.filter((c) => !/^Informe SG-SST/.test(String(c[1]))));
+
 grupo('Firmas: no pueden perderse en silencio', () => {
   const common = leer('common.js');
 
@@ -1556,9 +1559,10 @@ grupo('Comités y auditorías: servidor (ejecutado en simulador)', async () => {
   P({ action: 'guardar', tipo: 'auditoria', id: 'AUD-2', doc: { plantilla: 'ISO45001', tipoAuditoria: 'ISO 45001', titulo: 'ISO', fechaPlan: mas(-40), fechaEjecucion: mas(-38), estado: 'CERRADA', auditor: { nombre: 'Marta' }, items: [{ id: '4.1', r: 'NC' }, { id: '4.2', r: 'C' }], hallazgos: [{ uid: 'h1', tipo: 'ncMayor' }, { uid: 'h2', tipo: 'ncMenor' }, { uid: 'h3', tipo: 'obs' }], puntaje: null }, opId: 'a2' });
   const fa = G({ action: 'list', tipo: 'auditoria' }).rows.find((x) => x.id === 'AUD-2');
   ok('auditoría: la lista cuenta hallazgos por tipo y el avance', fa.resumen.hallazgos.ncMayor === 1 && fa.resumen.hallazgos.ncMenor === 1 && fa.resumen.hallazgos.obs === 1 && fa.resumen.respondidos === 2 && E.hojas['Auditorías'].filas.length === 3);
-  // Aviso diario
+  // Aviso diario (el autodiagnóstico anual queda registrado: si no, desde el 15 de noviembre su aviso cambia los correos)
+  P({ action: 'guardar', tipo: 'reporteanual', id: 'RA-PRUEBA', doc: { anio: Number(hoy.slice(0, 4)), fechaRegistro: hoy }, opId: 'ra-prueba' });
   E.correos.length = 0;
-  E.ctx.avisoDiario();
+  E.ctx.avisoDiario(); sinInformeMes(E);
   const cuerpo = E.correos.length ? String(E.correos[0][2]) : '';
   ok('aviso diario: periodo del comité por vencer, plazos de la queja (solo el código) y auditoría atrasada', /COPASST: el periodo vence/.test(cuerpo) && /Convivencia CCL-2026-001/.test(cuerpo) && /Auditoría: Interna 2026/.test(cuerpo) && cuerpo.indexOf('Y2lmcmFkbw') === -1);
   fs.unlinkSync(tmp);
@@ -1634,12 +1638,12 @@ grupo('Planeación, salud y documental (v93): servidor', () => {
   P({ action: 'guardar', tipo: 'examen', id: 'EXA-1', doc: { nombre: 'Luis Pérez', cedula: '1010', cargo: 'Soldador', tipoExamen: 'Periódico', fecha: mas(-400), concepto: 'Apto', proxima: mas(-30) }, opId: 'p3' });
   P({ action: 'guardar', tipo: 'medicion', id: 'MED-1', doc: { agente: 'Ruido', area: 'Taller', fecha: mas(-300), resultado: 'Cumple', proxima: mas(10) }, opId: 'p4' });
   P({ action: 'guardar', tipo: 'documento', id: 'DOC-1', doc: { codigo: 'P-01', nombre: 'Procedimiento viejo', estado: 'Obsoleto', proximaRevision: mas(-100) }, opId: 'p5' });
-  E.correos.length = 0; E.ctx.avisoDiario();
+  E.correos.length = 0; E.ctx.avisoDiario(); sinInformeMes(E);
   const cuerpo = E.correos.length ? String(E.correos[0][2]) : '';
   ok('aviso diario: examen vencido y medición por vencer; no avisa de documentos obsoletos', /Examen médico: Luis Pérez/.test(cuerpo) && /Medición ambiental: Ruido/.test(cuerpo) && !/Procedimiento viejo/.test(cuerpo));
   P({ action: 'guardar', tipo: 'examen', id: 'EXA-2', doc: { nombre: 'Luis Pérez', cedula: '1010', cargo: 'Soldador', tipoExamen: 'Periódico', fecha: mas(-20), concepto: 'Apto', proxima: mas(345) }, opId: 'p6' });
   P({ action: 'guardar', tipo: 'proveedor', id: 'PRV-1', doc: { nombre: 'Proveedor inactivo', activo: false, proximaEvaluacion: mas(-5), resultado: 'Aprobado' }, opId: 'p7' });
-  E.correos.length = 0; E.ctx.avisoDiario();
+  E.correos.length = 0; E.ctx.avisoDiario(); sinInformeMes(E);
   const c2 = E.correos.length ? String(E.correos[0][2]) : '';
   ok('aviso diario: solo cuenta el examen más reciente de cada persona y no avisa de proveedores inactivos', !/Examen médico: Luis/.test(c2) && !/Proveedor inactivo/.test(c2));
   ok('el campo «versión» de documentos y política no choca con la versión interna del registro', /titulo: 'versionDoc'/.test(leer('backends/backend-sgsst.gs')) && !/k: 'version'/.test(leer('documental.html')));
@@ -1815,14 +1819,14 @@ grupo('Usuarios, adjuntos, respaldo y contratistas (v94): servidor', () => {
   E.ctx.respaldoSemanal();
   ok('respaldo: conserva el primero de cada mes y las últimas 8 semanas; el resto va a la papelera', !E.archivos[a1].papelera && E.archivos[a2].papelera && !E.archivos[a3].papelera);
   E.propiedades.RESPALDO_ULTIMO = JSON.stringify({ fecha: mas(-12), en: new Date().toISOString(), libros: 2, errores: [] });
-  E.correos.length = 0; E.ctx.avisoDiario();
+  E.correos.length = 0; E.ctx.avisoDiario(); sinInformeMes(E);
   ok('aviso diario: avisa si el respaldo semanal dejó de hacerse', E.correos.length && /Respaldo semanal de las hojas: no se hace desde/.test(String(E.correos[0][2])));
   ok('respaldar ahora desde el portal: solo el administrador', P({ action: 'respaldar', sesion: SL, opId: 'rs1' }).ok === false && P({ action: 'respaldar', sesion: SA, opId: 'rs2' }).ok === true);
 
   // ── Contratistas ──
   P({ action: 'guardar', tipo: 'contratista', id: 'CTR-1', doc: { nombre: 'Andamios del Norte SAS', nit: '900123', documentos: { camara: { fecha: mas(-100), vence: mas(-10) } }, docsVencidos: 1, venceDocs: mas(-10), estado: 'ACTIVO' }, sesion: SA, opId: 'ct1' });
   P({ action: 'guardar', tipo: 'contratista', id: 'CTR-2', doc: { nombre: 'Contratista retirado', venceDocs: mas(-50), estado: 'INACTIVO' }, sesion: SA, opId: 'ct2' });
-  E.correos.length = 0; E.ctx.avisoDiario();
+  E.correos.length = 0; E.ctx.avisoDiario(); sinInformeMes(E);
   const cu = E.correos.length ? String(E.correos[0][2]) : '';
   ok('contratistas: avisa de documentos vencidos (no de contratistas inactivos)', /Documentos del contratista: Andamios del Norte SAS/.test(cu) && !/Contratista retirado/.test(cu));
   ok('contratistas: hojas legibles "Contratistas" e "Ingresos de contratistas"', !!E.hojas.Contratistas && P({ action: 'guardar', tipo: 'ingreso', id: 'ING-1', doc: { fecha: hoy, contratista: 'Andamios del Norte SAS', personas: 3, autorizadas: 2, noAutorizadas: 1, resultado: 'AUTORIZADO CON OBSERVACIONES', autorizo: 'Ana' }, sesion: SA, opId: 'in1' }).ok && E.hojas['Ingresos de contratistas'].filas.length === 2);
@@ -1937,7 +1941,7 @@ grupo('EPP, inducción, programas de alto riesgo y PESV (v95): servidor', () => 
   P({ action: 'guardar', tipo: 'vehiculo', id: 'VEH-2', doc: { placa: 'XYZ999', soat: mas(-30), venceDocs: mas(-30), estado: 'INACTIVO' }, sesion: S, opId: 'v2' });
   P({ action: 'guardar', tipo: 'conductor', id: 'CON-1', doc: { nombre: 'Jorge', cedula: '80', venceLicencia: mas(8), vence: mas(8), estado: 'ACTIVO' }, sesion: S, opId: 'c1' });
   P({ action: 'guardar', tipo: 'programa', id: 'PRG-ALTURAS', doc: { programa: 'alturas', nombre: 'Protección contra caídas', cumplimiento: 80, proximaRevision: mas(-1), estado: 'ACTIVO' }, sesion: S, opId: 'pg1' });
-  E.correos.length = 0; E.ctx.avisoDiario();
+  E.correos.length = 0; E.ctx.avisoDiario(); sinInformeMes(E);
   const c = E.correos.length ? String(E.correos[0][2]) : '';
   ok('aviso diario: reponer EPP solo con la ÚLTIMA entrega de cada elemento (guantes repuestos no salen vencidos; botas sí)', /Reponer EPP: Guantes de vaqueta de Luis Pérez \(vence/.test(c) && !/Guantes de vaqueta de Luis Pérez \(venció/.test(c) && /Reponer EPP: Botas de seguridad de Ana Ruiz \(venció/.test(c));
   ok('aviso diario: SOAT vencido (no de vehículos inactivos), licencia por vencer y revisión del programa', /Documentos del vehículo.*ABC123/.test(c) && !/XYZ999/.test(c) && /Requisitos del conductor.*Jorge/.test(c) && /Revisar el programa: Protección contra caídas/.test(c));
@@ -1971,7 +1975,7 @@ grupo('Tablero, reporte anual, ambiental y RUC (v96)', () => {
   // Recordatorio del reporte anual desde el 15 de noviembre
   const avisoEn = (fecha) => { const D0 = E.ctx.Date; const fijo = new D0(fecha + 'T12:00:00-05:00').getTime();
     E.ctx.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(fijo); } static now() { return fijo; } };
-    E.correos.length = 0; try { E.ctx.avisoDiario(); } finally { E.ctx.Date = D0; } return E.correos.length ? String(E.correos[0][2]) : ''; };
+    E.correos.length = 0; try { E.ctx.avisoDiario(); sinInformeMes(E); } finally { E.ctx.Date = D0; } return E.correos.length ? String(E.correos[0][2]) : ''; };
   ok('reporte anual: antes del 15 de noviembre no recuerda; después sí, hasta que se registre', !/Estándares mínimos/.test(avisoEn(anio + '-10-20')) && /Estándares mínimos \d{4}: registrar la autoevaluación/.test(avisoEn(anio + '-11-20')));
   P({ action: 'guardar', tipo: 'reporteanual', id: 'RAN-' + anio, doc: { anio, fechaRegistro: anio + '-11-21', estado: 'REGISTRADO' }, opId: 'ra1' });
   ok('reporte anual registrado: ya no se recuerda, y queda en su hoja', !/Estándares mínimos/.test(avisoEn(anio + '-11-25')) && !!E.hojas['Reporte anual 0312']);
@@ -2035,7 +2039,7 @@ grupo('Sustancias químicas, inspecciones flexibles y correos a clientes (v98)',
   ok('inspección gerencial: el resumen trae tipo, participantes y a qué programada corresponde', li && li.resumen.tipoInspeccion === 'Gerencial' && li.resumen.participantes === 2 && li.resumen.progId === 'PIN-1');
   const avisoEn = (fecha) => { const D0 = E.ctx.Date; const fijo = new D0(fecha + 'T12:00:00-05:00').getTime();
     E.ctx.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(fijo); } static now() { return fijo; } };
-    E.correos.length = 0; try { E.ctx.avisoDiario(); } finally { E.ctx.Date = D0; } return E.correos.map((c) => c.slice(0, 3).join(' | ')).join('\n'); };
+    E.correos.length = 0; try { E.ctx.avisoDiario(); sinInformeMes(E); } finally { E.ctx.Date = D0; } return E.correos.map((c) => c.slice(0, 3).join(' | ')).join('\n'); };
   const mesSig = (() => { const d = new Date(hoyReal + 'T12:00:00Z'); d.setUTCMonth(d.getUTCMonth() + 1, 21); return d.toISOString().slice(0, 10); })();
   const mesHoy = hoyReal.slice(0, 8) + '21';
   ok('programa de inspecciones: el día 20 avisa la gerencial del mes sin hacer y no la que ya se hizo', (mesSig.slice(0, 4) !== anio || /Inspección gerencial de \d{4}-\d{2} sin hacer: Planta/.test(avisoEn(mesSig))) && !/Inspección gerencial de [\d-]+ sin hacer/.test(avisoEn(mesHoy)));
@@ -2212,7 +2216,7 @@ grupo('Calidad ISO 9001 (v102)', () => {
   P({ action: 'guardar', tipo: 'pqrs', id: 'PQR-V', doc: { cliente: 'Cliente Uno', tipoPQRS: 'Queja', fecha: '2026-01-02', fechaLimite: '2026-01-20', estado: 'ABIERTA' }, opId: 'pq1' });
   P({ action: 'guardar', tipo: 'pqrs', id: 'PQR-R', doc: { cliente: 'Cliente Dos', tipoPQRS: 'Queja', fecha: '2026-01-02', fechaLimite: '2026-01-20', estado: 'RESPONDIDA' }, opId: 'pq2' });
   // (fechas en el pasado frente a hoy: no se reemplaza Date, porque las fechas de la hoja dejarían de ser "Date")
-  E.correos.length = 0; E.ctx.avisoDiario();
+  E.correos.length = 0; E.ctx.avisoDiario(); sinInformeMes(E);
   const cuerpo = E.correos.map((c) => c[2]).join('\n');
   ok('correo diario: PQRS vencida sí, la ya respondida no', /Responder la PQRS: Cliente Uno/.test(cuerpo) && !/Cliente Dos/.test(cuerpo));
   fs.unlinkSync(tmp);
