@@ -3,6 +3,31 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v191 — Lo que quedaba de las revisiones: fotos en Drive, permisos por sede, avisos por Telegram
+
+**Requiere volver a desplegar el servidor (Portal-SSTA.gs).**
+
+- **Fotos y firmas en Drive**: las nuevas se guardan como archivo en la carpeta «Fotos y firmas SG-SST» y en la hoja solo
+  queda la referencia con su huella SHA-256 (si alguien cambia el archivo, no se entrega). El libro deja de crecer con
+  imágenes. Las que ya estaban pasan solas con el aviso diario, por tandas (o ▶ `migrarImagenesADrive`). Se apaga con la
+  propiedad `IMAGENES_EN_DRIVE = 0`.
+- **Versión del esquema de datos**: los cambios de estructura son pasos numerados que corren una sola vez
+  (▶ `actualizarEsquema`).
+- **Permisos por sede u obra, en el servidor**: en Usuarios se le marcan sedes a un supervisor, comité o consulta; solo ve,
+  abre y cambia lo de esas sedes (por sede, centro de costos, obra o área). Admin y SST ven todo.
+- **Avisos inmediatos por Telegram** (o webhook de Teams/Slack): accidente de trabajo, incidente de alto potencial, queja de
+  convivencia o buzón nuevo, y cada mañana cuántos temas hay vencidos. Sin nombres ni contenido reservado. Se configura en
+  Usuarios con el token del bot y el id del grupo; botón para enviar una prueba.
+- Lo pendiente del inicio se guarda 10 minutos en caché y se recalcula con cada cambio (abre más rápido con varios usuarios).
+- Búsquedas por cédula sin leer toda la hoja; claves de imagen con SHA-256.
+- Auditor: grupos nuevos (ambiental, químicos, programas) y «Ver sus consultas» abre la bitácora filtrada.
+- Acta de conformación de Convivencia con la declaración de inhabilidad; el vigía de SST firma solo (sin «Secretario»).
+- Aviso de privacidad y autorización de datos con dirección, ciudad y teléfono del responsable, a quién se transmiten los
+  datos, la política, y **copia literal del texto que la persona aceptó**. Licencia: quién licencia y ley aplicable.
+- El portal recuerda la última sede, centro de costos u obra en cada formulario.
+- Proveedores: dar de alta dos veces ya no duplica. Botones de adjuntos de 44 px; tablas que se desplazan de lado en el celular.
+- `empresas/LEEME.txt`: respaldar la carpeta antes de actualizar y cómo es la dirección de cada cliente (?e=).
+
 ## v190 — Todas las correcciones de las revisiones externas: confidencialidad, campo, cifras, norma y accesibilidad
 
 **Requiere volver a desplegar el servidor (Portal-SSTA.gs).** Lo más importante de las cuatro revisiones:

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-GvYg8VIlRm+qUNHRx3qLcontZV1m4cXdLXUJn0oCdX8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OM5fvIFQ466rj4anCyQiF12djFCSBDHqZZdLoeNzGRI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Usuarios y respaldo · Portal SSTA</title>
@@ -43,6 +43,7 @@ code{background:var(--bg);border-radius:var(--r-xs);padding:1px 5px;font-size:va
   <div class="card" id="cardRespaldo" hidden></div>
   <div class="card" id="cardAvisos" hidden></div>
   <div class="card" id="cardIA" hidden></div>
+  <div class="card" id="cardTg" hidden></div>
   <div class="card">
     <h2>Qué puede hacer cada rol</h2>
     <p class="ayuda">Sin usuario solo se hacen <b>los preoperacionales y los reportes</b> (evento, PQRS y «¿Qué peligros ves?»). Todo lo demás, incluidos los permisos de trabajo, el ATS, las charlas, la inspección de EPP y el personal autorizado, está en el <b>Sistema de gestión</b>: pide entrar y cada rol ve solo sus módulos (el Supervisor siempre tiene lo de la obra):</p>
@@ -55,7 +56,7 @@ code{background:var(--bg);border-radius:var(--r-xs);padding:1px 5px;font-size:va
     </table>
     <p class="ayuda mt-8">Para darle o quitarle módulos a un rol se cambia <code>acceso</code> en empresa.js (ver la guía de instalación). Las claves de las personas no se guardan en ninguna parte: ni el administrador las puede ver.</p>
   </div>
-  <div class="version-portal">Portal SSTA · versión v190</div>
+  <div class="version-portal">Portal SSTA · versión v191</div>
 </div>
 </div>
 <script src="dialogo.js"></script>
@@ -108,7 +109,7 @@ async function cargar(){
   if (yo.rol !== 'admin') { $('panel').innerHTML = '<div class="aviso info">Entraste como <b>' + esc(yo.nombre) + '</b> (' + esc(ROLES[yo.rol] || yo.rol) + '). Solo un administrador maneja los usuarios.</div>'; if (yo.rol === 'sst') cargarRespaldo(); return; }
   const j = await SGSST.consultar({ action: 'usuarios' });
   if (!j.ok) { $('panel').innerHTML = '<div class="aviso">' + esc(j.error || 'No se pudo cargar') + '</div>'; return; }
-  usuarios = j.usuarios; pintarUsuarios(); cargarRespaldo(); pintarIA();
+  usuarios = j.usuarios; pintarUsuarios(); cargarRespaldo(); pintarIA(); pintarTg();
 }
 
 /* ── Activar los usuarios (o recuperar el administrador) con el código del Apps Script ── */
@@ -177,6 +178,7 @@ function editar(u){
     '<div class="field"><label>Nombre completo *</label><input type="text" id="uN" value="' + esc(u.nombre || '') + '"></div>' +
     '<div class="grid2"><div class="field"><label>Cédula</label><input type="text" id="uC" inputmode="numeric" value="' + esc(u.cedula || '') + '"></div><div class="field"><label>Cargo</label><input type="text" id="uCa" value="' + esc(u.cargo || '') + '"></div></div>' +
     '<div class="field"><label>Correo</label><input type="text" id="uM" inputmode="email" value="' + esc(u.correo || '') + '"></div>' +
+    '<div class="field"><label for="uSedes">Sedes u obras que ve (vacío = todas)</label><input type="text" id="uSedes" value="' + esc(u.sedes || '') + '" placeholder="Ej: Planta Soacha, Obra Chinchiná"><div class="ayuda">Separadas por coma. Solo para supervisores, comité y consulta: verá y cambiará solo lo de esas sedes (centro de costos, sede u obra). Admin y SST ven todo.</div></div>' +
     '<div class="field" id="uComF"><label>Comités a los que pertenece (rol Comité)</label><div class="chips">' + [['copasst', 'COPASST'], ['convivencia', 'Convivencia'], ['emergencias', 'Emergencias']].map(([k, t])=> '<label class="check"><input type="checkbox" data-com="' + k + '"' + (String(u.comites || '').split(',').indexOf(k) !== -1 ? ' checked' : '') + '> ' + t + '</label>').join('') + '</div><div class="ayuda">Solo quien es de Convivencia ve sus quejas, actas y buzón (Res. 3461 de 2025).</div></div>' +
     (nuevo ? '' : '<label class="check"><input type="checkbox" id="uA"' + (u.activo ? ' checked' : '') + '> Activo (si lo desactivas, sus sesiones se cierran de una vez)</label>') +
     (nuevo ? '<div class="aviso amar u-mt8">Al guardar se crea una <b>clave temporal</b>. Dásela a la persona: la primera vez que entre tendrá que cambiarla por una suya.</div>' :
@@ -185,7 +187,7 @@ function editar(u){
     '<button type="button" class="btn ghost" data-cerrar>Cancelar</button><div class="status-msg" id="uMsg"></div>', true);
   const v = (id)=> m.el.querySelector(id).value.trim(), msg = m.el.querySelector('#uMsg');
   const enviar = async (extra, okTxt)=>{
-    const body = Object.assign({ action: 'guardarUsuario', usuario: v('#uU').toLowerCase(), nombre: v('#uN'), rol: v('#uR'), cedula: v('#uC'), cargo: v('#uCa'), correo: v('#uM'), comites: [...m.el.querySelectorAll('[data-com]:checked')].map((c)=> c.dataset.com).join(','),
+    const body = Object.assign({ action: 'guardarUsuario', usuario: v('#uU').toLowerCase(), nombre: v('#uN'), rol: v('#uR'), cedula: v('#uC'), cargo: v('#uCa'), correo: v('#uM'), comites: [...m.el.querySelectorAll('[data-com]:checked')].map((c)=> c.dataset.com).join(','), sedes: v('#uSedes'),
       activo: nuevo ? true : m.el.querySelector('#uA').checked }, extra || {});
     if (!body.usuario || !body.nombre) { msg.textContent = 'Faltan el usuario y el nombre.'; return null; }
     msg.textContent = 'Guardando…';
@@ -236,6 +238,22 @@ async function pintarIA(){
     if (!r.ok) { $('iaMsg').textContent = r.error || 'No se pudo.'; return; } UI.toast(r.activa ? 'Ayuda con IA activada.' : 'Ayuda con IA desactivada.'); pintarIA(); };
   $('iaGuardar').addEventListener('click', ()=> { const k = $('iaClave').value.trim(); if (!k) { $('iaMsg').textContent = 'Pega la clave.'; return; } enviarClave(k); });
   if ($('iaQuitar')) $('iaQuitar').addEventListener('click', ()=> enviarClave(''));
+}
+
+/* ── v191: avisos de lo crítico por Telegram (o webhook de Teams / otro) ── */
+function pintarTg(){
+  const c = $('cardTg'); c.hidden = false;
+  c.innerHTML = '<h2>Avisos inmediatos por Telegram</h2><p class="ayuda">En obra casi nadie mira el correo. Avisa al instante de un accidente de trabajo, un incidente grave o una queja ' +
+    'de convivencia (sin nombres ni contenido reservado) y cada mañana cuántos temas hay vencidos. Crea un bot con @BotFather, agrégalo a un grupo y pega aquí su token y el id del grupo. ' +
+    'También sirve un webhook https (Teams, Slack…).</p>' +
+    '<div class="grid2"><div class="field"><label for="tgTok">Token del bot</label><input type="password" id="tgTok" autocomplete="off" placeholder="123456789:ABC…"></div>' +
+    '<div class="field"><label for="tgChat">Id del grupo o chat</label><input type="text" id="tgChat" placeholder="-1001234567890"></div></div>' +
+    '<div class="field"><label for="tgHook">Webhook (opcional)</label><input type="text" id="tgHook" placeholder="https://…"></div>' +
+    '<div class="fila-btn"><button type="button" class="btn amber" id="tgOk">Guardar</button><button type="button" class="btn ghost" id="tgProbar">Enviar una prueba</button></div><div class="status" id="tgMsg"></div>';
+  const env = async (o)=> { $('tgMsg').textContent = 'Enviando…'; const r = await SGSST.enviar(Object.assign({ action: 'avisosExternos' }, o), null, { sinCola: true });
+    $('tgMsg').textContent = r.ok ? (o.probar ? '✓ Prueba enviada: revisa el grupo.' : r.activos ? '✓ Avisos activados.' : 'Avisos desactivados.') : (r.error || 'No se pudo.'); };
+  $('tgOk').addEventListener('click', ()=> env({ token_tg: $('tgTok').value.trim(), chat: $('tgChat').value.trim(), webhook: $('tgHook').value.trim() }));
+  $('tgProbar').addEventListener('click', ()=> env({ probar: true }));
 }
 
 /* ── Respaldo ── */

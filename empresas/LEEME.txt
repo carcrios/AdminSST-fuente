@@ -1,1 +1,12 @@
 Aquí va un archivo <código>.json por cada empresa cliente (se genera con configurar-empresa.html).
+
+IMPORTANTE ANTES DE ACTUALIZAR EL PORTAL
+- Haz una copia de esta carpeta «empresas» antes de subir una versión nueva: si la reemplazas por la del
+  paquete, se borran las configuraciones de tus clientes.
+- Al subir la versión nueva, sube todo lo demás y deja esta carpeta como estaba.
+
+CÓMO ENTRA CADA EMPRESA
+- La dirección de cada cliente es la del sitio con ?e=<código>, por ejemplo:
+    https://tu-usuario.github.io/tu-sitio/?e=acme
+  El <código> es el nombre del archivo sin «.json», en minúsculas (acme.json → ?e=acme). Solo letras, números y guiones.
+- Una vez abierto con ?e=, el celular recuerda la empresa: los enlaces internos no necesitan repetirlo.

@@ -17,6 +17,9 @@ const GRUPOS_AUD = [
   ['documentos', 'Documentos'],
   ['auditorias', 'Auditorías y revisión'],
   ['contratistas', 'Contratistas y proveedores'],
+  ['ambiental', 'Ambiental (aspectos, residuos, consumos, mediciones)'],
+  ['quimicos', 'Sustancias químicas'],
+  ['programas', 'Programas de alto riesgo y capacitaciones del plan'],
 ];
 async function cargarAuditores() {
   const c = UI.$('cardAuditor');
@@ -65,7 +68,7 @@ async function cargarAuditores() {
               esc((x.grupos || []).map((g) => (GRUPOS_AUD.find((y) => y[0] === g) || [g, g])[1]).join(' · ')) +
               '</small>' +
               (vivo ? ' <button type="button" class="btn-mini" data-revocar="' + esc(x.id) + '">Revocar</button>' : '') +
-              ' <a class="btn-mini" href="bitacora.html">Ver sus consultas</a></li>'
+              ' <a class="btn-mini" href="bitacora.html?u=auditor&q=' + encodeURIComponent(x.nombre || '') + '">Ver sus consultas</a></li>'
             );
           })
           .join('') +

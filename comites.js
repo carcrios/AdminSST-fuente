@@ -317,9 +317,10 @@ const Comite = (function () {
     const d = await docComite(); if (!d) return;
     const per = d.periodos[d.periodos.length - 1];
     const filas = (per.miembros || []).map((m, i) => '<tr><td class="a">' + (i + 1) + '</td><td>' + esc(m.nombre) + '</td><td>' + esc(m.cedula || '') + '</td><td>' + esc(m.cargo || '') + '</td><td>' + esc(m.representa) + '</td><td>' + esc(m.calidad) + '</td><td>' + esc(m.rol || '') + '</td>' +
-      (C.clave === 'convivencia' ? '<td>' + (m.confidencialidad ? 'Sí' : 'No') + '</td>' : '') + '<td style="height:30px;"></td></tr>').join('');
+      (C.clave === 'convivencia' ? '<td>' + (m.confidencialidad ? 'Sí' : 'No') + '</td><td>' + (m.inhabilidad ? 'Sí' : 'No') + '</td>' : '')
+          + '<td style="height:30px;"></td></tr>').join('');   // v191: + declaración de inhabilidad
     const t = '<table><tr><th style="width:4%">N°</th><th>Nombre</th><th style="width:11%">Cédula</th><th style="width:15%">Cargo</th><th style="width:10%">Representa</th><th style="width:8%">Calidad</th><th style="width:9%">Rol</th>' +
-      (C.clave === 'convivencia' ? '<th style="width:9%">Acuerdo confid.</th>' : '') + '<th style="width:14%">Firma</th></tr>' + filas + '</table>';
+      (C.clave === 'convivencia' ? '<th style="width:9%">Acuerdo confid.</th><th style="width:9%">Sin inhabilidad</th>' : '') + '<th style="width:14%">Firma</th></tr>' + filas + '</table>';
     UI.imprimir([UI.cabecera(C.formatoConformacion, 'CONFORMACIÓN DEL ' + C.nombre.toUpperCase(), 'Periodo ' + UI.corta(per.inicio) + ' a ' + UI.corta(per.fin)) +
       UI.seccion('DATOS', UI.tablaDatos([['Empresa', EMPRESA.nombre || ''], ['Trabajadores', String(d.trabajadores || '')], ['Fecha de elección', UI.corta(per.fechaEleccion) || '—'], ['Mecanismo', per.mecanismo || '—'], ['Norma', C.norma]])) +
       UI.seccion('INTEGRANTES', t)]);
@@ -570,8 +571,10 @@ const Comite = (function () {
     const orden = '<table><tr><td>' + (a.ordenDia || []).map((t, i) => (i + 1) + '. ' + esc(t)).join('<br>') + '</td></tr></table>';
     const seg = a.seguimiento && a.seguimiento.length ? '<table><tr><th>Compromiso</th><th style="width:20%">Responsable</th><th style="width:12%">Fecha</th><th style="width:12%">Estado</th></tr>' + a.seguimiento.map((x) => '<tr><td>' + esc(x.accion) + '</td><td>' + esc(x.responsable) + '</td><td>' + esc(UI.corta(x.fechaCompromiso)) + '</td><td>' + esc(x.estado === 'CERRADA' ? 'Cumplido' : x.fechaCompromiso < a.fecha ? 'Vencido' : 'En curso') + '</td></tr>').join('') + '</table>' : '<table><tr><td>Sin compromisos anteriores pendientes.</td></tr></table>';
     const comp = (a.compromisosDetalle || []).length ? '<table><tr><th style="width:4%">N°</th><th>Compromiso</th><th style="width:22%">Responsable</th><th style="width:12%">Fecha</th></tr>' + a.compromisosDetalle.map((c, i) => '<tr><td class="a">' + (i + 1) + '</td><td>' + esc(c.accion) + '</td><td>' + esc(c.responsable) + '</td><td>' + esc(UI.corta(c.fecha)) + '</td></tr>').join('') + '</table>' : '<table><tr><td>Sin compromisos nuevos.</td></tr></table>';
-    const pres = a.asistentes.find((p) => /presidente|vigía/i.test(p.rol)), sec = a.asistentes.find((p) => /secretario/i.test(p.rol));
-    const firmas = '<table><tr><td style="width:50%;height:60px;vertical-align:bottom;">' + UI.firmaHoja(pres && pres.firma) + '<br><b>' + esc(pres ? pres.nombre : '') + '</b><br>Presidente</td><td class="u-abajo">' + UI.firmaHoja(sec && sec.firma) + '<br><b>' + esc(sec ? sec.nombre : '') + '</b><br>Secretario</td></tr></table>';
+    const pres = a.asistentes.find((p) => /presidente|vigía/i.test(p.rol)), sec = a.asistentes.find((p) => /secretario/i.test(p.rol)), esVigia = !!(pres && /vigía/i.test(pres.rol));
+    const firmas = '<table><tr><td style="width:50%;height:60px;vertical-align:bottom;">' + UI.firmaHoja(pres && pres.firma) + '<br><b>' + esc(pres ? pres.nombre : '') + '</b><br>'
+        + (esVigia ? 'Vigía de SST' : 'Presidente') + '</td>' + (esVigia ? '' : '<td class="u-abajo">' + UI.firmaHoja(sec && sec.firma) + '<br><b>' + esc(sec ? sec.nombre : '')
+        + '</b><br>Secretario</td>') + '</tr></table>';   // v191: el vigía firma solo
     UI.imprimir([UI.cabecera(C.formatoActa, 'ACTA DE REUNIÓN DEL ' + C.nombre.toUpperCase(), 'Acta N° ' + a.numero + ' · Reunión ' + a.tipoReunion.toLowerCase()) +
       UI.seccion('DATOS DE LA REUNIÓN', UI.tablaDatos([['Fecha', UI.corta(a.fecha)], ['Hora', [a.horaInicio, a.horaFin].filter(Boolean).join(' a ') || '—'], ['Lugar', a.lugar || '—'], ['Modalidad', a.modalidad || '—']].concat(a.motivo ? [['Motivo', a.motivo]] : []))) +
       UI.seccion('ASISTENCIA', asis) + UI.seccion('ORDEN DEL DÍA', orden) + UI.seccion('SEGUIMIENTO A COMPROMISOS ANTERIORES', seg) +

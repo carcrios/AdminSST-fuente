@@ -967,7 +967,11 @@ function etapaDecision(c, cerrado){
 async function darDeAlta(p){
   const el = elegidaDe(p), s = p.seleccion || {}, cat = P.categoria(p.categoria), nit = P.validarNit(el.nit);
   const ev = Object.assign({}, p.evaluacion, { decision: p.decision.resultado, aprobo: p.decision.aprobo || {}, condiciones: p.decision.condiciones || '', proceso: p.id });
-  let d = s.proveedorExistente ? await Registros.abrir(s.proveedorExistente) : null;
+  // v191: si un intento anterior ya creó el proveedor pero no cerró el proceso, se reusa (antes quedaba duplicado)
+  const yaId = s.proveedorExistente || p.proveedorId;
+  let d = yaId ? await Registros.abrir(yaId) : null;
+  if (d && p.proveedorId && !s.proveedorExistente && (d.evaluaciones || []).some((x)=> x.proceso === p.id)) { p.cerrado = true; const g0 = await guardarProceso();
+      if (typeof g0 === 'string' && g0 !== 'cola') return g0; await cargar(); verFicha(d.id); return true; }
   const nuevo = !d;
   d = d || { id: SGSST.nuevoId('PRV'), activo: true, requisitos: {}, evaluaciones: [] };
   const doc = Object.assign({}, d, { nombre: el.nombre, nit: nit.texto || el.nit, tipoPersona: s.tipoPersona, contacto: s.contacto, ciudad: s.ciudad || d.ciudad || '', correo: s.correo, telefono: s.telefono,
@@ -976,6 +980,7 @@ async function darDeAlta(p){
     requisitos: Object.assign({}, d.requisitos || {}, p.marcas || {}), evaluaciones: (d.evaluaciones || []).concat([ev]),
     observaciones: [d.observaciones, p.decision.resultado === 'Condicionado' ? 'Condiciones de ingreso: ' + p.decision.condiciones : ''].filter(Boolean).join('\n'), procesoIngreso: p.id });
   recalcular(doc);
+  p.proveedorId = doc.id;
   const r = await Registros.guardar('proveedor', doc.id, doc, nuevo ? 0 : d.version);
   if (typeof r === 'string') return r;
   p.cerrado = true; p.proveedorId = doc.id;

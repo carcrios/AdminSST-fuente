@@ -3209,7 +3209,7 @@ grupo('v148: lo que encontraron los 14 revisores por módulo', () => {
   ok('diseño obra: la barra de pendientes no tapa «Guardar»; botones de obra de 44–48 px; modo sol también en la cabecera; «sin señal» en ámbar', /body:has\(#pendingNav\.show\) \.footer-actions\{bottom:/.test(css) && /\.btn-menu\.btn-menu\{min-height:48px/.test(css) && /#app \.sig-actions button\{min-height:44px/.test(css) && /html\.modo-sol \.hdr/.test(css) && /--offline-bg: #8a5a00/.test(css) && /color-scheme:light/.test(css));
   ok('diseño PDF: títulos de columna en cada hoja, código y versión arriba, trazabilidad y «Página X de Y» abajo de cada hoja, letra en pt', /t\.createTHead\(\)/.test(ui) && /@top-right\{content:/.test(ui) && /@bottom-left\{content:/.test(ui) && /\.hp-sgsst \.hp\{font-size:7\.5pt/.test(css) && /\.hp thead\{display:table-header-group/.test(css));
   ok('diseño PDF: la matriz de peligros sale con semáforo de nivel y aceptabilidad; gerencia y plan de acción con un solo color por significado', /nv-' \+ esc\(String\(d\.nivel/.test(leer('peligros.html')) && /class="btn ghost" id="btnPdf"/.test(leer('gerencia.html')) && /return c === 'ok' \? 'gris' : c/.test(leer('plan-accion.html')));
-  ok('usuarios: cada integrante del rol Comité dice a qué comités pertenece', /data-com=/.test(leer('usuarios.html')) && /'comites'\];/.test(g));
+  ok('usuarios: cada integrante del rol Comité dice a qué comités pertenece', /data-com=/.test(leer('usuarios.html')) && /'comites', 'sedes'\];/.test(g));
 });
 
 grupo('v144: rendimiento en celulares y señal débil', () => {
@@ -4048,6 +4048,32 @@ grupo('v190: correcciones de las cuatro revisiones (seguridad, campo, cifras, no
   ok('diagnóstico CIE-10: «m10» o un código de formato no bloquean; «J45 Asma» sí', !ctx.D.test('m10 de altura') && !ctx.D.test('Formato F01 versión 2') && ctx.D.test('J45 Asma bronquial'));
   ok('errores de los celulares llegan anónimos al servidor y a la consola', /__error/.test(leer('fuente/common/18-errores-remotos.js')) && /function guardarErrorCliente_/.test(por) && /function erroresClientes/.test(leer('admin.html')));
   ok('preoperacional: no deja «Sí, se puede usar» con puntos en «Malo»', /No se puede marcar «Sí, se puede usar»/.test(leer('preoperacional.html')));
+});
+
+grupo('v191: fotos y firmas en Drive, permisos por sede, avisos por Telegram y lo que quedaba pendiente', () => {
+  const { crearEntorno } = require('./simulador-apps-script');
+  const T = 'PON-AQUI-EL-TOKEN', E = crearEntorno(path.join(RAIZ, 'backends/backend-sgsst.gs'), { fechasComoSheets: true });
+  const P = (o) => E.post(Object.assign({ token: T }, o)), D = (id) => E.get({ action: 'doc', id, token: T }).doc;
+  const png = 'data:image/png;base64,' + Buffer.from('foto-de-prueba-' + 'x'.repeat(4000)).toString('base64');
+  P({ action: 'guardar', tipo: 'inspeccion', id: 'INS-DRV', doc: { fecha: '2026-12-01', fotos: [png] }, opId: 'd1' });
+  const img = E.hojas.Imagenes.filas.find((f) => f[0] === 'INS-DRV');
+  ok('una foto nueva queda como archivo en Drive y en la hoja solo «DRIVE:id:huella»', img && /^DRIVE:[^:]+:[0-9a-f]{64}$/.test(String(img[2])), img && String(img[2]).slice(0, 60));
+  ok('al abrir el registro la foto vuelve idéntica', (D('INS-DRV').fotos || [])[0] === png);
+  const g = leer('backends/backend-sgsst.gs');
+  ok('si cambian el archivo en Drive, la huella no coincide y no se entrega', /huella distinta/.test(g) && /function migrarImagenesADrive/.test(g));
+  ok('versión del esquema: pasos numerados que corren una vez (el primero: fotos a Drive)', /const ESQUEMA_ = \[/.test(g) && /function actualizarEsquema/.test(g) && /ESQUEMA_VERSION/.test(g));
+  ok('permisos por sede en el servidor: lista, abrir y cambiar', /function fueraDeSede_/.test(g) && /if \(fueraDeSede_\(res\)\) return null/.test(g) && /Ese registro es de otra sede: no lo puedes cambiar/.test(g) && /id="uSedes"/.test(leer('usuarios.html')));
+  ok('avisos por Telegram o webhook de lo crítico (sin nombres ni contenido reservado)', /function avisoExterno_/.test(g) && /function alertaCritica_/.test(g) && /El contenido es reservado/.test(g) && /id="cardTg"/.test(leer('usuarios.html')));
+  ok('lo pendiente se guarda en caché y se recalcula con cada cambio', /function pendientesCalc_/.test(g) && /pend:gen/.test(g));
+  ok('búsqueda por cédula con TextFinder (sin leer toda la hoja)', /function filasTrabajadorPorCedula_/.test(g));
+  ok('claves de imagen con SHA-256', /SHA_256, dataUrl/.test(g));
+  ok('auditor: grupos ambiental, químicos y programas; «Ver sus consultas» filtra la bitácora', /ambiental: \['aspecto'/.test(g) && /bitacora\.html\?u=auditor/.test(leer('auditor-enlaces.js')) && /get\('u'\)/.test(leer('bitacora.html')));
+  ok('acta de conformación de Convivencia con la declaración de inhabilidad; el vigía firma solo', /Sin inhabilidad/.test(leer('comites.js')) && /Vigía de SST/.test(leer('comites.js')));
+  ok('aviso de privacidad y autorización con domicilio, encargados y copia del texto aceptado', /A quién se transmiten/.test(leer('privacidad.html')) && /copia literal de lo aceptado/.test(leer('autorizacion-datos.js')) && /id="cPrivDir"/.test(leer('configurar-empresa.html')));
+  ok('licencia: quién licencia y ley aplicable', /Quién licencia y ley aplicable/.test(leer('licencia.html')) && /Condiciones de licencia · Portal SSTA">/.test(leer('licencia.html')));
+  ok('el portal recuerda la sede, el centro de costos o la obra en cada formulario', /const RecordarSede/.test(leer('common.js')));
+  ok('proveedores: dar de alta dos veces no duplica', /si un intento anterior ya creó el proveedor/.test(leer('proveedores.app.js')));
+  ok('empresas/LEEME.txt advierte respaldar la carpeta y explica ?e=', /copia de esta carpeta/.test(leer('empresas/LEEME.txt')) && /\?e=acme/.test(leer('empresas/LEEME.txt')));
 });
 
 /* ═══════════════════════════════════════════════════════════ */

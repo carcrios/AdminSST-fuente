@@ -16,11 +16,13 @@
    asesor legal y tener su política de tratamiento de datos.
    ============================================================ */
 const AutorizacionDatos = (function () {
-  const VERSION = '2026-10-v1';
+  const VERSION = '2026-12-v2';   // v191: con domicilio y contacto del responsable, encargados y copia literal del texto aceptado
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function empresa() {
     const E = (typeof EMPRESA !== 'undefined' && EMPRESA) || {};
-    return { nombre: E.nombre || 'la empresa', nit: E.nit || '' };
+    const pv = E.privacidad || {};
+    return { nombre: E.nombre || 'la empresa', nit: E.nit || '', dir: [pv.direccion, pv.ciudad].filter(Boolean).join(', '), tel: pv.telefono || '', correo: pv.correo || '',
+        politica: pv.politica || '' };
   }
   /** Texto que lee la persona (también va en la constancia PDF). */
   function parrafos() {
@@ -28,7 +30,11 @@ const AutorizacionDatos = (function () {
     return {
       general: 'Autorizo a ' + quien + ', como responsable, a recolectar, almacenar, usar y conservar mis datos personales (nombre, cédula, cargo, firma y los que registre en el portal de SST) para gestionar el Sistema de Gestión de Seguridad y Salud en el Trabajo: inducciones y capacitaciones, permisos de trabajo, habilitación para tareas de alto riesgo, entrega de EPP, emergencias, investigación de incidentes y los reportes que exige la ley.',
       sensibles: 'Autorizo de forma explícita el tratamiento de mis datos sensibles de salud (conceptos de aptitud, restricciones y recomendaciones médico-ocupacionales, y vigilancia epidemiológica) solo para las finalidades de SST anteriores, con acceso restringido al personal autorizado. Sé que estos datos son sensibles y que NO estoy obligado(a) a autorizar su tratamiento.',
-      derechos: 'Me informaron que puedo conocer, actualizar, rectificar y pedir la supresión de mis datos, y revocar esta autorización, ante el área de SST o de Talento Humano de ' + em.nombre + ', y que puedo consultar su política de tratamiento de datos (Ley 1581 de 2012 y Decreto 1377 de 2013).'
+      derechos: 'Me informaron que puedo conocer, actualizar, rectificar y pedir la supresión de mis datos, y revocar esta autorización, ante el área de SST o de Talento Humano de ' + em.nombre + ', y que puedo consultar su política de tratamiento de datos (Ley 1581 de 2012 y Decreto 1377 de 2013).',
+      // v191 (Ley 1581, art. 12): quién responde, dónde, a quién se transmiten los datos y dónde está la política
+      contacto: 'Responsable: ' + quien + (em.dir ? ', ' + em.dir : '') + (em.tel ? ', tel. ' + em.tel : '') + (em.correo ? ', ' + em.correo : '')
+          + '. Los datos se guardan en la cuenta de Google de la empresa y se transmiten a quien presta la plataforma (encargado), a la ARL y a la IPS solo para estas finalidades.'
+          + (em.politica ? ' Política de tratamiento: ' + em.politica + '.' : ''),
     };
   }
   /** Bloque para el formulario. prefijo: para que los id no choquen. */
@@ -38,12 +44,14 @@ const AutorizacionDatos = (function () {
       '<p class="ayuda">Ley 1581 de 2012. Léela antes de firmar.</p>' +
       '<label class="check"><input type="checkbox" id="' + id('General') + '"> <span><b>Sí, autorizo</b> — ' + e(p.general) + ' *</span></label>' +
       '<label class="check"><input type="checkbox" id="' + id('Sensibles') + '"> <span><b>Sí, autorizo mis datos de salud</b> (voluntario) — ' + e(p.sensibles) + '</span></label>' +
-      '<p class="ayuda">' + e(p.derechos) + '</p></div>';
+      '<p class="ayuda">' + e(p.derechos) + '</p><p class="ayuda">' + e(p.contacto) + '</p></div>';
   }
   /** Lo que se guarda con la inducción. */
   function valor(prefijo) {
     const g = document.getElementById(prefijo + 'General'), s = document.getElementById(prefijo + 'Sensibles');
-    return { version: VERSION, fecha: new Date().toISOString(), general: !!(g && g.checked), sensibles: !!(s && s.checked) };
+    const p = parrafos();
+    return { version: VERSION, fecha: new Date().toISOString(), general: !!(g && g.checked), sensibles: !!(s && s.checked), texto: { general: p.general, sensibles: p.sensibles,
+        derechos: p.derechos, contacto: p.contacto } };   // v191: copia literal de lo aceptado
   }
   /** Mensaje si falta la autorización general (la de salud es voluntaria). */
   function falta(prefijo) {
@@ -57,12 +65,12 @@ const AutorizacionDatos = (function () {
   }
   /** Sección para la constancia PDF (va antes de la firma, que la cubre). */
   function seccionPdf(a) {
-    const p = parrafos(), si = (x) => (x ? 'SÍ AUTORIZA' : 'NO AUTORIZA');
+    const si = (x) => (x ? 'SÍ AUTORIZA' : 'NO AUTORIZA'), p = (a && a.texto) || parrafos();   // v191: el texto que aceptó, no el de hoy
     if (!a) return '<table><tr><td>No se registró autorización de datos con esta inducción.</td></tr></table>';
     return '<table>' +
       '<tr><td>' + e(p.general) + '</td><td><b>' + si(a.general) + '</b></td></tr>' +
       '<tr><td>' + e(p.sensibles) + '</td><td><b>' + si(a.sensibles) + '</b></td></tr>' +
-      '<tr><td colspan="2">' + e(p.derechos) + ' (Texto ' + e(a.version) + ')</td></tr></table>';
+      '<tr><td colspan="2">' + e(p.derechos) + (p.contacto ? ' ' + e(p.contacto) : '') + ' (Texto ' + e(a.version) + ')</td></tr></table>';
   }
   return { VERSION, html, valor, falta, resumen, seccionPdf, parrafos };
 })();

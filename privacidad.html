@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YW+LyV2RXBU3V1RBUWDLsKsUArE1Kpc56L/+LgBINOw=' 'sha256-V6fg8WcmZdPDVK74qLDGWNP0gKI0DkPccJTdRpjBMcU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-YW+LyV2RXBU3V1RBUWDLsKsUArE1Kpc56L/+LgBINOw=' 'sha256-G2BsX5pzLL4SxucaZ7AJKew/zCdtKv6mnY37THqAdLY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Aviso de privacidad · Portal SSTA</title>
@@ -47,7 +47,7 @@
     <button type="button" class="btn" id="hbEnviar">Enviar solicitud</button>
     <div class="status-msg" id="hbMsg" role="status"></div>
   </div>
-  <div class="version-portal">Portal SSTA · versión v190</div>
+  <div class="version-portal">Portal SSTA · versión v191</div>
 </div>
 <script src="dialogo.js"></script>
 <script src="empresa.js"></script>
@@ -90,8 +90,10 @@ if (typeof UpdateManager !== 'undefined') UpdateManager.init();
   const contacto = pv.correo ? '<a href="mailto:' + esc(pv.correo) + '">' + esc(pv.correo) + '</a>' : 'el área de Seguridad y Salud en el Trabajo de la empresa';
   const enc = P && P.nombre && P.nombre !== E.nombre ? esc(P.nombre) + (P.nit ? ' (NIT ' + esc(P.nit) + ')' : '') : '';
   document.getElementById('aviso').innerHTML =
-    '<div class="quien"><b>Responsable del tratamiento:</b> ' + resp + '.<br><b>Consultas y reclamos:</b> ' + contacto + '.' +
-      '<br><b>Encargado del tratamiento:</b> ' + (enc || 'quien presta y mantiene la plataforma del portal (asesor o proveedor contratado por la empresa)') + ', que trata los datos solo por cuenta e instrucciones de la empresa, con contrato de transmisión.' + '</div>' +
+    // v191: domicilio y teléfono del responsable (Dec. 1377 de 2013, art. 15; Ley 1581, art. 12)
+    '<div class="quien"><b>Responsable del tratamiento:</b> ' + resp + (pv.direccion || pv.ciudad ? ', ' + esc([pv.direccion, pv.ciudad].filter(Boolean).join(', ')) : '') + (pv.telefono ? ', teléfono ' + esc(pv.telefono) : '') + '.<br><b>Consultas y reclamos:</b> ' + contacto + '.' +
+      '<br><b>Encargado del tratamiento:</b> ' + (enc || 'quien presta y mantiene la plataforma del portal (asesor o proveedor contratado por la empresa)') + ', que trata los datos solo por cuenta e instrucciones de la empresa, con contrato de transmisión.' +
+      '<br><b>A quién se transmiten:</b> a Google (donde se guardan las hojas y archivos de la empresa), a la ARL (reportes de accidentes) y a la IPS que hace los exámenes, solo para esas finalidades.' + '</div>' +
     '<h2>Qué datos se tratan</h2><ul>' +
       '<li>Identificación y contacto: nombre, cédula, cargo, área, empresa y firma.</li>' +
       '<li>Registros de seguridad y salud en el trabajo: permisos, ATS, inspecciones, preoperacionales, reportes de actos, condiciones, incidentes y accidentes, inducciones, asistencia y entregas de EPP.</li>' +

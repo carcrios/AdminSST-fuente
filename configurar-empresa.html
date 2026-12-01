@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-mP/2kgMiK/K7hni8fS+0lQWNfHc1bjLvt9xqRIqYfe8=' 'sha256-lupPwTLPchVKaAXHMJO4YnzP+RccYRQSpxpvopXTs0A=' 'sha256-Mp3LALzUdVjFil6jzujl1G9xGqf3RqtL7cvDe8iZHLA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gdLkdhHU00WSeXqg0WKDCb8J+HzgWCNbMcrAg6Gx6ik=' 'sha256-lupPwTLPchVKaAXHMJO4YnzP+RccYRQSpxpvopXTs0A=' 'sha256-Mp3LALzUdVjFil6jzujl1G9xGqf3RqtL7cvDe8iZHLA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Configurar empresa · Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -201,6 +201,9 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--
     <div class="g2">
       <div><label for="cPrivCorreo">Correo para consultas y reclamos de datos personales</label><input type="email" id="cPrivCorreo" placeholder="datospersonales@empresa.com"></div>
       <div><label for="cPrivPolitica">Enlace a su política de tratamiento de datos (opcional)</label><input type="url" id="cPrivPolitica" placeholder="https://…"></div>
+      <div><label for="cPrivDir">Dirección del responsable (aviso de privacidad)</label><input type="text" id="cPrivDir" placeholder="Calle 1 # 2-3"></div>
+      <div><label for="cPrivCiudad">Ciudad</label><input type="text" id="cPrivCiudad" placeholder="Bogotá"></div>
+      <div><label for="cPrivTel">Teléfono</label><input type="text" id="cPrivTel" placeholder="601 1234567"></div>
     </div></div>
   </div>
 
@@ -310,7 +313,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--
     $('cNombre').value = E.nombre || ''; $('cCorto').value = E.nombreCorto || ''; $('cNit').value = E.nit || ''; $('cLicencia').value = E.licencia || ''; $('cSub').value = E.subtitulo || '';
     $('cCorreoEpp').value = (E.correos && E.correos.aprobacionEpp) || ''; $('cDominio').value = (E.correos && E.correos.dominio) || '';
     $('cCentros').value = (E.centrosCosto || []).join('\n');
-    $('cPrivCorreo').value = (E.privacidad && E.privacidad.correo) || ''; $('cPrivPolitica').value = (E.privacidad && E.privacidad.politica) || '';
+    $('cPrivCorreo').value = (E.privacidad && E.privacidad.correo) || ''; $('cPrivPolitica').value = (E.privacidad && E.privacidad.politica) || ''; ['Dir', 'Ciudad', 'Tel'].forEach((k, i)=> { if ($('cPriv' + k)) $('cPriv' + k).value = (E.privacidad && E.privacidad[['direccion', 'ciudad', 'telefono'][i]]) || ''; });
     $('cWaNombre').value = (E.contactoEpp && E.contactoEpp.nombre) || ''; $('cWaNumero').value = (E.contactoEpp && E.contactoEpp.whatsapp) || '';
     if (E.servidor) $('cServidorTxt').value = "  servidor: '" + E.servidor + "',\n  apiToken: '" + (E.apiToken || '') + "',";
   } else {
@@ -491,7 +494,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--
       nombre: $('cNombre').value.trim(), nombreCorto: $('cCorto').value.trim().toUpperCase(), nit: $('cNit').value.trim(), licencia: $('cLicencia').value.trim() || undefined, subtitulo: $('cSub').value.trim(),
       logo: logo || '', colorMarca: $('cColor').value, formatos, modulos, sinTodoCumple: $('cSinTodo').checked || undefined,
       correos: { aprobacionEpp: $('cCorreoEpp').value.trim(), dominio: $('cDominio').value.trim().replace(/^@/, '') },
-      privacidad: { correo: $('cPrivCorreo').value.trim(), politica: /^https:\/\//.test($('cPrivPolitica').value.trim()) ? $('cPrivPolitica').value.trim() : '' },
+      privacidad: { correo: $('cPrivCorreo').value.trim(), politica: /^https:\/\//.test($('cPrivPolitica').value.trim()) ? $('cPrivPolitica').value.trim() : '', direccion: ($('cPrivDir') ? $('cPrivDir').value.trim() : ''), ciudad: ($('cPrivCiudad') ? $('cPrivCiudad').value.trim() : ''), telefono: ($('cPrivTel') ? $('cPrivTel').value.trim() : '') },
       contactoEpp: { nombre: $('cWaNombre').value.trim(), cargo: '', whatsapp: $('cWaNumero').value.trim() },
       ocultos: MenusEmpresa.leer($('menusDentro')).ocultos, bautizos: MenusEmpresa.leer($('menusDentro')).bautizos,
       centrosCosto: centros, servidor: srv.servidor, apiToken: srv.apiToken, demo: false,

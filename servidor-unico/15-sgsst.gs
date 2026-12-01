@@ -73,7 +73,7 @@ function modulo_sgsst_() {
    Avisos diarios por correo: se programan solos (v136). Para apagarlos: propiedad AVISOS_APAGADOS = 1.
    ============================================================ */
 
-const VERSION_SGSST = 'v190';   // la muestra el panel del asesor para saber qué clientes están desactualizados
+const VERSION_SGSST = 'v191';   // la muestra el panel del asesor para saber qué clientes están desactualizados
 const API_TOKEN = tokenPortal_();
 const CORREOS_AVISO = correosPortal_();
 // Otras hojas que se copian en el respaldo semanal junto con esta (permisos, ATS,
@@ -409,6 +409,7 @@ function sumarHabiles_(iso, n) { let d = iso, k = 0; while (k < n) { d = sumarDi
 
 /* ================= BITÁCORA E IDEMPOTENCIA ================= */
 function registrarEvento_(id, accion, resultado, detalle, opId, version, tipo) {
+  if (resultado === 'APLICADO') { const cP = cacheScript_(); if (cP) try { cP.put('pend:gen', String(Date.now()) + Math.random(), 21600); } catch (e) {} }   // v191: lo pendiente se vuelve a calcular
   try {
     const fila = [new Date(), celda_(String(id || '').slice(0, 120)), accion, resultado, celda_(String(detalle || '').slice(0, 2000)), celda_(String(opId || '').slice(0, 120)), version || '', celda_(String(tipo || '').slice(0, 40))];   // v145: nada sin limpiar en la bitácora
     const quien = etiquetaUsuario_();
@@ -478,7 +479,8 @@ const ESCRIBE_ROL = {
 const LIBRE_SIN_SESION = ['reporte', 'accion', 'preop', 'preopsalud', 'encresp', 'encpeligro', 'induccion', 'pqrs', 'buzon', 'habeas'];   // v162: habeas = solicitudes de derechos del titular   // crear (no editar) sin usuario (el preoperacional lo llena quien usa el equipo; encresp: el cliente responde la encuesta del enlace, ver validarRespuestaEnc_; pqrs: v109, la arma el servidor con limpiarPqrsPublica_)
 const SOLO_SST = ['examen', 'ausencia', 'perfil', 'sve', 'pvecaso', 'psico', 'preopsalud', 'cliente', 'habeas', 'reintegro'];   // v169: reintegro   // salud individual y conexiones a clientes
 const ITER_USUARIO = 150000;
-const USR_COLS = ['usuario', 'nombre', 'cedula', 'cargo', 'rol', 'correo', 'activo', 'salt', 'iter', 'hash', 'debeCambiar', 'sesionDesde', 'intentos', 'bloqueadoHasta', 'ultimoIngreso', 'creado', 'actualizado', 'comites'];   // v148: comites al final (las hojas viejas la ganan sola)
+const USR_COLS = ['usuario', 'nombre', 'cedula', 'cargo', 'rol', 'correo', 'activo', 'salt', 'iter', 'hash', 'debeCambiar', 'sesionDesde', 'intentos', 'bloqueadoHasta',
+    'ultimoIngreso', 'creado', 'actualizado', 'comites', 'sedes'];   // v148: comites al final (las hojas viejas la ganan sola)
 const HORAS_SESION = { personal: 24 * 30, compartido: 12, sensible: 12 };   // v142: admin y SST (ven salud) 12 h
 
 /* Contexto de la petición en curso (se reinicia en cada doGet/doPost). */
@@ -490,7 +492,9 @@ var LOCK_TOMADO_ = 0;
    quejas de convivencia) y cada consulta queda en la bitácora con su nombre. Se puede revocar en cualquier momento.
    En las propiedades solo se guarda la huella del enlace, no el enlace. */
 const GRUPOS_AUDITOR_ = { personal: ['trabajador', 'induccion'], inspecciones: ['inspeccion', 'equipo', 'proginsp'], reportes: ['reporte', 'accion'], plan: ['plananual', 'mes', 'politica'],
-  peligros: ['peligro', 'revmatriz', 'legal'], comites: ['comite', 'reunion'], epp: ['entrega', 'eppcargo'], emergencias: ['emergencia', 'simulacro'], documentos: ['documento'], auditorias: ['auditoria', 'revision', 'evid0312'], contratistas: ['contratista', 'proveedor'] };
+  peligros: ['peligro', 'revmatriz', 'legal'], comites: ['comite', 'reunion'], epp: ['entrega', 'eppcargo'], emergencias: ['emergencia', 'simulacro'], documentos: ['documento'],
+      auditorias: ['auditoria', 'revision', 'evid0312'], contratistas: ['contratista', 'proveedor'],
+  ambiental: ['aspecto', 'residuo', 'consumo', 'medicion'], quimicos: ['sustancia', 'gestquim'], programas: ['programa', 'plananual'] };   // v191
 function enlacesAuditor_() { try { return JSON.parse(PropertiesService.getScriptProperties().getProperty('ENLACES_AUDITOR') || '[]'); } catch (e) { return []; } }
 function guardarEnlacesAuditor_(l) { PropertiesService.getScriptProperties().setProperty('ENLACES_AUDITOR', JSON.stringify(l.slice(-40))); }
 function huellaAuditor_(t) { return hex_(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'aud|' + String(t), Utilities.Charset.UTF_8)); }
@@ -543,7 +547,8 @@ function usuariosSheet_(crear) {
   const ss = libro_();
   let s = ss.getSheetByName('Usuarios');
   if (!s && crear) { s = hoja_('Usuarios', USR_COLS); }
-  if (s && s.getLastColumn() < USR_COLS.length) s.getRange(1, USR_COLS.length).setValue(USR_COLS[USR_COLS.length - 1]);   // v148
+  if (s && s.getLastColumn() < USR_COLS.length) for (let c = s.getLastColumn() + 1; c <= USR_COLS.length; c++) s.getRange(1, c).setValue(USR_COLS[c - 1]);
+      // v148, v191: columnas nuevas al final   // v148
   return s;
 }
 function modoUsuarios_() { const s = usuariosSheet_(false); return !!(s && s.getLastRow() >= 2); }
@@ -683,8 +688,9 @@ function autorizacionSalud_(tipo, d) {
   const ced = texto_(d.cedula).replace(/\D/g, '');
   if (ced) {
     try {
-      const sh = regSheet_(), m = sh.getLastRow();
-      if (m > 1) { const f = sh.getRange(2, 1, m - 1, 12).getValues().filter(function (r) { if (r[1] !== 'trabajador' || r[11]) return false; try { return String(JSON.parse(r[8]
+      const sh = regSheet_(), m = sh.getLastRow(), fT = filasTrabajadorPorCedula_(ced);   // v191: con TextFinder
+      if (fT && fT.length) { const res = JSON.parse(fT[0][8] || '{}'); if (res.autorizacion && res.autorizacion.sensibles === true) { d.autorizaSalud = true; return null; } }
+      else if (fT === null && m > 1) { const f = sh.getRange(2, 1, m - 1, 12).getValues().filter(function (r) { if (r[1] !== 'trabajador' || r[11]) return false; try { return String(JSON.parse(r[8]
           || '{}').cedula || '').replace(/\D/g, '') === ced; } catch (e) { return false; } })[0];   // v145: cédula con o sin puntos
         if (f) { const res = JSON.parse(f[8] || '{}'); if (res.autorizacion && res.autorizacion.sensibles === true) { d.autorizaSalud = true; return null; } } }
     } catch (e) {}
@@ -814,6 +820,7 @@ function datosUsuario_(o, body) {
   if (body.rol && !ROLES[body.rol]) return 'Rol desconocido.';
   o.nombre = nombre; o.cedula = corto_(body.cedula, 20); o.cargo = corto_(body.cargo, 60); o.correo = corto_(body.correo, 80);
   if (body.rol) o.rol = body.rol;
+  if (body.sedes !== undefined) o.sedes = String(body.sedes || '').split(',').map(function (x) { return corto_(x, 60).trim(); }).filter(String).slice(0, 20).join(',');   // v191
   if (body.comites !== undefined) o.comites = String(body.comites || '').split(',').map(function (x) { return x.trim(); }).filter(function (x) { return ['copasst', 'convivencia', 'emergencias'].indexOf(x) !== -1; }).join(',');
   return '';
 }
@@ -846,7 +853,7 @@ function guardarUsuario_(body) {
 }
 function publicoUsuario_(o) {
   return { usuario: o.usuario, nombre: texto_(o.nombre), cedula: texto_(o.cedula), cargo: texto_(o.cargo), rol: texto_(o.rol), correo: texto_(o.correo),
-           comites: texto_(o.comites), activo: o.activo === 'Sí', debeCambiar: o.debeCambiar === 'Sí', bloqueado: ms_(o.bloqueadoHasta) > Date.now(),
+           comites: texto_(o.comites), sedes: texto_(o.sedes), activo: o.activo === 'Sí', debeCambiar: o.debeCambiar === 'Sí', bloqueado: ms_(o.bloqueadoHasta) > Date.now(),
            ultimoIngreso: o.ultimoIngreso instanceof Date ? o.ultimoIngreso.toISOString() : texto_(o.ultimoIngreso) };
 }
 /** ▶ Ejecutar a mano: da un código (vale 2 horas, un solo uso) para crear el
@@ -931,7 +938,7 @@ function leerTrozos_(sheet, id) {
   return rows.map(function (r) { return { key: vals[r - minR][0], texto: vals[r - minR][1] }; });
 }
 function claveImg_(dataUrl) {
-  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.MD5, dataUrl);
+  const digest = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, dataUrl);   // v191: SHA-256 como el resto (antes MD5); las referencias viejas siguen sirviendo
   return digest.map(function (b) { return ((b < 0 ? b + 256 : b).toString(16)).padStart(2, '0'); }).join('').substring(0, 14);
 }
 /** Cambia cada imagen (data:image…) por "IMGREF:xxxx" y la anota aparte. */
@@ -971,9 +978,72 @@ function guardarImagenes_(id, mapa) {
   mapa.forEach(function (f) {
     if (existentes[f.key] || vistas[f.key]) return;
     vistas[f.key] = true;
+    // v191: la foto o la firma va como archivo en Drive y en la hoja solo queda «DRIVE:<id>:<sha-256>» (el libro deja de
+    // crecer con imágenes en base64). Si Drive falla, se guarda como antes, troceada en la hoja: nunca se pierde.
+    const enDrive = imagenEnDrive_(id, f.key, f.dataUrl);
+    if (enDrive) { filas.push([id, f.key, enDrive, ahora]); return; }
     trocear_(f.key, f.dataUrl).forEach(function (t) { filas.push([id, t.key, "'" + t.texto, ahora]); });
   });
   if (filas.length) sheet.getRange(sheet.getLastRow() + 1, 1, filas.length, 4).setValues(filas);
+}
+/* ── v191 · Fotos y firmas en Drive ─────────────────────────────────────────────────────────────
+   Propiedad IMAGENES_EN_DRIVE = '0' lo apaga (queda como antes). La huella SHA-256 se comprueba al leer:
+   si alguien cambia el archivo en Drive, la imagen no se entrega (se ve vacía) y queda en la bitácora. */
+function imagenesEnDrive_() { return PropertiesService.getScriptProperties().getProperty('IMAGENES_EN_DRIVE') !== '0'; }
+function shaHex_(texto) { return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(texto)).map(function (b) { return ((b < 0 ? b
+    + 256 : b).toString(16)).padStart(2, '0'); }).join(''); }
+function imagenEnDrive_(id, key, dataUrl) {
+  if (!imagenesEnDrive_()) return '';
+  try {
+    const m = /^data:([\w\/+.-]+);base64,(.*)$/.exec(String(dataUrl)); if (!m) return '';
+    const bytes = Utilities.base64Decode(m[2]); if (Utilities.base64Encode(bytes) !== m[2]) return '';   // si no vuelve idéntica, se queda en la hoja
+    const ext = /png/.test(m[1]) ? 'png' : /jpe?g/.test(m[1]) ? 'jpg' : 'img';
+    const f = carpetaRaiz_('CARPETA_IMAGENES', 'Fotos y firmas SG-SST').createFile(Utilities.newBlob(bytes, m[1], texto_(id) + '_' + key + '.' + ext));
+    return 'DRIVE:' + f.getId() + ':' + shaHex_(dataUrl);
+  } catch (e) { return ''; }
+}
+/** Cambia en el mapa de imágenes cada «DRIVE:<id>:<sha>» por la imagen (data URL), comprobando su huella. */
+function resolverDrive_(mapa, id) {
+  Object.keys(mapa).forEach(function (k) {
+    const v = String(mapa[k] || ''); if (v.indexOf('DRIVE:') !== 0) return;
+    const p = v.split(':');
+    try {
+      const b = DriveApp.getFileById(p[1]).getBlob(), d = 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
+      if (p[2] && shaHex_(d) !== p[2]) { mapa[k] = ''; registrarEvento_(texto_(id), 'IMAGEN', 'RECHAZADO', 'La imagen ' + k + ' cambió en Drive (huella distinta): no se entrega',
+          '', '', ''); return; }
+      mapa[k] = d;
+    } catch (e) { mapa[k] = ''; }
+  });
+  return mapa;
+}
+/** ▶ Ejecutar a mano (o con activador cada hora hasta que diga «listo»): pasa a Drive las fotos y firmas que ya
+ *  estaban troceadas en la hoja Imagenes. Por tandas de 4 minutos; sigue donde quedó. Escribe primero y borra después. */
+function migrarImagenesADrive() {
+  const inicio = Date.now(), pr = PropertiesService.getScriptProperties(), sh = imgSheet_(), n = sh.getLastRow() - 1;
+  if (n < 1) return 'listo: no hay imágenes en la hoja';
+  const ids = [], vistos = {};
+  sh.getRange(2, 1, n, 3).getValues().forEach(function (r) { const t = String(r[2] || ''); if (r[0] && !vistos[r[0]] && t.indexOf('DRIVE:') !== 0) { vistos[r[0]] = true; ids.push(String(r[0])); } });
+  let hechos = 0, imgs = 0;
+  for (let i = 0; i < ids.length && Date.now() - inicio < 240000; i++) {
+    conCandado_(function () {
+      const filas = filasPorValor_(sh, 1, ids[i]); if (!filas.length) return;
+      const mapa = reensamblar_(leerTrozos_(sh, ids[i])), nuevas = [], ahora = new Date();
+      let ok = true;
+      Object.keys(mapa).forEach(function (k) {
+        const v = String(mapa[k] || ''); if (!ok) return;
+        if (v.indexOf('DRIVE:') === 0) { nuevas.push([ids[i], k, v, ahora]); return; }
+        if (v.indexOf('data:') !== 0) return;
+        const d = imagenEnDrive_(ids[i], k, v); if (!d) { ok = false; return; }
+        nuevas.push([ids[i], k, d, ahora]); imgs++;
+      });
+      if (!ok || !nuevas.length) return;
+      sh.getRange(sh.getLastRow() + 1, 1, nuevas.length, 4).setValues(nuevas); SpreadsheetApp.flush();
+      borrarFilas_(sh, filas); hechos++;
+    });
+  }
+  const quedan = ids.length - hechos;
+  registrarEvento_('IMAGENES', 'MIGRAR_DRIVE', 'APLICADO', imgs + ' imagen(es) de ' + hechos + ' registro(s) pasaron a Drive; quedan ' + quedan, '', '', '');
+  return quedan > 0 ? 'sigue: quedan ' + quedan + ' registro(s); vuelve a ejecutarla' : 'listo: ' + imgs + ' imagen(es) en Drive';
 }
 
 /* ================= DOCUMENTOS ================= */
@@ -1233,7 +1303,7 @@ function leerDoc_(id, conImagenes) {
   if (!mapa.doc) return null;
   let doc;
   try { doc = JSON.parse(mapa.doc); } catch (e) { return null; }
-  return conImagenes ? rehidratar_(doc, reensamblar_(leerTrozos_(imgSheet_(), id))) : doc;
+  return conImagenes ? rehidratar_(doc, resolverDrive_(reensamblar_(leerTrozos_(imgSheet_(), id)), id)) : doc;
 }
 // v142: primero se escribe lo nuevo y solo después se borra lo viejo. Antes se borraba primero:
 // si la escritura fallaba (libro lleno, error de Google, corte de 6 min) el registro se perdía.
@@ -1525,11 +1595,23 @@ function selloHex_(b) { return b.map(function (x) { return ((x < 0 ? x + 256 : x
 function selloCodigo_(s) { return selloHex_(Utilities.computeHmacSha256Signature([s.huella, s.fecha, s.usuario, s.equipo, s.gps, s.ref].concat(s.alterna ? [s.alterna] : []).join('|'), selloSecreto_())); }
 function selloValido_(s, huella, ref) { return !!(s && typeof s === 'object' && s.huella === huella && igualSeguro_(s.codigo, selloCodigo_(s)) && (ref === undefined || s.ref === ref)); }
 /** v141: firma sin trazo (nombre y cédula): ¿la cédula es de alguien del personal registrado? */
+/** v191: filas de Personal con esa cédula, buscadas con TextFinder (antes se leía toda la hoja Registros cada vez). */
+function filasTrabajadorPorCedula_(ced) {
+  ced = String(ced || '').replace(/\D/g, ''); if (ced.length < 5) return [];
+  const sh = regSheet_(), m = sh.getLastRow(); if (m < 2) return [];
+  const iR = COLS_REG.indexOf('resumen') + 1, re = '"cedula":"' + ced.split('').join('[.\\s]?') + '"';
+  let filas = [];
+  try { filas = sh.getRange(2, iR, m - 1, 1).createTextFinder(re).useRegularExpression(true).findAll().map(function (r) { return r.getRow(); }); } catch (e) { return null; }
+  return filas.map(function (f) { return sh.getRange(f, 1, 1, 12).getValues()[0]; }).filter(function (r) {
+    if (r[1] !== 'trabajador' || r[11]) return false; try { return String(JSON.parse(r[8] || '{}').cedula || '').replace(/\D/g, '') === ced; } catch (e) { return false; } });
+}
 function alternaDe_(ctx, huella) {
   const a = (ctx.alternas || []).filter(function (x) { return x && x.huella === huella; })[0]; if (!a) return null;
   const ced = String(a.cedula || '').replace(/\D/g, '').slice(0, 12), nombre = String(a.nombre || '').slice(0, 100);
   let registrado = false;
-  try { const sh = regSheet_(), m = sh.getLastRow(); if (m > 1 && ced) registrado = sh.getRange(2, 1, m - 1, 12).getValues().some(function (r) { return r[1] === 'trabajador' && !r[11] && String(r[8] || '').indexOf('"cedula":"' + ced + '"') !== -1; }); } catch (e) {}
+  try { const fT = filasTrabajadorPorCedula_(ced); if (fT !== null) registrado = fT.length > 0; else { const sh = regSheet_(), m = sh.getLastRow(); if (m > 1
+      && ced) registrado = sh.getRange(2, 1, m - 1, 12).getValues().some(function (r) { return r[1] === 'trabajador' && !r[11] && String(r[8] || '').indexOf('"cedula":"' + ced
+      + '"') !== -1; }); } } catch (e) {}
   return { nombre: nombre, cedula: ced, registrado: registrado };
 }
 function ctxSello_(body, usuario, ref) {
@@ -1584,6 +1666,7 @@ function doPost(e) {
   if (body.action === 'respaldar') { iniciarContexto_(body.sesion); return jsonOut_(respaldarAhora_()); }
   // v189: ayuda con IA para redactar (llama a la API: tarda), sin el candado.
   if (body.action === 'ia') { iniciarContexto_(body.sesion); return jsonOut_(ia_(body)); }
+  if (body.action === 'avisosExternos') { iniciarContexto_(body.sesion); const no = soloAdmin_(); return jsonOut_(no || avisosExternosConfig_(body)); }   // v191
   if (body.action === 'iaClave') { iniciarContexto_(body.sesion); const no = soloAdmin_(); return jsonOut_(no || iaClave_(body)); }
   // v116: revisar los servidores de los clientes llama a cada uno (tarda): también sin el candado.
   // v190: las exportaciones solo leen (y tardan decenas de segundos con un .zip grande): sin el candado, para no frenar la obra.
@@ -1676,6 +1759,7 @@ function guardar_(body) {
   if (sinAut) { registrarEvento_(id, 'GUARDAR', 'RECHAZADO', sinAut.error, body.opId, versionActual, tipo); return sinAut; }
   // Lo que pone el servidor (quién y adjuntos) no se acepta del celular.
   let prevRes = {}, prevResFallo = false; try { prevRes = prev ? JSON.parse(prev.resumen || '{}') : {}; } catch (e) { prevResFallo = true; }
+  if (prev && !body._sistema && !body._interno && fueraDeSede_(prevRes)) return errPermiso_('Ese registro es de otra sede: no lo puedes cambiar.');   // v191
   let prevDocCache;
   const prevDoc = function () { if (prevDocCache === undefined) prevDocCache = prev ? (leerDoc_(id, false) || {}) : {}; return prevDocCache; };
   const PROPIOS = ['registradoPor', 'modificadoPor', 'adjuntos'];
@@ -1841,6 +1925,8 @@ function guardar_(body) {
   if (tipo === 'examen' && !body._sistema) { try { efectoExamen_(id, limpio); } catch (e) { registrarEvento_(id, 'HABILITACION', 'RECHAZADO', 'No se pasó la restricción a Personal habilitado: ' + e.message, '', '', tipo); } }
   if (tipo === 'induccion' && !body._sistema) { try { efectoInduccion_(limpio); } catch (e) { registrarEvento_(id, 'HABILITACION', 'RECHAZADO', 'No se actualizó Personal habilitado: ' + e.message, '', '', tipo); } }
   if ((tipo === 'reporte' || tipo === 'preop') && !prev && !body._sistema) { try { efectoAccionAuto_(tipo, id, limpio); } catch (e) { registrarEvento_(id, 'ACCION', 'RECHAZADO', 'No se creó la acción automática: ' + e.message, '', '', tipo); } }
+  // v191: aviso inmediato por Telegram de lo crítico (sin nombres ni detalles reservados)
+  if (!prev && !body._sistema) { try { alertaCritica_(tipo, id, limpio); } catch (e) {} }
   if (tipo === 'encresp' && !prev) { try { efectoRespuestaEnc_(id, limpio); } catch (e) { registrarEvento_(id, 'ENCUESTA', 'RECHAZADO', 'No se marcó la encuesta como respondida: ' + e.message, '', '', tipo); } }
   return puedeLeer_(tipo) ? { ok: true, id: id, version: version, resumen: c.resumen, estado: c.estado } : { ok: true, id: id, version: version, estado: c.estado };   // v148: sin resumen si no lo puede leer
 }
@@ -3085,7 +3171,8 @@ function subirListaGen_() { try { PropertiesService.getScriptProperties().setPro
 function listaVista_() {
   if (!CTX_.modo) return 'abierto';
   if (!CTX_.u) return 'sin-sesion';
-  return 'u:' + texto_(CTX_.u.usuario) + ':' + texto_(CTX_.u.rol) + ':' + texto_(CTX_.u.comites) + (sstConSesion_() ? ':sst' : '');   // v190: con los comités (cambian lo que se ve de Convivencia)
+  return 'u:' + texto_(CTX_.u.usuario) + ':' + texto_(CTX_.u.rol) + ':' + texto_(CTX_.u.comites) + ':' + texto_(CTX_.u.sedes) + (sstConSesion_() ? ':sst' : '');
+      // v190: con los comités (cambian lo que se ve de Convivencia)
 }
 function msDe_(v) { if (v instanceof Date) return v.getTime(); const x = Date.parse(texto_(v)); return isNaN(x) ? 0 : x; }
 /** Lee filas sueltas (números de fila en orden ascendente) en pocas llamadas. Las que quedan a menos de TRAMO_HUECO_
@@ -3110,11 +3197,26 @@ function filasPorTramos_(sheet, filas, ncols) {
   return out;
 }
 /** Una fila de «Registros» como sale en las listas, o null si este usuario no la puede ver o está borrada. */
+/* v191 · Permisos por sede o frente de obra, en el servidor: a un usuario que no es admin ni SST se le pueden marcar
+   sedes (Usuarios). Entonces solo ve y cambia lo de esas sedes. Un registro sin sede, centro o área es de todos. */
+function sedesDe_(res) {
+  const out = [];
+  ['sede', 'centro', 'centroCostos', 'obra', 'area', 'frente'].forEach(function (k) { const v = res && res[k]; if (!v) return;
+      [].concat(v).forEach(function (x) { String(x).split(',').forEach(function (y) { if (y.trim()) out.push(y.trim()); }); }); });
+  return out;
+}
+function fueraDeSede_(res) {
+  if (!CTX_.modo || !CTX_.u || esSst_()) return false;
+  const mias = String(CTX_.u.sedes || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(String); if (!mias.length) return false;
+  const suyas = sedesDe_(res).map(function (x) { return x.toLowerCase(); }); if (!suyas.length) return false;
+  return !suyas.some(function (x) { return mias.some(function (m) { return x === m || x.indexOf(m) !== -1 || m.indexOf(x) !== -1; }); });
+}
 function filaLista_(v, libre) {
   if (!v[0] || v[11]) return null;
   if (!puedeLeer_(v[1]) && !(libre && v[1] === 'trabajador')) return null;
   let res = {}; try { res = JSON.parse(v[8] || '{}'); } catch (err) {}
   if (actaReservada_(v[1], res)) return null;
+  if (fueraDeSede_(res)) return null;   // v191
   if (v[1] === 'trabajador' && !sstConSesion_()) sinRestricciones_(res.req);
   if (v[1] === 'trabajador' && !CTX_.u) res = trabajadorPublico_(res);
   return { id: v[0], tipo: v[1], version: v[2], estado: v[3], fecha: fechaISO_(v[4]), titulo: v[5], responsable: v[6], vence: fechaISO_(v[7]),
@@ -3233,6 +3335,7 @@ function doGet(e) {
     const doc = leerDoc_(id, true);
     if (!doc) return jsonOut_({ ok: false, error: 'No se pudo leer ' + id });
     if (actaReservada_(r.tipo, doc)) return jsonOut_(errPermiso_('Las actas del Comité de Convivencia son reservadas.'));
+    { let rs = {}; try { rs = JSON.parse(r.resumen || '{}'); } catch (e) {} if (fueraDeSede_(rs)) return jsonOut_(errPermiso_('Ese registro es de otra sede.')); }   // v191
     if (r.tipo === 'trabajador' && !sstConSesion_()) sinRestricciones_(doc.requisitos);
     // v148: lesión e incapacidad de un accidente son datos de salud: solo SST y el comité (que investiga) los ven.
     if (r.tipo === 'reporte' && !sstConSesion_() && !(CTX_.u && CTX_.u.rol === 'comite') && doc.lesionado) { doc.lesionado = { nombre: doc.lesionado.nombre || '' }; delete doc.incapacidad; }
@@ -3577,7 +3680,18 @@ function mismoNombre_(a, b) {
 }
 function ultimoDiaMes_(mes) { return sumarDias_(sumarDias_(mes + '-01', 32).slice(0, 8) + '01', -1); }
 /** dias: ventana de lo próximo (15 por defecto; el calendario del inicio pide hasta 62). */
+/* v191: pendientes_ recorre todo Registros: con varios usuarios abriendo el inicio era lento. Se guarda 10 minutos en
+   caché, atada a la «generación» de la lista (cambia con cada escritura) y al día: nunca se entrega algo viejo. */
 function pendientes_(dias) {
+  const c = cacheScript_(); let gen = c ? c.get('pend:gen') : null;
+  if (c && !gen) { gen = String(Date.now()); c.put('pend:gen', gen, 21600); }
+  const k = c ? 'pend:' + gen + ':' + hoyISO_() + ':' + (Number(dias) || 15) : '';
+  if (c) { try { const v = c.get(k); if (v) return JSON.parse(v); } catch (e) {} }
+  const r = pendientesCalc_(dias);
+  if (c) { try { const t = JSON.stringify(r); if (t.length < 95000) c.put(k, t, 600); } catch (e) {} }
+  return r;
+}
+function pendientesCalc_(dias) {
   const hoy = hoyISO_(), en15 = sumarDias_(hoy, Math.min(62, Math.max(15, Number(dias) || 15))), items = [];
   const add = function (nivel, texto, fecha, extra) { items.push(Object.assign({ nivel: nivel, texto: texto, fecha: fecha || '', responsable: '', modulo: '', tipo: '', id: '', diario: true }, extra || {})); };
   const comites = {}, reunidos = {}, gen = [], epp = {}, inactivos = {}, reportesAnuales = {}, inspHechas = [], progs = [], autoMes = {}, mesesConDatos = {}, cierres = {}, planes = {};
@@ -3835,13 +3949,68 @@ function informeMensual() {
   registrarEvento_('', 'CORREO', 'APLICADO', 'Informe del mes ' + mes + ' a ' + para.join(', '), '', '', 'informe');
   return 'Informe de ' + mes + ' enviado a ' + para.join(', ') + '.';
 }
+/* v191 · Versión del esquema de datos: cada cambio de estructura es un paso numerado que corre UNA vez, en orden,
+   con el activador diario (tiene tiempo) o a mano con ▶ actualizarEsquema. Así se pueden ir quitando los parches
+   viejos de compatibilidad sabiendo en qué versión está cada libro. */
+const ESQUEMA_ = [
+  { v: 1, que: 'Fotos y firmas de la hoja Imagenes a Drive', fn: function () { return /^listo/.test(migrarImagenesADrive()); } }
+];
+function actualizarEsquema() {
+  const pr = PropertiesService.getScriptProperties(); let v = Number(pr.getProperty('ESQUEMA_VERSION') || 0); const hechos = [];
+  for (let i = 0; i < ESQUEMA_.length; i++) {
+    const m = ESQUEMA_[i]; if (m.v <= v) continue;
+    let ok = false; try { ok = m.fn(); } catch (e) { registrarEvento_('ESQUEMA', 'ESQUEMA', 'RECHAZADO', 'Paso ' + m.v + ' (' + m.que + '): ' + e.message, '', '', ''); break; }
+    if (!ok) { hechos.push(m.que + ': sigue en la próxima ejecución'); break; }
+    v = m.v; pr.setProperty('ESQUEMA_VERSION', String(v)); hechos.push(m.que + ': listo');
+    registrarEvento_('ESQUEMA', 'ESQUEMA', 'APLICADO', 'Esquema en la versión ' + v + ' (' + m.que + ')', '', '', '');
+  }
+  return 'Esquema en la versión ' + v + ' de ' + ESQUEMA_[ESQUEMA_.length - 1].v + (hechos.length ? ' · ' + hechos.join(' · ') : '');
+}
+/* ── v191 · Avisos por Telegram (o cualquier webhook) para lo crítico ────────────────────────────────
+   En obra casi nadie mira el correo. El administrador pega en Usuarios el token de un bot de Telegram y el id del grupo
+   (o una URL de webhook https, p. ej. Teams). Se avisa: accidente de trabajo, incidente grave, queja de convivencia o
+   buzón nuevo, y cada mañana lo vencido. Nunca nombres de lesionados, ni el contenido de quejas o salud. */
+function avisoExterno_(texto) {
+  const pr = PropertiesService.getScriptProperties(), tok = pr.getProperty('TELEGRAM_TOKEN'), chat = pr.getProperty('TELEGRAM_CHAT'), hook = pr.getProperty('WEBHOOK_AVISOS');
+  const msg = '⚠️ ' + nombreEmpresa_(perfilEmpresa_()) + ' · ' + String(texto).slice(0, 900);
+  try {
+    if (tok && chat) UrlFetchApp.fetch('https://api.telegram.org/bot' + tok + '/sendMessage', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+        payload: JSON.stringify({ chat_id: chat, text: msg, disable_web_page_preview: true }) });
+    if (hook && /^https:\/\//.test(hook)) UrlFetchApp.fetch(hook, { method: 'post', contentType: 'application/json', muteHttpExceptions: true, payload: JSON.stringify({ text: msg }) });
+    return !!((tok && chat) || hook);
+  } catch (e) { return false; }
+}
+function alertaCritica_(tipo, id, d) {
+  if (tipo === 'reporte' && /accidente/i.test(texto_(d.clase))) avisoExterno_('Accidente de trabajo reportado (' + texto_(id) + ')' + (d.mortal ? ' — MORTAL' : d.grave
+      ? ' — GRAVE' : '') + ' · ' + texto_(d.fecha) + ' ' + texto_(d.hora) + ' · ' + corto_(d.lugar, 60) + '. FURAT: 2 días hábiles.');
+  else if (tipo === 'reporte' && /incidente/i.test(texto_(d.clase)) && /alto|grave/i.test(texto_(d.potencial))) avisoExterno_('Incidente de alto potencial reportado (' + texto_(id)
+      + ') · ' + corto_(d.lugar, 60) + '.');
+  else if (tipo === 'queja') avisoExterno_('Llegó una queja al Comité de Convivencia (' + texto_(id) + '). El contenido es reservado: ábrela en el portal.');
+  else if (tipo === 'buzon') avisoExterno_('Llegó un mensaje al buzón (' + texto_(id) + ').');
+}
+function avisosExternosConfig_(body) {
+  const pr = PropertiesService.getScriptProperties();
+  if (body.probar) return avisoExterno_('Prueba de avisos del Portal SSTA: si ves esto, quedó bien.') ? { ok: true } : { ok: false, error: 'No hay a dónde avisar o falló el envío.' };
+  const tok = texto_(body.token_tg).trim(), chat = texto_(body.chat).trim(), hook = texto_(body.webhook).trim();
+  if (tok && !/^\d{5,}:[\w-]{20,}$/.test(tok)) return { ok: false, error: 'Ese no parece un token de bot de Telegram (número:letras).' };
+  if (hook && !/^https:\/\//.test(hook)) return { ok: false, error: 'El webhook debe empezar por https://' };
+  if (!tok && !chat && !hook) ['TELEGRAM_TOKEN', 'TELEGRAM_CHAT', 'WEBHOOK_AVISOS'].forEach(function (k) { pr.deleteProperty(k); });   // todo vacío = apagar
+  else { if (tok) pr.setProperty('TELEGRAM_TOKEN', tok); if (chat) pr.setProperty('TELEGRAM_CHAT', chat); if (hook) pr.setProperty('WEBHOOK_AVISOS', hook); }   // lo vacío conserva lo anterior
+  registrarEvento_('AVISOS', 'AVISOS', 'APLICADO', 'Avisos externos ' + (tok || hook ? 'configurados' : 'quitados'), '', '', 'config');
+  return { ok: true, activos: !!((pr.getProperty('TELEGRAM_TOKEN') && pr.getProperty('TELEGRAM_CHAT')) || pr.getProperty('WEBHOOK_AVISOS')) };
+}
 function avisoDiario() {
+  try { if (Number(PropertiesService.getScriptProperties().getProperty('ESQUEMA_VERSION') || 0) < ESQUEMA_[ESQUEMA_.length - 1].v) actualizarEsquema();
+      } catch (e) { console.log('Esquema: ' + e.message); }   // v191
   // Servidores actualizados desde una versión anterior: el resumen del lunes se programa solo la primera vez.
   try { if (!ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'avisoSemanal'; }))
     ScriptApp.newTrigger('avisoSemanal').timeBased().onWeekDay(ScriptApp.WeekDay.MONDAY).atHour(7).inTimezone('America/Bogota').create(); } catch (e) { console.log('Resumen del lunes: ' + e.message); }
   let tareas = 0; try { tareas = avisoTareasAsesor_(); } catch (e) { console.log('Avisos de tareas del asesor: ' + e.message); }
   let personales = 0; try { personales = avisoPersonalDiario_(); } catch (e) { console.log('Avisos personales: ' + e.message); }
   try { if (hoyISO_().slice(8) === '01') informeMensual(); } catch (e) { console.log('Informe del mes: ' + e.message); }
+  // v191: resumen de lo vencido también por Telegram / webhook (solo cifras)
+  try { if (regSheet_().getLastRow() >= 2) { const i0 = pendientes_().items.filter(function (x) { return x.diario; }); if (i0.length) { const c0 = cuerpoAviso_(i0);
+      if (c0.vencido) avisoExterno_('Hoy hay ' + c0.vencido + ' tema(s) vencido(s) y ' + c0.pronto + ' por vencer en el SG-SST. Revísalos en el portal.'); } } } catch (e) {}
   const dest = correos_(); if (!dest.length) return 'Sin correos configurados.' + (tareas ? ' Avisos de tareas del asesor: ' + tareas + '.' : '');
   const hoy = hoyISO_();
   if (regSheet_().getLastRow() < 2) return 'Nada que revisar.';
@@ -4137,7 +4306,7 @@ function ia_(body) {
       doGet: doGet,
       doPost: doPost,
       libro: __entorno.libro,
-      funciones: { verLibro: verLibro, verificarBitacora: verificarBitacora, revisarSesionObra: revisarSesionObra, codigoAdministrador: codigoAdministrador, asignarPersonaIds: asignarPersonaIds, respaldoSemanal: respaldoSemanal, probarRestauracion: probarRestauracion, restaurarDesdeRespaldo: restaurarDesdeRespaldo, instalarRespaldo: instalarRespaldo, vigilarClientes: vigilarClientes, instalarVigilancia: instalarVigilancia, instalarAvisosDiarios: instalarAvisosDiarios, informeMensual: informeMensual, avisoDiario: avisoDiario, archivoVistaPrevia: archivoVistaPrevia, archivoAnualVistaPrevia: archivoAnualVistaPrevia, archivarAniosAnteriores: archivarAniosAnteriores, avisoSemanal: avisoSemanal }
+      funciones: { verLibro: verLibro, verificarBitacora: verificarBitacora, revisarSesionObra: revisarSesionObra, codigoAdministrador: codigoAdministrador, migrarImagenesADrive: migrarImagenesADrive, asignarPersonaIds: asignarPersonaIds, respaldoSemanal: respaldoSemanal, probarRestauracion: probarRestauracion, restaurarDesdeRespaldo: restaurarDesdeRespaldo, instalarRespaldo: instalarRespaldo, vigilarClientes: vigilarClientes, instalarVigilancia: instalarVigilancia, instalarAvisosDiarios: instalarAvisosDiarios, informeMensual: informeMensual, actualizarEsquema: actualizarEsquema, avisoDiario: avisoDiario, archivoVistaPrevia: archivoVistaPrevia, archivoAnualVistaPrevia: archivoAnualVistaPrevia, archivarAniosAnteriores: archivarAniosAnteriores, avisoSemanal: avisoSemanal }
     };
   })();
   return __sgsst;
@@ -4149,6 +4318,7 @@ function sgsst__verLibro() { return modulo_sgsst_().funciones.verLibro.apply(nul
 function sgsst__verificarBitacora() { return modulo_sgsst_().funciones.verificarBitacora.apply(null, arguments); }
 function sgsst__revisarSesionObra() { return modulo_sgsst_().funciones.revisarSesionObra.apply(null, arguments); }
 function sgsst__codigoAdministrador() { return modulo_sgsst_().funciones.codigoAdministrador.apply(null, arguments); }
+function sgsst__migrarImagenesADrive() { return modulo_sgsst_().funciones.migrarImagenesADrive.apply(null, arguments); }
 function sgsst__asignarPersonaIds() { return modulo_sgsst_().funciones.asignarPersonaIds.apply(null, arguments); }
 function sgsst__respaldoSemanal() { return modulo_sgsst_().funciones.respaldoSemanal.apply(null, arguments); }
 function sgsst__probarRestauracion() { return modulo_sgsst_().funciones.probarRestauracion.apply(null, arguments); }
@@ -4158,6 +4328,7 @@ function sgsst__vigilarClientes() { return modulo_sgsst_().funciones.vigilarClie
 function sgsst__instalarVigilancia() { return modulo_sgsst_().funciones.instalarVigilancia.apply(null, arguments); }
 function sgsst__instalarAvisosDiarios() { return modulo_sgsst_().funciones.instalarAvisosDiarios.apply(null, arguments); }
 function sgsst__informeMensual() { return modulo_sgsst_().funciones.informeMensual.apply(null, arguments); }
+function sgsst__actualizarEsquema() { return modulo_sgsst_().funciones.actualizarEsquema.apply(null, arguments); }
 function sgsst__avisoDiario() { return modulo_sgsst_().funciones.avisoDiario.apply(null, arguments); }
 function sgsst__archivoVistaPrevia() { return modulo_sgsst_().funciones.archivoVistaPrevia.apply(null, arguments); }
 function sgsst__archivoAnualVistaPrevia() { return modulo_sgsst_().funciones.archivoAnualVistaPrevia.apply(null, arguments); }

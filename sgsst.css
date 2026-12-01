@@ -183,7 +183,7 @@ label.check input{width:20px;height:20px;flex:0 0 auto;margin-top:1px;}
 .adj-f.ret{opacity:.6;}
 .adj-f.pend{display:block;font-size:var(--fs-base);color:var(--muted);}
 .adj-ver{grid-column:1;text-align:left;background:none;border:0;padding:0;font:600 14px/1.3 inherit;font-family:inherit;color:#0b5cad;cursor:pointer;word-break:break-word;}
-.adj-q{grid-column:2;grid-row:1 / span 2;border:0;background:var(--bg);border-radius:var(--r-s);width:34px;height:34px;font-size:var(--fs-titulo);cursor:pointer;}
+.adj-q{grid-column:2;grid-row:1 / span 2;border:0;background:var(--bg);border-radius:var(--r-s);width:44px;height:44px;font-size:var(--fs-titulo);cursor:pointer;}
 .adj-sub{display:block;text-align:center;margin-top:8px;}
 .adj-ref{width:100%;border:1.5px solid var(--line);border-radius:var(--r-m);padding:10px 12px;font-size:var(--fs-base);background:#fff;font-family:inherit;margin-top:8px;}
 .adj details{margin-top:6px;font-size:var(--fs-base);}
@@ -278,3 +278,5 @@ table.tabla{border-radius:var(--r-l);overflow:hidden;}
 }
 /* v190: en modo de alto contraste del sistema el foco siempre se ve */
 @media (forced-colors: active){ :focus,:focus-visible{outline:2px solid CanvasText !important;outline-offset:2px;} }
+/* v191: en el celular las tablas anchas se desplazan de lado (no se salen de la pantalla) */
+@media (max-width:600px){ .card table.tabla,.card table.pp-tabla,.card table.ng-t,.card table.roles{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;} }

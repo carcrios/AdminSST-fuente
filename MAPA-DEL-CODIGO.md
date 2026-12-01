@@ -29,6 +29,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `16-paso-a-paso.js` | 115 | PasoAPaso |
 | `17-ia.js` | 90 | IA |
 | `18-errores-remotos.js` | 44 | ErroresRemotos |
+| `19-recordar-sede.js` | 33 | RecordarSede |
 
 ## 2. Código del sitio
 
@@ -37,12 +38,12 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `agenda-tareas.js` | 137 | Tus tareas y recordatorios en el calendario de Gestión (v174) | index |
 | `ats-catalogo.js` | 1164 | Base de conocimiento del ATS interactivo (SSTA-F-007) | ats |
 | `ats.app.js` | 2274 | código de ats.html (v162: fuera del HTML para que el celular lo guarde en caché). | ats |
-| `auditor-enlaces.js` | 133 | Enlaces para auditores, en Auditorías (v174; antes estaba en Usuarios) | auditorias |
+| `auditor-enlaces.js` | 136 | Enlaces para auditores, en Auditorías (v174; antes estaba en Usuarios) | auditorias |
 | `auditorias-plantillas.js` | 423 | Listas de verificación de auditoría | 9 pantallas |
-| `autorizacion-datos.js` | 68 | Autorización de tratamiento de datos (Ley 1581 de 2012) | induccion-responder, induccion |
+| `autorizacion-datos.js` | 76 | Autorización de tratamiento de datos (Ley 1581 de 2012) | induccion-responder, induccion |
 | `ayuda-guias.js` | 78 | Las guías de «Ayuda» (v129) | admin, ayuda, configurar-empresa |
 | `cifrado.js` | 112 | Reserva de las quejas del Comité de Convivencia | buzon, convivencia |
-| `comites.js` | 589 | COPASST y Comité de Convivencia Laboral | comite-emergencias, convivencia, copasst, reuniones |
+| `comites.js` | 592 | COPASST y Comité de Convivencia Laboral | comite-emergencias, convivencia, copasst, reuniones |
 | `config.js` | 128 | Configuración centralizada del Portal SSTA | todas |
 | `contratistas-docs.js` | 19 | v162 · Documentos que se piden a los contratistas (los usan Contratistas y el portal del contratista). | contratista-portal, contratistas |
 | `dialogo.js` | 84 | Ventanas del portal en vez de las del navegador (v132) | todas |
@@ -79,7 +80,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `preop-formularios.js` | 7 | Preoperacionales del portal (GENERADO) | 5 pantallas |
 | `presupuesto.app.js` | 497 | Presupuesto del SG-SST con su ejecución (v169) | presupuesto |
 | `proveedores-catalogo.js` | 455 | Evaluación de proveedores y contratistas (v107) | proveedores |
-| `proveedores.app.js` | 995 | código de proveedores.html (v162: fuera del HTML para que el celular lo guarde en caché). | proveedores |
+| `proveedores.app.js` | 1000 | código de proveedores.html (v162: fuera del HTML para que el celular lo guarde en caché). | proveedores |
 | `qr.js` | 388 | Generador de códigos QR del Portal SSTA | 19 pantallas |
 | `registros.js` | 143 | Formularios por esquema para los módulos de planeación | 37 pantallas |
 | `reportes.app.js` | 1266 | código de reportes.html (v162: fuera del HTML para que el celular lo guarde en caché). | reportes |
@@ -105,12 +106,12 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `auditor.html` | 88 | — |
 | `auditorias.html` | 632 | registros.js, paquete-auditoria.js, auditorias-plantillas.js, auditor-enlaces.js |
 | `ayuda.html` | 139 | ayuda-guias.js, guia-preguntas.js |
-| `bitacora.html` | 99 | — |
+| `bitacora.html` | 101 | — |
 | `buzon.html` | 288 | cifrado.js |
 | `calidad.html` | 560 | registros.js, qr.js |
 | `cierre-mes.html` | 226 | informe-reglas.js, registros.js |
 | `comite-emergencias.html` | 91 | qr.js, comites.js |
-| `configurar-empresa.html` | 678 | qr.js, auditorias-plantillas.js, preop-formularios.js, preop-base.js, inspecciones-plantillas.js, ayuda-guias.js, menus-empresa.js |
+| `configurar-empresa.html` | 681 | qr.js, auditorias-plantillas.js, preop-formularios.js, preop-base.js, inspecciones-plantillas.js, ayuda-guias.js, menus-empresa.js |
 | `contratista-portal.html` | 102 | contratistas-docs.js |
 | `contratistas.html` | 529 | registros.js, qr.js, contratistas-docs.js |
 | `convivencia.html` | 863 | cifrado.js, qr.js, registros.js, comites.js |
@@ -142,7 +143,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `inspeccion-epp.html` | 1572 | — |
 | `inspecciones.html` | 228 | registros.js, inspecciones-plantillas.js, importar.js, qr.js, inspecciones.app.js |
 | `instalar.html` | 203 | — |
-| `licencia.html` | 61 | licencia.js |
+| `licencia.html` | 65 | licencia.js |
 | `matrices-iso.html` | 112 | registros.js |
 | `medevac.html` | 53 | medevac-app.js |
 | `mis-avisos.html` | 69 | — |
@@ -165,7 +166,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `plan-anual.html` | 615 | registros.js, plan-sugerido.js |
 | `preoperacional.html` | 438 | registros.js, preop-formularios.js, preop-base.js |
 | `presupuesto.html` | 72 | registros.js, presupuesto.app.js |
-| `privacidad.html` | 116 | — |
+| `privacidad.html` | 118 | — |
 | `programas.html` | 860 | registros.js, inspecciones-plantillas.js |
 | `proveedores.html` | 156 | registros.js, proveedores-catalogo.js, proveedores.app.js |
 | `pve.html` | 353 | registros.js, informe-reglas.js |
@@ -175,7 +176,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `revision-direccion.html` | 329 | registros.js |
 | `salud.html` | 1126 | registros.js, lector-examen.js |
 | `terminos.html` | 71 | — |
-| `usuarios.html` | 299 | — |
+| `usuarios.html` | 317 | — |
 | `verificar.html` | 59 | — |
 
 ## 4. Servidor (Apps Script)
@@ -189,7 +190,7 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 | `backends/backend-ats.gs` | 919 | Análisis de Trabajo Seguro (SSTA-F-007) — Portal SSTA | 46 |
 | `backends/backend-epp.gs` | 1101 | Inspección de EPP (SSTA-F-006) — Portal SSTA | 38 |
 | `backends/backend-personal-autorizado.gs` | 1030 |  | 41 |
-| `backends/backend-sgsst.gs` | 4122 | Gestión del SG-SST — Portal SSTA | 276 |
+| `backends/backend-sgsst.gs` | 4291 | Gestión del SG-SST — Portal SSTA | 289 |
 | `backends/permisos/config-alturas.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Alturas | 0 |
 | `backends/permisos/config-caliente.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Caliente | 0 |
 | `backends/permisos/config-confinados.gs` | 18 | Lo ÚNICO propio del permiso de Espacios Confinados | 0 |
@@ -229,6 +230,6 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 
 | Archivo | Líneas | Qué revisa |
 |---|---|---|
-| `pruebas/pruebas.js` | 4069 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
+| `pruebas/pruebas.js` | 4095 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
 | `pruebas/unitarias.js` | 346 | Lógica pura: se ejecuta la función y se compara el resultado |
 | `pruebas/navegador.js` | 1757 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |

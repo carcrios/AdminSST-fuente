@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ttfrEqa5YAv+wBNzKJkkfddxqC3frJfwQ2lWFSHnhgU='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-KLyOTTLYynsypi8ktF8QRKAZKbj8B4+CsMRcGMQ7GzQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Bitácora · Portal SSTA</title>
@@ -85,6 +85,8 @@ async function buscar(){
 }
 $('btBuscar').addEventListener('click', buscar);
 ['btQ', 'btU'].forEach((id)=> $(id).addEventListener('keydown', (e)=> { if (e.key === 'Enter') buscar(); }));
+// v191: «Ver sus consultas» desde un enlace de auditor llega ya filtrado
+{ const u = new URLSearchParams(location.search); if (u.get('u')) $('btU').value = u.get('u'); if (u.get('q')) $('btQ').value = u.get('q'); }
 $('btVerificar').addEventListener('click', async ()=> {
   $('btVer').innerHTML = '<div class="status-msg">Verificando…</div>';
   let r; try { r = await SGSST.consultar({ action: 'verificarBitacora' }); } catch (e) { r = { ok: false, error: 'No responde el servidor.' }; }
