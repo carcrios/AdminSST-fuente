@@ -1324,3 +1324,9 @@ body.con-barra-inferior .gf-panel{bottom:calc(150px + env(safe-area-inset-bottom
 
 /* v175 · Licencia vencida hace más de 60 días: solo lectura */
 .lic-solo{position:sticky;top:0;z-index:970;background:var(--amarillo-400);color:var(--tinta);border-bottom:1px solid var(--line);padding:8px 16px;font-size:var(--fs-menor);font-weight:700;text-align:center;}
+
+/* v189: ayuda con IA */
+.ia-caja{margin-top:6px;}
+.ia-sug{margin-top:8px;padding:10px 12px;border:1.5px dashed var(--azul-600);border-radius:var(--r-m);background:var(--n-50);}
+.ia-tit{font-size:var(--fs-menor);font-weight:800;color:var(--muted);margin-bottom:4px;}
+.ia-txt{white-space:pre-wrap;margin-bottom:8px;}

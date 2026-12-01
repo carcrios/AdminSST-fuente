@@ -1245,3 +1245,9 @@ document.addEventListener('click', (e)=>{
 window.addEventListener('outbox-enviado', ()=> cargar());
 // v109: ?nuevo=1&pqrs=1 (tarjeta «PQRS» del inicio) abre el formulario ya en PQRS; se puede cambiar de opción arriba.
 cargar().then(()=>{ if (/[?&]tab=investigaciones/.test(location.search)) { ponerTab('investigaciones'); pintar(); } if (/[?&]nuevo=accidente/.test(location.search)) { nuevo(); ponerClase(AT); return; } if (/[?&]nuevo=1/.test(location.search)) { nuevo(); if (/[?&]pqrs=1/.test(location.search)) ponerClase(PQ); } else if (location.hash.length > 1) abrir(decodeURIComponent(location.hash.slice(1))); });
+
+// v189: ayuda con IA para redactar (solo aparece si el administrador la activó)
+IA.boton($('nDesc'), 'redactar');
+IA.boton($('iHechos'), 'redactar');
+IA.boton($('iAnalisis'), 'causas', { texto: () => $('iHechos').value });
+IA.boton($('iConclusiones'), 'plan', { texto: () => $('iHechos').value + '\n' + $('iAnalisis').value });

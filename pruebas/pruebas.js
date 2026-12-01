@@ -3962,6 +3962,22 @@ grupo('v186: el FURAT en PDF trae los datos (campos rellenables y cuadrículas) 
   ok('Reuniones está en el inicio, en el sw y en los módulos', /href="reuniones\.html"/.test(leer('index.html')) && /reuniones\.html/.test(leer('sw.js')) && /'reuniones\.html'/.test(leer('empresa-motor.js')));
 });
 
+grupo('v189: tablero con gráficas, arranque rápido e IA para redactar', () => {
+  const gs = leer('backends/backend-sgsst.gs');
+  const m = gs.match(/function iaTapar_\(t\) \{[\s\S]*?\n\}/);
+  const tapar = new Function(m[0] + '; return iaTapar_;')();
+  const t = tapar('Juan, CC 1.018.455.016, cel 320 702 7310, correo kevin@gmail.com, se cortó');
+  ok('la IA no recibe cédulas, teléfonos ni correos', !/1\.018|7310|kevin@/.test(t) && /\[número\]/.test(t) && /\[correo\]/.test(t), t);
+  ok('la clave de IA solo la guarda el administrador y queda en el servidor', /action === 'iaClave'[^\n]*soloAdmin_\(\)/.test(gs) && /setProperty\('IA_CLAVE'/.test(gs));
+  ok('la IA tiene tope mensual y no la usa el rol consulta', /IA_TOPE_MES_/.test(gs) && /rol === 'consulta'/.test(gs));
+  ok('salud nunca usa la IA', !/IA\.boton/.test(leer('salud.html')));
+  const cm = leer('common.js');
+  ok('la sugerencia se muestra y la persona decide (no reemplaza sola)', /Usar este texto/.test(cm) && /Descartar/.test(cm));
+  ok('el reporte y la investigación tienen los botones de IA', /IA\.boton\(\$\('nDesc'\)/.test(leer('reportes.app.js')) && /'causas'/.test(leer('reportes.app.js')));
+  ok('la gerencia tiene las tres gráficas', /function graficas/.test(leer('gerencia.html')) && /g-grid/.test(leer('gerencia.html')));
+  ok('por dónde iniciar tiene el arranque rápido', /function arranque/.test(leer('empezar.app.js')) && /MINUTOS/.test(leer('empezar.app.js')));
+});
+
 /* ═══════════════════════════════════════════════════════════ */
 console.log('\n╔══════════════════════════════════════════════════════╗');
 console.log('║   PRUEBAS DEL PORTAL SSTA — antes de desplegar        ║');

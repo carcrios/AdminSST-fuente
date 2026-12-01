@@ -3,6 +3,18 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v189 — Tablero con gráficas, arranque rápido de empresa nueva y ayuda con IA para redactar
+
+- **Tablero de la gerencia con gráficas**: accidentes de trabajo de los últimos 12 meses, avance del plan de acción
+  (cerradas, abiertas a tiempo, vencidas) y lo vencido hoy por tema (acciones, exámenes, EPP, contratistas, vehículos).
+  Cada gráfica lleva al módulo. Sin librerías: se ven sin conexión y se imprimen.
+- **Por dónde iniciar → Arranque rápido** (empresa nueva): cuántas horas faltan, el perfil de la empresa en 2 minutos sin
+  salir de la página, pegar el personal y la lista de lo que conviene tener a mano. Cada paso dice cuánto toma.
+- **Ayuda con IA para redactar** (opcional): en el reporte y en la investigación aparecen «✨ Mejorar la redacción»,
+  «✨ Sugerir causas» y «✨ Sugerir acciones». La sugerencia se muestra y tú decides si la usas. Se activa en
+  Usuarios con una clave de API de Anthropic (el costo lo cobra Anthropic; tope de 400 ayudas al mes). Antes de enviar
+  se tapan cédulas, teléfonos y correos; nunca se usa en salud. **Requiere volver a desplegar el servidor.**
+
 ## v188 — FURAT de Colmena: la descripción completa
 
 - En el FURAT de **Colmena Seguros** la descripción trae pegado el aviso telefónico (teléfono, cargo, correo…). Ahora se

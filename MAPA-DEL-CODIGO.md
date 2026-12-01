@@ -27,6 +27,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `14-licencia-modo.js` | 97 | LicenciaModo |
 | `15-datos-cruzados.js` | 51 | DatosCruzados |
 | `16-paso-a-paso.js` | 115 | PasoAPaso |
+| `17-ia.js` | 90 | IA |
 
 ## 2. Código del sitio
 
@@ -45,7 +46,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `contratistas-docs.js` | 19 | v162 · Documentos que se piden a los contratistas (los usan Contratistas y el portal del contratista). | contratista-portal, contratistas |
 | `dialogo.js` | 79 | Ventanas del portal en vez de las del navegador (v132) | todas |
 | `empezar-reglas.js` | 179 | Por dónde iniciar (v172; v174 sin la fase de instalar) | empezar, index |
-| `empezar.app.js` | 142 | Por dónde iniciar (v172) | empezar |
+| `empezar.app.js` | 174 | Por dónde iniciar (v172) | empezar |
 | `empresa-motor.js` | 415 | Lo que hace funcionar empresa.js (v116) | todas |
 | `empresa.js` | 746 | Sitio multiempresa (tu marca) | todas |
 | `evidencias-reglas.js` | 190 | Carpeta de evidencias por estándar (v105) | analitica, evidencias, informe |
@@ -80,7 +81,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `proveedores.app.js` | 994 | código de proveedores.html (v162: fuera del HTML para que el celular lo guarde en caché). | proveedores |
 | `qr.js` | 388 | Generador de códigos QR del Portal SSTA | 19 pantallas |
 | `registros.js` | 126 | Formularios por esquema para los módulos de planeación | 37 pantallas |
-| `reportes.app.js` | 1247 | código de reportes.html (v162: fuera del HTML para que el celular lo guarde en caché). | reportes |
+| `reportes.app.js` | 1253 | código de reportes.html (v162: fuera del HTML para que el celular lo guarde en caché). | reportes |
 | `sgsst-ui.js` | 732 | Piezas comunes de las pantallas del SG-SST | 65 pantallas |
 | `sw.js` | 297 | Service Worker del Portal SSTA — v2 | — |
 | `valida.js` | 262 | Reglas de datos de los formularios (v107) | 68 pantallas |
@@ -119,7 +120,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `documentos.html` | 234 | registros.js, auditorias-plantillas.js, kit-documental.js |
 | `dotacion.html` | 182 | registros.js |
 | `emergencias.html` | 409 | registros.js, medevac-app.js |
-| `empezar.html` | 65 | registros.js, empezar-reglas.js, empezar.app.js |
+| `empezar.html` | 66 | registros.js, empezar-reglas.js, empezar.app.js |
 | `encuesta-cliente.html` | 213 | — |
 | `entrega-epp.html` | 556 | registros.js |
 | `equipo.html` | 117 | registros.js, qr.js |
@@ -128,7 +129,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `evidencias.html` | 193 | registros.js, auditorias-plantillas.js, evidencias-reglas.js |
 | `ficha.html` | 138 | registros.js |
 | `firmar-acta.html` | 104 | — |
-| `gerencia.html` | 215 | i18n-en.js, i18n.js, informe-reglas.js, registros.js, auditorias-plantillas.js |
+| `gerencia.html` | 256 | i18n-en.js, i18n.js, informe-reglas.js, registros.js, auditorias-plantillas.js |
 | `habeas.html` | 75 | — |
 | `habilitacion.html` | 542 | importar.js |
 | `index.html` | 1614 | licencia.js, preop-formularios.js, empezar-reglas.js, agenda-tareas.js |
@@ -173,7 +174,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `revision-direccion.html` | 329 | registros.js |
 | `salud.html` | 1126 | registros.js, lector-examen.js |
 | `terminos.html` | 71 | — |
-| `usuarios.html` | 283 | — |
+| `usuarios.html` | 299 | — |
 | `verificar.html` | 56 | — |
 
 ## 4. Servidor (Apps Script)
@@ -187,7 +188,7 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 | `backends/backend-ats.gs` | 905 | Análisis de Trabajo Seguro (SSTA-F-007) — Portal SSTA | 44 |
 | `backends/backend-epp.gs` | 1098 | Inspección de EPP (SSTA-F-006) — Portal SSTA | 37 |
 | `backends/backend-personal-autorizado.gs` | 1025 |  | 40 |
-| `backends/backend-sgsst.gs` | 3960 | Gestión del SG-SST — Portal SSTA | 265 |
+| `backends/backend-sgsst.gs` | 4014 | Gestión del SG-SST — Portal SSTA | 268 |
 | `backends/permisos/config-alturas.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Alturas | 0 |
 | `backends/permisos/config-caliente.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Caliente | 0 |
 | `backends/permisos/config-confinados.gs` | 18 | Lo ÚNICO propio del permiso de Espacios Confinados | 0 |
@@ -227,6 +228,6 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 
 | Archivo | Líneas | Qué revisa |
 |---|---|---|
-| `pruebas/pruebas.js` | 3981 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
+| `pruebas/pruebas.js` | 3997 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
 | `pruebas/unitarias.js` | 346 | Lógica pura: se ejecuta la función y se compara el resultado |
-| `pruebas/navegador.js` | 1697 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |
+| `pruebas/navegador.js` | 1723 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |

@@ -40,6 +40,32 @@ async function cargar() {
   pintar();
 }
 
+// v189: cuánto toma cada paso (para planear la instalación con el cliente) y lo que conviene tener a mano
+const MINUTOS = {
+  personal: 15, politica: 20, peligros: 60, legal: 20, copasst: 30, convivencia: 30, plananual: 30,
+  emergencias: 45, induccion: 20, equipos: 20, inspeccion: 15, entrega: 10, cierre: 15 };
+const A_MANO = [
+  ['Excel del personal', 'nombre, cédula y cargo de cada trabajador (se pega tal cual)'],
+  ['Datos de la empresa', 'NIT, número de trabajadores, ARL y clase de riesgo (del certificado de la ARL)'],
+  ['Responsable del SG-SST', 'nombre, cédula y número de la licencia en SST'],
+  ['Logo', 'en PNG o JPG, para que salga en todos los formatos'],
+  ['Actas que ya existan', 'elección de COPASST y Convivencia, si ya los tienen'],
+];
+function arranque(E) {
+  if (E.hechos >= 4) return '';
+  const falta = E.pasos.filter((p) => !p.hecho).reduce((a, p) => a + (MINUTOS[p.id] || 20), 0);
+  return (
+    '<div class="card"><h2>Arranque rápido</h2><p class="u-mt0">Una empresa nueva queda andando en unas <b>' +
+    Math.max(1, Math.round(falta / 60)) +
+    ' hora' + (Math.round(falta / 60) === 1 ? '' : 's') + '</b> de trabajo, repartidas como quieras. Empieza por estos dos:</p>' +
+    '<div class="fila-btn"><button type="button" class="btn amber" id="epPerfil">1. Perfil de la empresa (2 min)</button>' +
+    '<a class="btn ghost" href="habilitacion.html">2. Pegar el personal (15 min)</a></div>' +
+    '<details class="u-mt10"><summary><b>Lo que conviene tener a mano</b></summary><ul>' +
+    A_MANO.map((x) => '<li><b>' + esc(x[0]) + ':</b> ' + esc(x[1]) + '</li>').join('') +
+    '</ul></details></div>'
+  );
+}
+
 function pintar() {
   const E = EMPEZAR.evaluar(Object.assign({ manual, activo }, ctx)),
     s = E.siguiente,
@@ -71,6 +97,7 @@ function pintar() {
       : '<div class="card ep-sig"><h2>✓ El cliente quedó andando</h2><p class="u-mt0">Ya está todo lo básico. Desde ' +
         'aquí, cada mes: inspecciones, charlas, reportes, el cierre del mes y el informe mensual.</p>' +
         '<div class="fila-btn"><a class="btn amber" href="informe-mes.html">Informe mensual →</a></div></div>') +
+    arranque(E) +
     '<div class="card"><h2>Avance · ' +
     E.hechos +
     ' de ' +
@@ -104,6 +131,7 @@ function pintar() {
                 esc(p.t) +
                 '</b>' +
                 (p.hecho ? '<span class="solo-lector"> (hecho)</span>' : '') +
+                (p.hecho ? '' : ' <span class="ep-min">≈ ' + (MINUTOS[p.id] || 20) + ' min</span>') +
                 '<small>' +
                 esc(p.porque) +
                 '</small>' +
@@ -128,6 +156,10 @@ function pintar() {
 }
 
 $('contenido').addEventListener('click', (e) => {
+  if (e.target.closest('#epPerfil')) {
+    UI.editarPerfil(() => cargar());
+    return;
+  }
   const b = e.target.closest('[data-man]');
   if (!b) return;
   const id = b.dataset.man;

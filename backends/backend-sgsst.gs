@@ -62,7 +62,7 @@
    Avisos diarios por correo: se programan solos (v136). Para apagarlos: propiedad AVISOS_APAGADOS = 1.
    ============================================================ */
 
-const VERSION_SGSST = 'v188';   // la muestra el panel del asesor para saber qué clientes están desactualizados
+const VERSION_SGSST = 'v189';   // la muestra el panel del asesor para saber qué clientes están desactualizados
 const API_TOKEN = 'PON-AQUI-EL-TOKEN'; // debe ser IDÉNTICO al del cliente (config.js)
 const CORREOS_AVISO = ['pon-aqui-el-correo@empresa.com']; // accidentes, vencimientos y acciones vencidas
 // Otras hojas que se copian en el respaldo semanal junto con esta (permisos, ATS,
@@ -1532,6 +1532,9 @@ function doPost(e) {
   }
   // El respaldo copia libros enteros (tarda): va sin el candado, para no frenar a los demás.
   if (body.action === 'respaldar') { iniciarContexto_(body.sesion); return jsonOut_(respaldarAhora_()); }
+  // v189: ayuda con IA para redactar (llama a la API: tarda), sin el candado.
+  if (body.action === 'ia') { iniciarContexto_(body.sesion); return jsonOut_(ia_(body)); }
+  if (body.action === 'iaClave') { iniciarContexto_(body.sesion); const no = soloAdmin_(); return jsonOut_(no || iaClave_(body)); }
   // v116: revisar los servidores de los clientes llama a cada uno (tarda): también sin el candado.
   if (body.action === 'vigilarAhora') { iniciarContexto_(body.sesion); const no = soloAdmin_(); return jsonOut_(no || vigilarClientes_(false)); }
   const lock = LockService.getScriptLock();
@@ -3957,4 +3960,55 @@ function sinImagenesFalsas_(o, prof) {
     else if (v && typeof v === 'object') sinImagenesFalsas_(v, prof + 1);
   });
   return o;
+}
+
+
+/* ── v189: ayuda con IA (Claude, de Anthropic) para redactar ─────────────────────────────
+   Solo si el administrador pegó su clave de API (queda en las propiedades del script, nunca en
+   el sitio). Solo usuarios con sesión y rol distinto de «consulta». Antes de enviar se tapan
+   cédulas, teléfonos y correos; las pantallas de salud nunca la usan. Tope mensual de llamadas. */
+const IA_TOPE_MES_ = 400;
+const IA_TAREAS_ = {
+  redactar: 'Reescribe la descripción de un evento de seguridad y salud en el trabajo para que sea clara, objetiva y completa: qué hacía la persona, qué pasó, con qué, dónde y la' +
+    ' consecuencia. En tercera persona, en pasado, sin juicios ni culpas, sin inventar datos que no estén. Máximo 120 palabras. Responde solo con el texto.',
+  plan: 'Eres un profesional SST colombiano. Con la descripción y las causas de este evento, propone de 3 a 5 acciones correctivas o preventivas concretas siguiendo la jerarquía de' +
+    ' controles (eliminación, sustitución, ingeniería, administrativos, EPP). Una por línea, empezando con un verbo, sin numeración ni viñetas, sin nombres de personas.',
+  causas: 'Eres un investigador de accidentes de trabajo (Res. 1401 de 2007). Con esta descripción, propone causas posibles en dos grupos: «Causas inmediatas:» (actos y condiciones' +
+    ' subestándar) y «Causas básicas:» (factores personales y del trabajo). Máximo 4 por grupo, una por línea con guion. Son hipótesis a verificar, no conclusiones.',
+  hallazgo: 'Redacta este hallazgo de inspección o auditoría SST de forma clara y verificable: qué se encontró, dónde y qué requisito o riesgo implica. Máximo 60 palabras. Responde solo con el texto.'
+};
+function iaTapar_(t) {
+  return String(t || '').slice(0, 4000)
+    .replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[correo]')
+    .replace(/\b\d[\d .-]{5,}\d\b/g, '[número]');
+}
+function iaClave_(body) {
+  const pr = PropertiesService.getScriptProperties(), k = String(body.clave || '').trim();
+  if (!k) { pr.deleteProperty('IA_CLAVE'); registrarEvento_('IA', 'IA', 'OK', 'Clave de IA quitada', '', '', 'config'); return { ok: true, activa: false }; }
+  if (!/^sk-ant-[\w-]{20,}$/.test(k)) return { ok: false, error: 'Esa no parece una clave de API de Anthropic (empieza por sk-ant-).' };
+  pr.setProperty('IA_CLAVE', k); registrarEvento_('IA', 'IA', 'OK', 'Clave de IA guardada', '', '', 'config');
+  return { ok: true, activa: true };
+}
+function ia_(body) {
+  if (CTX_.modo && !CTX_.u) return errSesion_();
+  if (CTX_.u && CTX_.u.rol === 'consulta') return errPermiso_('Tu rol es de solo consulta.');
+  const pr = PropertiesService.getScriptProperties(), clave = pr.getProperty('IA_CLAVE');
+  if (body.tarea === 'estado') return { ok: true, activa: !!clave };
+  if (!clave) return { ok: false, codigoError: 'SIN_IA', error: 'La ayuda con IA no está activada: el administrador debe pegar la clave en Administración.' };
+  const ins = IA_TAREAS_[body.tarea]; if (!ins) return { ok: false, error: 'Tarea de IA desconocida.' };
+  const texto = iaTapar_(body.texto); if (texto.replace(/\s/g, '').length < 15) return { ok: false, error: 'Escribe primero un poco más (al menos una frase).' };
+  const mes = hoyISO_().slice(0, 7), kUso = 'IA_USO_' + mes, uso = Number(pr.getProperty(kUso) || 0);
+  if (uso >= IA_TOPE_MES_) return { ok: false, error: 'Se llegó al tope de ' + IA_TOPE_MES_ + ' ayudas con IA de este mes.' };
+  let r;
+  try {
+    r = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', { method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+      headers: { 'x-api-key': clave, 'anthropic-version': '2023-06-01' },
+      payload: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 700, system: ins + ' Escribe en español de Colombia.',
+        messages: [{ role: 'user', content: (body.contexto ? 'Contexto: ' + iaTapar_(body.contexto).slice(0, 1500) + '\n\n' : '') + texto }] }) });
+  } catch (e) { return { ok: false, codigoError: 'TEMPORAL', error: 'No se pudo hablar con la IA. Intenta de nuevo.' }; }
+  if (r.getResponseCode() !== 200) return { ok: false, error: 'La IA respondió con error ' + r.getResponseCode() + (r.getResponseCode() === 401 ? ': la clave no es válida.' : '.') };
+  pr.setProperty(kUso, String(uso + 1));
+  let out = '';
+  try { out = (JSON.parse(r.getContentText()).content || []).filter(function (c) { return c.type === 'text'; }).map(function (c) { return c.text; }).join('').trim(); } catch (e) {}
+  return out ? { ok: true, texto: out, uso: uso + 1, tope: IA_TOPE_MES_ } : { ok: false, error: 'La IA no devolvió texto.' };
 }

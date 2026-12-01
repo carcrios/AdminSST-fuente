@@ -1688,6 +1688,32 @@ const PERMISOS = ['permiso-trabajo-alturas.html', 'permiso-trabajo-caliente.html
       ok('sin errores de JavaScript', !errores.length, errores.join(' | '));
       await ctx.close();
     }
+    console.log('\n▸ v189: tablero con gráficas, arranque rápido e IA para redactar');
+    {
+      const ctx = await nav.newContext(PC);
+      await entrarComo(ctx, S.url, 0);
+      const pg = await ctx.newPage(); const errores = []; pg.on('pageerror', (e) => errores.push(String(e.message)));
+      await pg.goto(S.url + '/gerencia.html'); await pg.waitForTimeout(3000);
+      const g = await pg.evaluate(() => ({ n: document.querySelectorAll('.g-grid .g-card').length, svg: document.querySelectorAll('.g-grid svg').length, temas: document.querySelectorAll('.g-fila').length }));
+      ok('la gerencia muestra las tres gráficas', g.n === 3 && g.svg === 2 && g.temas >= 4, JSON.stringify(g));
+      await pg.goto(S.url + '/empezar.html'); await pg.waitForTimeout(2500);
+      const e = await pg.evaluate(() => { const h = arranque({ hechos: 0, pasos: [{ id: 'personal', hecho: false }, { id: 'peligros', hecho: false }] });
+        return { perfil: /id="epPerfil"/.test(h), horas: /unas <b>1 hora</.test(h), mano: /Excel del personal/.test(h), lleno: arranque({ hechos: 5, pasos: [] }) === '' }; });
+      ok('por dónde iniciar: arranque rápido con el perfil a un clic y lo que conviene tener a mano', e.perfil && e.horas && e.mano && e.lleno, JSON.stringify(e));
+      await pg.goto(S.url + '/usuarios.html'); await pg.waitForTimeout(2500);
+      ok('usuarios: la tarjeta de IA aparece desactivada', await pg.evaluate(() => !document.getElementById('cardIA').hidden && /Desactivada/.test(document.getElementById('cardIA').innerText)));
+      await pg.fill('#iaClave', 'clave-mala'); await pg.evaluate(() => document.getElementById('iaGuardar').click()); await pg.waitForTimeout(1500);
+      ok('una clave que no es de Anthropic se rechaza', /sk-ant-/.test(await pg.evaluate(() => document.getElementById('iaMsg').textContent)));
+      await pg.fill('#iaClave', 'sk-ant-api03-PRUEBA_prueba_prueba_1234567890'); await pg.evaluate(() => document.getElementById('iaGuardar').click());
+      ok('con la clave la IA queda activada', await esperar(() => pg.evaluate(() => /Activada/.test(document.getElementById('cardIA').innerText)), 8000));
+      await pg.goto(S.url + '/reportes.html'); await pg.waitForTimeout(3000);
+      ok('el reporte muestra «Mejorar la redacción» y la investigación «Sugerir causas»', await esperar(() => pg.evaluate(() => document.querySelectorAll('.ia-btn').length >= 3 && /Sugerir causas/.test(document.body.innerHTML)), 8000));
+      await pg.goto(S.url + '/usuarios.html'); await pg.waitForTimeout(2500);
+      await pg.evaluate(() => document.getElementById('iaQuitar').click());
+      ok('se puede desactivar', await esperar(() => pg.evaluate(() => /Desactivada/.test(document.getElementById('cardIA').innerText)), 8000));
+      ok('sin errores de JavaScript', !errores.length, errores.join(' | '));
+      await ctx.close();
+    }
   } finally {
     await nav.close(); S.cerrar(); fs.rmSync(dir, { recursive: true, force: true });
   }

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-LwOZefgLZJCvuWhqNEqVI1h4GMwIYKFlRYAhDBYex9Y='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Y+sujRKv/AQ4L5G8VF+Dok9e7wNXGNjAgr2KrDXW4BY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Tablero de la gerencia · Portal SSTA</title>
@@ -32,6 +32,18 @@
 .sec-t{font-family:var(--font-display);font-size:var(--fs-menor);text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:14px 0 6px;}
 .chk{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-bottom:1px dashed var(--n-150);font-size:var(--fs-base);line-height:1.35;}
 .chk b{flex:0 0 22px;text-align:center;}
+.g-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:12px 0;}
+.g-card{display:block;background:var(--n-0);border:1px solid var(--line);border-radius:var(--r-l);padding:14px;color:inherit;text-decoration:none;}
+.g-tit{font-size:var(--fs-menor);font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;}
+.g-big{font-size:var(--fs-titulo);font-weight:800;margin:2px 0 6px;} .g-big small{font-size:var(--fs-menor);color:var(--muted);font-weight:600;}
+.g-card svg{width:100%;height:auto;display:block;}
+.g-at{fill:var(--azul-600);} .g-at.g-ult{fill:var(--ambar-500);} .g-base{stroke:var(--line);}
+.g-num{font-size:var(--fs-etiqueta);font-weight:800;text-anchor:middle;fill:var(--ink);} .g-eje{font-size:var(--fs-etiqueta);text-anchor:middle;fill:var(--n-600);}
+.g-ok{fill:var(--ok);background:var(--ok);} .g-pr{fill:var(--ambar-500);background:var(--ambar-500);} .g-mal{fill:var(--rojo-500);background:var(--rojo-500);} .g-vacio{fill:var(--n-150);}
+.g-ley{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:8px;font-size:var(--fs-menor);} .g-ley i{display:inline-block;width:10px;height:10px;border-radius:var(--r-xs);margin-right:4px;vertical-align:middle;}
+.g-fila{display:grid;grid-template-columns:1fr 90px 28px;align-items:center;gap:8px;padding:6px 0;color:inherit;text-decoration:none;border-bottom:1px solid var(--n-150);font-size:var(--fs-menor);} .g-fila:last-child{border-bottom:0;}
+.g-barra{height:10px;background:var(--n-150);border-radius:var(--r-pill);overflow:hidden;} .g-barra span{display:block;height:100%;}
+.g-fila b{text-align:right;}
 </style>
 </head>
 <body data-i18n>
@@ -50,7 +62,7 @@
   </div>
   <div id="tablero"><div class="empty">Cargando…</div></div>
   <div class="card" id="cardAnual" hidden></div>
-  <div class="version-portal">Portal SSTA · versión v188</div>
+  <div class="version-portal">Portal SSTA · versión v189</div>
 </div>
 </div>
 <script src="dialogo.js"></script>
@@ -156,8 +168,37 @@ function pintar(){
     (criticos.length ? '<div class="u-mt8">Multa posible por incumplir normas de SST para una ' + rango[2] + ' (' + nT + ' trabajadores): de ' + rango[0] + ' a ' + rango[1] + ' salarios mínimos, es decir ' + pesos(rango[0]) + ' a ' + pesos(rango[1]) + ' (Dec. 472 de 2015, art. 5; Ley 1562 de 2012, art. 13). Un accidente mortal por incumplimiento puede llegar a 1.000 salarios mínimos y al cierre.</div>' : '') +
     '<div class="u-mt8"><button type="button" class="btn ghost mini" id="btnRecursos">Aprobar recursos para el SG-SST</button> <span class="ayuda">' + de('aprobrec').filter((x)=> String(x.resumen.fecha).slice(0, 4) === anio).length + ' aprobación(es) en ' + anio + ' (estándar 1.1.3)</span></div>' +
     (decidir.length ? '<div class="u-mt8"><b>Lo que usted debe decidir este mes:</b><ul style="margin:4px 0 0 18px;">' + decidir.map((d)=> '<li>' + d + '</li>').join('') + '</ul></div>' : '') + '</div>';
-  $('tablero').innerHTML = resumenG + (perfil ? '<div class="aviso info">🏢 ' + esc(perfil.trabajadores) + ' trabajadores · riesgo ' + esc(perfil.claseRiesgo) + ' · le aplican ' + esc(UI.textoGrupo(Number(perfil.grupo0312))) + '</div>'
+  // v189: tres gráficas para leer de un vistazo (accidentes 12 meses, plan de acción y vencidos por tema)
+  const meses12 = [...Array(12)].map((_, i)=> { const d = new Date(h.slice(0, 7) + '-15T12:00:00'); d.setMonth(d.getMonth() - 11 + i); return d.toISOString().slice(0, 7); });
+  const cerradasA = acc.filter((x)=> x.estado === 'CERRADA').length;
+  const vencTemas = [['Acciones del plan', vencidas.length, 'plan-accion.html'], ['EPP por reponer', eppV, 'entrega-epp.html'],
+    ['Contratistas con documentos', ctr.length - ctrOk.length, 'contratistas.html'], ['Vehículos con documentos', vehV, 'pesv.html']];
+  if (esSst()) vencTemas.splice(1, 0, ['Exámenes médicos', exV, 'salud.html']);
+  const graf = graficas(meses12.map((m)=> ({ m, n: mesInd(m).at })), { cerradas: cerradasA, aTiempo: abiertas.length - vencidas.length, vencidas: vencidas.length }, vencTemas);
+  $('tablero').innerHTML = resumenG + graf + (perfil ? '<div class="aviso info">🏢 ' + esc(perfil.trabajadores) + ' trabajadores · riesgo ' + esc(perfil.claseRiesgo) + ' · le aplican ' + esc(UI.textoGrupo(Number(perfil.grupo0312))) + '</div>'
     : '<div class="aviso amar">🏢 Falta el perfil de la empresa (trabajadores y clase de riesgo) para saber si le aplican 7, 21 o 60 estándares. <button type="button" class="btn-mini" id="btnPerfilG">Definirlo</button></div>') + secciones.map((s)=> '<div class="sec-t">' + esc(s[0]) + '</div><div class="tablero">' + s[1].map((x)=> '<' + (x.href ? 'a href="' + x.href + '"' : 'div') + ' class="tab-c ' + (x.cl || '') + '"><div class="f" style="margin:0 0 3px;">' + esc(x.t) + '</div><div class="v">' + esc(x.v) + '</div><div class="n">' + esc(x.n) + '</div><div class="f">' + esc(x.f) + '</div></' + (x.href ? 'a' : 'div') + '>').join('') + '</div>').join('');
+}
+
+/* v189: gráficas en SVG (sin librerías): se leen sin conexión y se imprimen igual */
+const MES_C = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+function graficas(at, pa, venc){
+  const W = 320, H = 150, max = Math.max(1, ...at.map((x)=> x.n)), bw = W / at.length, tot = at.reduce((a, x)=> a + x.n, 0);
+  const barras = at.map((x, i)=> { const hh = Math.round((x.n / max) * (H - 40)), xx = i * bw + 4;
+    return '<rect x="' + xx + '" y="' + (H - 20 - hh) + '" width="' + (bw - 8) + '" height="' + Math.max(hh, x.n ? 2 : 0) + '" rx="3" class="g-at' + (i === at.length - 1 ? ' g-ult' : '') + '"><title>' + x.m + ': ' + x.n + ' AT</title></rect>' +
+      (x.n ? '<text x="' + (xx + (bw - 8) / 2) + '" y="' + (H - 24 - hh) + '" class="g-num">' + x.n + '</text>' : '') +
+      '<text x="' + (xx + (bw - 8) / 2) + '" y="' + (H - 6) + '" class="g-eje">' + MES_C[Number(x.m.slice(5)) - 1] + '</text>'; }).join('');
+  const g1 = '<a class="g-card" href="indicadores.html"><div class="g-tit">Accidentes de trabajo · últimos 12 meses</div><div class="g-big">' + tot + '</div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Accidentes de trabajo por mes: ' + at.map((x)=> MES_C[Number(x.m.slice(5)) - 1] + ' ' + x.n).join(', ') + '">' +
+    '<line x1="0" x2="' + W + '" y1="' + (H - 20) + '" y2="' + (H - 20) + '" class="g-base"/>' + barras + '</svg></a>';
+  const t = pa.cerradas + pa.aTiempo + pa.vencidas, pc = (n)=> t ? (n * 100 / t) : 0;
+  const seg = [['cerradas', 'Cerradas', 'g-ok'], ['aTiempo', 'Abiertas a tiempo', 'g-pr'], ['vencidas', 'Vencidas', 'g-mal']];
+  let x0 = 0;
+  const g2 = '<a class="g-card" href="plan-accion.html"><div class="g-tit">Plan de acción</div><div class="g-big">' + (t ? Math.round(pc(pa.cerradas)) + '%' : '—') + '<small> cerrado</small></div>' +
+    '<svg viewBox="0 0 320 26" role="img" aria-label="' + seg.map((z)=> z[1] + ' ' + pa[z[0]]).join(', ') + '">' + (t ? seg.map((z)=> { const w = pc(pa[z[0]]) * 3.2, r = '<rect x="' + x0 + '" y="0" width="' + w + '" height="26" class="' + z[2] + '"/>'; x0 += w; return r; }).join('') : '<rect x="0" y="0" width="320" height="26" class="g-vacio"/>') + '</svg>' +
+    '<div class="g-ley">' + seg.map((z)=> '<span><i class="' + z[2] + '"></i>' + z[1] + ': <b>' + pa[z[0]] + '</b></span>').join('') + '</div></a>';
+  const mv = Math.max(1, ...venc.map((v)=> v[1]));
+  const g3 = '<div class="g-card"><div class="g-tit">Vencido hoy, por tema</div>' + venc.map((v)=> '<a class="g-fila" href="' + v[2] + '"><span class="g-lab">' + esc(v[0]) + '</span><span class="g-barra"><span class="' + (v[1] ? 'g-mal' : 'g-ok') + '" style="width:' + (v[1] ? Math.max(4, v[1] * 100 / mv) : 100) + '%"></span></span><b>' + (v[1] || '✓') + '</b></a>').join('') + '</div>';
+  return '<div class="g-grid">' + g1 + g2 + g3 + '</div>';
 }
 
 /* ── Reporte anual de estándares mínimos (Res. 0312 de 2019) ── */
