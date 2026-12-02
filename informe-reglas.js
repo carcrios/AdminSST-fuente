@@ -70,7 +70,10 @@ const INFORME = (function () {
     const atM = rows.filter((x) => x.tipo === 'reporte' && x.resumen.clase === AT && enMes(x.resumen.fecha, m));
     // v190: solo cuentan las ausencias por AT que empiezan desde la fecha de ESTE accidente (antes cualquier ausencia vieja de la
     // persona hacía que se ignoraran los días de un accidente nuevo y la severidad salía por debajo)
-    const ausDesde = (c, f) => aus.some((a) => cc(a.resumen.cedula) === c && String(a.resumen.inicio) >= String(f || '').slice(0, 10));
+    // v192: y antes del siguiente AT de la misma persona (con dos accidentes, la ausencia del segundo no borra los días del primero)
+    const atsDe = (c) => rows.filter((x) => x.tipo === 'reporte' && x.resumen.clase === AT && cc(x.resumen.lesionadoCc) === c).map((x) => String(x.resumen.fecha || '').slice(0, 10)).sort();
+    const ausDesde = (c, f) => { const d = String(f || '').slice(0, 10), sig = atsDe(c).find((x) => x > d) || '9999';
+      return aus.some((a) => cc(a.resumen.cedula) === c && String(a.resumen.inicio) >= d && String(a.resumen.inicio) < sig); };
     atM.forEach((x) => { const c = cc(x.resumen.lesionadoCc); if (!c || !ausDesde(c, x.resumen.fecha)) inc += n0(x.resumen.diasIncapacidad); });
     const carg = atM.reduce((a, x) => a + (n0(x.resumen.diasCargados) || (x.resumen.mortal ? 6000 : 0)), 0);
     return { incapacidad: inc, cargados: carg, total: inc + carg, mortalSinCargados: atM.some((x) => x.resumen.mortal && !n0(x.resumen.diasCargados)) };

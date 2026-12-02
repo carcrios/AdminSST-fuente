@@ -114,7 +114,7 @@ const INFORME_MES = (function () {
     // Accidentes, incidentes, actos y condiciones (Reportes)
     const rep = de('reporte').filter((x) => enMes(x.resumen.fecha || x.fecha, mes));
     const es = (x, re) => re.test(String(x.resumen.clase || ''));
-    const at = rep.filter((x) => es(x, /^Accidente/i));
+    const at = rep.filter((x) => /^Accidente de trabajo$/i.test(String(x.resumen.clase || '')));   // v192: mismo criterio que los días (INFORME.diasAT)
     R.eventos = {
       total: rep.length,
       accidentes: at.length,

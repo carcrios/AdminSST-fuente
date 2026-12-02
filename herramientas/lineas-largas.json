@@ -1,8 +1,8 @@
 {
  "ats.app.js": 79,
  "autorizacion-datos.js": 3,
- "backends/backend-asistencia.gs": 7,
- "backends/backend-ats.gs": 6,
+ "backends/backend-asistencia.gs": 6,
+ "backends/backend-ats.gs": 5,
  "backends/backend-epp.gs": 5,
  "backends/backend-personal-autorizado.gs": 3,
  "backends/backend-sgsst.gs": 215,

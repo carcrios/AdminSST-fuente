@@ -640,7 +640,7 @@ function formatSavedAt(iso) {
  * Requiere sw.js v2 (que no hace skipWaiting automático).
  */
 /* Versión del portal (sitio). El panel del asesor la compara con la del servidor de cada cliente. */
-const VERSION_PORTAL_WEB = 'v191';
+const VERSION_PORTAL_WEB = 'v192';
 /* v162 · Ayuda corta: en los formularios largos (instalación), un párrafo de ayuda muy largo muestra solo su
    primera frase y el resto queda tras «¿Qué es esto?». Así el primer campo no se va fuera de la pantalla. */
 const AyudaCorta = {
@@ -4361,7 +4361,7 @@ const ErroresRemotos = (function () {
    (solo si está vacío). Se guarda en este equipo; no es un dato personal.
    ============================================================ */
 const RecordarSede = (function () {
-  const RE = /centro de costos?|\bsede\b|\bobra\b|frente de (obra|trabajo)/i;
+  const RE = /^\s*(centro de costos?|sede|obra|frente( de (obra|trabajo))?)\b/i;   // v192: el rótulo debe EMPEZAR así («Mano de obra» no)
   const clave = (el) => 'ssta-ultima-sede:' + (location.pathname.split('/').pop() || 'index') + ':' + (el.id || el.name || '');
   function rotulo(el) {
     const l = el.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id) + '"]');

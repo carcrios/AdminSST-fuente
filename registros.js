@@ -72,10 +72,12 @@ const Registros = (function () {
     if (o.alAbrir) o.alAbrir(m.el, pref);
     // v190: «Cancelar» con cambios sin guardar pregunta antes de descartar lo escrito
     const foto = () => [...m.el.querySelectorAll('input,select,textarea')].map((x) => (x.type === 'checkbox' || x.type === 'radio' ? x.checked : x.value)).join('\u0001');
+    let tocado = false;   // v192: solo cuenta lo que escribe la persona (no lo que se llena solo al abrir)
+    ['input', 'change'].forEach((ev) => m.el.addEventListener(ev, (e) => { if (e.isTrusted) tocado = true; }, true));
     setTimeout(() => { const inicial = foto();
       m.el.addEventListener('click', async (e) => {
         const c = e.target.closest('[data-cerrar]'); if (!c || c.dataset.ok) return;
-        if (foto() === inicial) return;
+        if (!tocado || foto() === inicial) return;
         e.stopPropagation(); e.preventDefault();
         if (await Dialogo.confirmar('Tienes cambios sin guardar. ¿Descartarlos y cerrar?')) m.cerrar();
       }, true); }, 60);

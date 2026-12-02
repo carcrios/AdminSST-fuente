@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-OM5fvIFQ466rj4anCyQiF12djFCSBDHqZZdLoeNzGRI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-9WsJEBXYgk1oQPUKijlqGhQx2scZEsl4QAN7MbLCJKQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Usuarios y respaldo · Portal SSTA</title>
@@ -56,7 +56,7 @@ code{background:var(--bg);border-radius:var(--r-xs);padding:1px 5px;font-size:va
     </table>
     <p class="ayuda mt-8">Para darle o quitarle módulos a un rol se cambia <code>acceso</code> en empresa.js (ver la guía de instalación). Las claves de las personas no se guardan en ninguna parte: ni el administrador las puede ver.</p>
   </div>
-  <div class="version-portal">Portal SSTA · versión v191</div>
+  <div class="version-portal">Portal SSTA · versión v192</div>
 </div>
 </div>
 <script src="dialogo.js"></script>
@@ -234,7 +234,8 @@ async function pintarIA(){
     '<div class="aviso ' + (on ? 'ok' : 'info') + '">' + (on ? 'Activada.' : 'Desactivada.') + '</div>' +
     '<div class="field"><label for="iaClave">Clave de API (empieza por sk-ant-)</label><input type="password" id="iaClave" autocomplete="off" placeholder="' + (on ? 'Pega otra para cambiarla' : 'sk-ant-…') + '"></div>' +
     '<div class="fila-btn"><button type="button" class="btn amber" id="iaGuardar">Guardar clave</button>' + (on ? '<button type="button" class="btn ghost" id="iaQuitar">Desactivar</button>' : '') + '</div><div class="status" id="iaMsg"></div>';
-  const enviarClave = async (clave)=> { $('iaMsg').textContent = 'Guardando…'; const r = await SGSST.enviar({ action: 'iaClave', clave }, null, { sinCola: true });
+  const enviarClave = async (clave)=> { $('iaMsg').textContent = 'Guardando…'; let r; try { r = await SGSST.enviar({ action: 'iaClave', clave }, null, { sinCola: true });
+      } catch (e) { r = { ok: false, error: 'Sin señal.' }; }
     if (!r.ok) { $('iaMsg').textContent = r.error || 'No se pudo.'; return; } UI.toast(r.activa ? 'Ayuda con IA activada.' : 'Ayuda con IA desactivada.'); pintarIA(); };
   $('iaGuardar').addEventListener('click', ()=> { const k = $('iaClave').value.trim(); if (!k) { $('iaMsg').textContent = 'Pega la clave.'; return; } enviarClave(k); });
   if ($('iaQuitar')) $('iaQuitar').addEventListener('click', ()=> enviarClave(''));
@@ -245,12 +246,13 @@ function pintarTg(){
   const c = $('cardTg'); c.hidden = false;
   c.innerHTML = '<h2>Avisos inmediatos por Telegram</h2><p class="ayuda">En obra casi nadie mira el correo. Avisa al instante de un accidente de trabajo, un incidente grave o una queja ' +
     'de convivencia (sin nombres ni contenido reservado) y cada mañana cuántos temas hay vencidos. Crea un bot con @BotFather, agrégalo a un grupo y pega aquí su token y el id del grupo. ' +
-    'También sirve un webhook https (Teams, Slack…).</p>' +
+    'También sirve un webhook https (Teams, Slack…). Un campo vacío conserva lo que ya estaba; para apagar los avisos deja los tres vacíos y guarda.</p>' +
     '<div class="grid2"><div class="field"><label for="tgTok">Token del bot</label><input type="password" id="tgTok" autocomplete="off" placeholder="123456789:ABC…"></div>' +
     '<div class="field"><label for="tgChat">Id del grupo o chat</label><input type="text" id="tgChat" placeholder="-1001234567890"></div></div>' +
     '<div class="field"><label for="tgHook">Webhook (opcional)</label><input type="text" id="tgHook" placeholder="https://…"></div>' +
     '<div class="fila-btn"><button type="button" class="btn amber" id="tgOk">Guardar</button><button type="button" class="btn ghost" id="tgProbar">Enviar una prueba</button></div><div class="status" id="tgMsg"></div>';
-  const env = async (o)=> { $('tgMsg').textContent = 'Enviando…'; const r = await SGSST.enviar(Object.assign({ action: 'avisosExternos' }, o), null, { sinCola: true });
+  const env = async (o)=> { $('tgMsg').textContent = 'Enviando…'; let r; try { r = await SGSST.enviar(Object.assign({ action: 'avisosExternos' }, o), null, { sinCola: true });
+      } catch (e) { r = { ok: false, error: 'Sin señal.' }; }
     $('tgMsg').textContent = r.ok ? (o.probar ? '✓ Prueba enviada: revisa el grupo.' : r.activos ? '✓ Avisos activados.' : 'Avisos desactivados.') : (r.error || 'No se pudo.'); };
   $('tgOk').addEventListener('click', ()=> env({ token_tg: $('tgTok').value.trim(), chat: $('tgChat').value.trim(), webhook: $('tgHook').value.trim() }));
   $('tgProbar').addEventListener('click', ()=> env({ probar: true }));

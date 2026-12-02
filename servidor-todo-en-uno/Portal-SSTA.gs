@@ -39,7 +39,7 @@ const CONTACTO_EPP = { nombre: 'Responsable de SST', whatsapp: '' };
 
 // Los datos de la empresa (nombre, correos, WhatsApp de EPP) están en 01-Empresa.gs:
 // así una actualización del portal puede reemplazar este archivo sin tocarlos.
-const VERSION_PORTAL = 'v191';
+const VERSION_PORTAL = 'v192';
 
 /* ════════════════════════════════════════════════════════════
    De aquí para abajo no hace falta tocar nada.
@@ -3309,19 +3309,21 @@ function trocear_(clave, texto) {
   return out;
 }
 /** Reensambla trozos {key, texto} (pueden venir desordenados). */
+// v192: igual que en sgsst — vale solo la última versión escrita (si un reemplazo se cortó a mitad)
 function reensamblar_(filas) {
-  const mapa = {}, partes = {};
+  const mapa = {}, partes = {}, ultima = {};
   filas.forEach(function (f) {
-    const key = String(f.key);
-    const pos = key.indexOf('~');
-    if (pos === -1) { mapa[key] = f.texto; return; }
-    const base = key.substring(0, pos);
-    const n = parseInt(key.substring(pos + 1).split('/')[0], 10) || 1;
-    (partes[base] = partes[base] || []).push({ n: n, texto: f.texto });
+    const key = String(f.key), pos = key.indexOf('~');
+    if (pos === -1) { mapa[key] = f.texto; ultima[key] = 'uno'; return; }
+    const base = key.substring(0, pos), resto = key.substring(pos + 1).split('/'), n = parseInt(resto[0], 10) || 1, total = parseInt(resto[1], 10) || 0;
+    (partes[base] = partes[base] || []).push({ n: n, total: total, texto: f.texto });
+    ultima[base] = 'trozos' + total;
   });
   for (const base in partes) {
-    partes[base].sort(function (a, b) { return a.n - b.n; });
-    { const u = {}; partes[base].forEach(function (p) { u[p.n] = p.texto; }); mapa[base] = Object.keys(u).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return u[n]; }).join(''); }   // v144: trozos repetidos: vale el último
+    if (ultima[base] === 'uno') continue;   // lo último escrito fue en una sola celda
+    const total = parseInt(ultima[base].slice(6), 10) || 0, ult = {};
+    partes[base].forEach(function (p) { if (!total || p.total === total) ult[p.n] = p.texto; });
+    mapa[base] = Object.keys(ult).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return ult[n]; }).join('');
   }
   return mapa;
 }
@@ -4225,17 +4227,21 @@ function trocear_(clave, texto) {
   for (let i = 0; i < total; i++) out.push({ key: clave + '~' + (i + 1) + '/' + total, texto: texto.substr(i * MAX_CHARS_CELDA, MAX_CHARS_CELDA) });
   return out;
 }
+// v192: igual que en sgsst — vale solo la última versión escrita (si un reemplazo se cortó a mitad)
 function reensamblar_(filas) {
-  const mapa = {}, partes = {};
+  const mapa = {}, partes = {}, ultima = {};
   filas.forEach(function (f) {
     const key = String(f.key), pos = key.indexOf('~');
-    if (pos === -1) { mapa[key] = f.texto; return; }
-    const base = key.substring(0, pos), n = parseInt(key.substring(pos + 1).split('/')[0], 10) || 1;
-    (partes[base] = partes[base] || []).push({ n: n, texto: f.texto });
+    if (pos === -1) { mapa[key] = f.texto; ultima[key] = 'uno'; return; }
+    const base = key.substring(0, pos), resto = key.substring(pos + 1).split('/'), n = parseInt(resto[0], 10) || 1, total = parseInt(resto[1], 10) || 0;
+    (partes[base] = partes[base] || []).push({ n: n, total: total, texto: f.texto });
+    ultima[base] = 'trozos' + total;
   });
   for (const base in partes) {
-    partes[base].sort(function (a, b) { return a.n - b.n; });
-    { const u = {}; partes[base].forEach(function (p) { u[p.n] = p.texto; }); mapa[base] = Object.keys(u).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return u[n]; }).join(''); }   // v144: trozos repetidos: vale el último
+    if (ultima[base] === 'uno') continue;   // lo último escrito fue en una sola celda
+    const total = parseInt(ultima[base].slice(6), 10) || 0, ult = {};
+    partes[base].forEach(function (p) { if (!total || p.total === total) ult[p.n] = p.texto; });
+    mapa[base] = Object.keys(ult).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return ult[n]; }).join('');
   }
   return mapa;
 }
@@ -5835,7 +5841,7 @@ function modulo_sgsst_() {
    Avisos diarios por correo: se programan solos (v136). Para apagarlos: propiedad AVISOS_APAGADOS = 1.
    ============================================================ */
 
-const VERSION_SGSST = 'v191';   // la muestra el panel del asesor para saber qué clientes están desactualizados
+const VERSION_SGSST = 'v192';   // la muestra el panel del asesor para saber qué clientes están desactualizados
 const API_TOKEN = tokenPortal_();
 const CORREOS_AVISO = correosPortal_();
 // Otras hojas que se copian en el respaldo semanal junto con esta (permisos, ATS,
@@ -6771,10 +6777,10 @@ function resolverDrive_(mapa, id) {
     const p = v.split(':');
     try {
       const b = DriveApp.getFileById(p[1]).getBlob(), d = 'data:' + b.getContentType() + ';base64,' + Utilities.base64Encode(b.getBytes());
-      if (p[2] && shaHex_(d) !== p[2]) { mapa[k] = ''; registrarEvento_(texto_(id), 'IMAGEN', 'RECHAZADO', 'La imagen ' + k + ' cambió en Drive (huella distinta): no se entrega',
+      if (p[2] && shaHex_(d) !== p[2]) { mapa[k] = 'IMGREF:' + k; registrarEvento_(texto_(id), 'IMAGEN', 'RECHAZADO', 'La imagen ' + k + ' cambió en Drive (huella distinta): no se entrega',
           '', '', ''); return; }
       mapa[k] = d;
-    } catch (e) { mapa[k] = ''; }
+    } catch (e) { mapa[k] = 'IMGREF:' + k; }   // v192: si Drive falla, se deja la referencia (al volver a guardar no se borra la imagen)
   });
   return mapa;
 }
@@ -6783,9 +6789,10 @@ function resolverDrive_(mapa, id) {
 function migrarImagenesADrive() {
   const inicio = Date.now(), pr = PropertiesService.getScriptProperties(), sh = imgSheet_(), n = sh.getLastRow() - 1;
   if (n < 1) return 'listo: no hay imágenes en la hoja';
+  if (!imagenesEnDrive_()) return 'listo: las imágenes en Drive están apagadas (IMAGENES_EN_DRIVE=0); se quedan en la hoja';   // v192
   const ids = [], vistos = {};
   sh.getRange(2, 1, n, 3).getValues().forEach(function (r) { const t = String(r[2] || ''); if (r[0] && !vistos[r[0]] && t.indexOf('DRIVE:') !== 0) { vistos[r[0]] = true; ids.push(String(r[0])); } });
-  let hechos = 0, imgs = 0;
+  let hechos = 0, imgs = 0, fallidos = 0;   // v192: los que no pasan se quedan en la hoja (siguen sirviendo) y no frenan el «listo»
   for (let i = 0; i < ids.length && Date.now() - inicio < 240000; i++) {
     conCandado_(function () {
       const filas = filasPorValor_(sh, 1, ids[i]); if (!filas.length) return;
@@ -6798,14 +6805,16 @@ function migrarImagenesADrive() {
         const d = imagenEnDrive_(ids[i], k, v); if (!d) { ok = false; return; }
         nuevas.push([ids[i], k, d, ahora]); imgs++;
       });
-      if (!ok || !nuevas.length) return;
+      if (!ok) { fallidos++; return; }
+      if (!nuevas.length) return;
       sh.getRange(sh.getLastRow() + 1, 1, nuevas.length, 4).setValues(nuevas); SpreadsheetApp.flush();
       borrarFilas_(sh, filas); hechos++;
     });
   }
-  const quedan = ids.length - hechos;
+  const quedan = Math.max(0, ids.length - hechos - fallidos);
   registrarEvento_('IMAGENES', 'MIGRAR_DRIVE', 'APLICADO', imgs + ' imagen(es) de ' + hechos + ' registro(s) pasaron a Drive; quedan ' + quedan, '', '', '');
-  return quedan > 0 ? 'sigue: quedan ' + quedan + ' registro(s); vuelve a ejecutarla' : 'listo: ' + imgs + ' imagen(es) en Drive';
+  return quedan > 0 ? 'sigue: quedan ' + quedan + ' registro(s); vuelve a ejecutarla' : 'listo: ' + imgs + ' imagen(es) en Drive' + (fallidos ? '; ' + fallidos
+      + ' registro(s) se quedan en la hoja' : '');
 }
 
 /* ================= DOCUMENTOS ================= */
@@ -7095,9 +7104,14 @@ function limpiarImagenes_(id, doc) {
     const usadas = {}, txt = JSON.stringify(doc), re = /IMGREF:([0-9a-f]{6,20})/g; let m;
     while ((m = re.exec(txt))) usadas[m[1]] = true;
     const sh = imgSheet_(), filas = filasPorValor_(sh, 1, id); if (!filas.length) return 0;
-    const minR = Math.min.apply(null, filas), maxR = Math.max.apply(null, filas), vals = sh.getRange(minR, 2, maxR - minR + 1, 1).getValues();
+    const minR = Math.min.apply(null, filas), maxR = Math.max.apply(null, filas), vals = sh.getRange(minR, 2, maxR - minR + 1, 2).getValues();
     const sobran = filas.filter(function (r) { const k = String(vals[r - minR][0]); return !usadas[k.indexOf('~') === -1 ? k : k.substring(0, k.indexOf('~'))]; });
-    borrarFilas_(sh, sobran); return sobran.length;
+    // v192: el archivo en Drive de una imagen que ya no se usa va a la papelera (si ninguna otra fila lo usa)
+    const quedan = {}; filas.forEach(function (r) { if (sobran.indexOf(r) === -1) { const t = String(vals[r - minR][1] || ''); if (t.indexOf('DRIVE:') === 0) quedan[t.split(':')[1]] = true; } });
+    const papelera = {}; sobran.forEach(function (r) { const t = String(vals[r - minR][1] || ''); if (t.indexOf('DRIVE:') === 0 && !quedan[t.split(':')[1]]) papelera[t.split(':')[1]] = true; });
+    borrarFilas_(sh, sobran);
+    Object.keys(papelera).forEach(function (f) { try { DriveApp.getFileById(f).setTrashed(true); } catch (e) {} });
+    return sobran.length;
   } catch (e) { return 0; }
 }
 /** Mezcla profunda: los objetos se mezclan campo a campo; listas y valores se reemplazan. */
@@ -7355,7 +7369,8 @@ function selloSecreto_() {
 }
 function selloHex_(b) { return b.map(function (x) { return ((x < 0 ? x + 256 : x).toString(16)).padStart(2, '0'); }).join(''); }
 function selloCodigo_(s) { return selloHex_(Utilities.computeHmacSha256Signature([s.huella, s.fecha, s.usuario, s.equipo, s.gps, s.ref].concat(s.alterna ? [s.alterna] : []).join('|'), selloSecreto_())); }
-function selloValido_(s, huella, ref) { return !!(s && typeof s === 'object' && s.huella === huella && igualSeguro_(s.codigo, selloCodigo_(s)) && (ref === undefined || s.ref === ref)); }
+function selloValido_(s, huella, ref) { return !!(s && typeof s === 'object' && s.huella === huella && igualSeguro_(s.codigo, selloCodigo_(s)) && (ref === undefined || !s.ref
+    || s.ref === ref)); }   // v192: sellos viejos sin ref siguen valiendo (como en los demás módulos)
 /** v141: firma sin trazo (nombre y cédula): ¿la cédula es de alguien del personal registrado? */
 /** v191: filas de Personal con esa cédula, buscadas con TextFinder (antes se leía toda la hoja Registros cada vez). */
 function filasTrabajadorPorCedula_(ced) {
@@ -7522,6 +7537,9 @@ function guardar_(body) {
   // Lo que pone el servidor (quién y adjuntos) no se acepta del celular.
   let prevRes = {}, prevResFallo = false; try { prevRes = prev ? JSON.parse(prev.resumen || '{}') : {}; } catch (e) { prevResFallo = true; }
   if (prev && !body._sistema && !body._interno && fueraDeSede_(prevRes)) return errPermiso_('Ese registro es de otra sede: no lo puedes cambiar.');   // v191
+  if (prev && !body._sistema && !body._interno && actaReservada_(tipo, prevRes)) return errPermiso_('Ese registro es reservado (Convivencia): solo lo cambia quien lo puede ver.');   // v192
+  if (!prev && !body._sistema && !body._interno && fueraDeSede_(body.action === 'parche' ? (body.campos || {}) : (body.doc
+      || {}))) return errPermiso_('No puedes crear registros de otra sede.');   // v192
   let prevDocCache;
   const prevDoc = function () { if (prevDocCache === undefined) prevDocCache = prev ? (leerDoc_(id, false) || {}) : {}; return prevDocCache; };
   const PROPIOS = ['registradoPor', 'modificadoPor', 'adjuntos'];
@@ -8335,7 +8353,7 @@ function leerAdjunto_(p) {
   if (fila === -1) return { ok: false, error: 'No existe ' + id };
   const r = leerFila_(fila);
   if (r.borrado) return { ok: false, error: 'Ese registro fue borrado.' };
-  if (!puedeLeer_(r.tipo) || filaReservada_(r)) return CTX_.u ? errPermiso_('Tu usuario no puede ver este registro.') : errSesion_();
+  if (!puedeLeer_(r.tipo) || filaReservada_(r) || fueraDeSedeFila_(r)) return CTX_.u ? errPermiso_('Tu usuario no puede ver este registro.') : errSesion_();
   const doc = leerDoc_(id, false) || {};
   const it = (doc.adjuntos || []).filter(function (a) { return a && a.uid === p.uid; })[0];
   if (!it) return { ok: false, error: 'Ese adjunto no está en el registro.' };
@@ -8352,7 +8370,7 @@ function historial_(p) {
   const id = texto_(p.id), fila = filaDe_(id);
   if (fila === -1) return { ok: false, error: 'No existe ' + id };
   const r = leerFila_(fila);
-  if (!puedeLeer_(r.tipo) || filaReservada_(r)) return CTX_.u ? errPermiso_('Tu usuario no puede ver este registro.') : errSesion_();
+  if (!puedeLeer_(r.tipo) || filaReservada_(r) || fueraDeSedeFila_(r)) return CTX_.u ? errPermiso_('Tu usuario no puede ver este registro.') : errSesion_();
   const s = eventosSheet_(), filas = filasPorValor_(s, 2, id).sort(function (a, b) { return b - a; }).slice(0, 150), out = [];
   if (!filas.length) return { ok: true, id: id, eventos: [] };
   // Se leen por bloques de filas cercanas (no una lectura por fila).
@@ -8400,7 +8418,7 @@ function buscar_(p) {
   orden.some(function (n) {
     const v = val[n]; if (v[11] || !puedeLeer_(texto_(v[1]))) return false;
     let r = {}; try { r = JSON.parse(v[8] || '{}'); } catch (e) {}
-    if (actaReservada_(texto_(v[1]), r)) return false;
+    if (actaReservada_(texto_(v[1]), r) || fueraDeSede_(r)) return false;
     out.push({ tipo: texto_(v[1]), id: texto_(v[0]), titulo: corto_(v[5], 120), estado: texto_(v[3]), fecha: v[4] instanceof Date ? Utilities.formatDate(v[4], 'America/Bogota', 'yyyy-MM-dd') : texto_(v[4]).slice(0, 10), modulo: MODULO_TIPO_[texto_(v[1])] || '' });
     return out.length >= 25;
   });
@@ -8967,6 +8985,7 @@ function sedesDe_(res) {
       [].concat(v).forEach(function (x) { String(x).split(',').forEach(function (y) { if (y.trim()) out.push(y.trim()); }); }); });
   return out;
 }
+function fueraDeSedeFila_(r) { let x = {}; try { x = JSON.parse((r && r.resumen) || '{}'); } catch (e) {} return fueraDeSede_(x); }
 function fueraDeSede_(res) {
   if (!CTX_.modo || !CTX_.u || esSst_()) return false;
   const mias = String(CTX_.u.sedes || '').split(',').map(function (x) { return x.trim().toLowerCase(); }).filter(String); if (!mias.length) return false;
@@ -9462,7 +9481,7 @@ function pendientesCalc_(dias) {
   filas.forEach(function (v) {
     if (!v[0] || v[11]) return;
     let r = {}; try { r = JSON.parse(v[8] || '{}'); } catch (e) {}
-    const tipo = v[1], base = { tipo: tipo, id: v[0], modulo: MODULO_TIPO_[tipo] || '' };
+    const tipo = v[1], base = { tipo: tipo, id: v[0], modulo: MODULO_TIPO_[tipo] || '', _reservada: actaReservada_(tipo, r), _sedes: sedesDe_(r).join(',') };   // v192: se filtra al entregar
     const anotar = function (fecha, txt, extra) {
       if (!fecha) return;
       const x = Object.assign({}, base, extra || {});
@@ -9642,7 +9661,7 @@ function pendientesLista_(dias) {
   if (CTX_.modo && !CTX_.u) return errSesion_();
   if (CTX_.modo && CTX_.u.debeCambiar === 'Sí') return { ok: false, codigoError: 'CAMBIAR', error: 'Primero cambia tu clave temporal.' };
   const p = pendientes_(dias);
-  const items = p.items.filter(function (x) { return !CTX_.modo || esSst_() || SOLO_SST.indexOf(x.tipo) === -1; }).map(function (x) {
+  const items = p.items.filter(function (x) { return (!CTX_.modo || esSst_() || SOLO_SST.indexOf(x.tipo) === -1) && !x._reservada && !fueraDeSede_({ sede: x._sedes || '' }); }).map(function (x) {
     // v148: a quien no es SST no se le dice a quién le toca examen médico (dato de salud): texto genérico.
     const txt = !sstConSesion_() && x.tipo === 'trabajador' && /m[eé]dic|examen|concepto/i.test(x.texto) ? String(x.texto).split(/\s+[—-]\s+/)[0] + ' — requisito de Personal habilitado por renovar' : x.texto;
     return { nivel: x.nivel, texto: txt, fecha: x.fecha, responsable: x.responsable, modulo: x.modulo, tipo: x.tipo, id: x.id, asesor: !!x.asesor };

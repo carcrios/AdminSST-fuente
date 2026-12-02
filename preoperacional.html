@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-C7KLlrDY7EnJQBQLu/9NydqB2OF4KpqlLQw7J9lQ4ls='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-vMToVGUWJb95Znu24xLVKCasiRChE9MGitQ5Z6hzdgE='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Preoperacionales · Portal SSTA</title>
@@ -80,7 +80,7 @@
   <div class="tabs" id="tabs"><button type="button" data-tab="formularios" class="on">Formularios</button><button type="button" data-tab="registros">Registros</button></div>
   <div class="sel-barra" id="selBarra" hidden></div>
   <div id="panel"><div class="empty">Cargando…</div></div>
-  <div class="version-portal">Portal SSTA · versión v191</div>
+  <div class="version-portal">Portal SSTA · versión v192</div>
 </div>
 
 <div class="screen" id="scrForm">
@@ -317,7 +317,8 @@ function validar(pg){
     const malos = [];
     (actual.paginas || []).forEach((p2)=> (p2.items || []).forEach((q)=> { const ml = Array.isArray(q.malasCol) ? q.malasCol : Array.isArray(q.malas) ? q.malas : null; if (q === usar || !ml) return; const v = resp[q.k];
       if (typeof v === 'string' && ml.indexOf(v) !== -1) malos.push(q.titulo);
-      else if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).forEach((f)=> { if ([].concat(v[f]).some((x)=> ml.indexOf(x) !== -1)) malos.push((q.filas || [])[f] || q.titulo); }); }));
+      else if (v && typeof v === 'object' && !Array.isArray(v)) Object.keys(v).forEach((f)=> { if ([].concat(v[f]).some((x)=> ml.indexOf(x) !== -1)) malos.push(f || q.titulo);
+          /* v192: la respuesta se guarda por el nombre de la fila */ }); }));
     if (malos.length) { const box = $('fCuerpo').querySelector('.q[data-k="' + usar.k + '"]'); if (box) { box.classList.add('error'); box.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
       $('pfMsg').textContent = 'No se puede marcar «Sí, se puede usar»: hay ' + malos.length + ' punto(s) en «Malo» (' + malos.slice(0, 4).join(', ') + (malos.length > 4 ? '…' : '') + '). Corrígelos o marca «No».'; return false; }
   }

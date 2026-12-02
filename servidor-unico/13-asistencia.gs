@@ -215,17 +215,21 @@ function trocear_(clave, texto) {
   for (let i = 0; i < total; i++) out.push({ key: clave + '~' + (i + 1) + '/' + total, texto: texto.substr(i * MAX_CHARS_CELDA, MAX_CHARS_CELDA) });
   return out;
 }
+// v192: igual que en sgsst — vale solo la última versión escrita (si un reemplazo se cortó a mitad)
 function reensamblar_(filas) {
-  const mapa = {}, partes = {};
+  const mapa = {}, partes = {}, ultima = {};
   filas.forEach(function (f) {
     const key = String(f.key), pos = key.indexOf('~');
-    if (pos === -1) { mapa[key] = f.texto; return; }
-    const base = key.substring(0, pos), n = parseInt(key.substring(pos + 1).split('/')[0], 10) || 1;
-    (partes[base] = partes[base] || []).push({ n: n, texto: f.texto });
+    if (pos === -1) { mapa[key] = f.texto; ultima[key] = 'uno'; return; }
+    const base = key.substring(0, pos), resto = key.substring(pos + 1).split('/'), n = parseInt(resto[0], 10) || 1, total = parseInt(resto[1], 10) || 0;
+    (partes[base] = partes[base] || []).push({ n: n, total: total, texto: f.texto });
+    ultima[base] = 'trozos' + total;
   });
   for (const base in partes) {
-    partes[base].sort(function (a, b) { return a.n - b.n; });
-    { const u = {}; partes[base].forEach(function (p) { u[p.n] = p.texto; }); mapa[base] = Object.keys(u).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return u[n]; }).join(''); }   // v144: trozos repetidos: vale el último
+    if (ultima[base] === 'uno') continue;   // lo último escrito fue en una sola celda
+    const total = parseInt(ultima[base].slice(6), 10) || 0, ult = {};
+    partes[base].forEach(function (p) { if (!total || p.total === total) ult[p.n] = p.texto; });
+    mapa[base] = Object.keys(ult).map(Number).sort(function (a, b) { return a - b; }).map(function (n) { return ult[n]; }).join('');
   }
   return mapa;
 }

@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-m7GI/J1pYTR7CTA2QuXvooMk6wCK8uEZDUQih9aSlC4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-CkSh9lFNEtFBJQmDnRsbL1Qzy/MkQzOuXvh7TT766yo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Verificar certificado · Portal SSTA</title>
@@ -49,7 +49,7 @@
   if (!r.valido) { box.innerHTML = '<div class="ic">❌</div><h2>Certificado NO válido</h2><p>' + esc(r.motivo || '') + '</p>'; return; }
   const d = (t, v)=> v ? '<dt>' + esc(t) + '</dt><dd>' + esc(v) + '</dd>' : '';
   // v190: auténtico pero VENCIDO se dice claro; la cédula nunca completa
-  const venc = r.vence && r.vence < UI.hoy(), cedM = String(r.cedula || '').replace(/^\d+(\d{4})$/, '••••$1');
+  const venc = r.vence && r.vence < UI.hoy(), cedD = String(r.cedula || '').replace(/\D/g, ''), cedM = cedD ? '••••' + cedD.slice(-4) : '';   // v192: con puntos o letras también se tapa
   r.cedula = cedM;
   box.innerHTML = (venc ? '<div class="ic">⚠️</div><h2>Certificado auténtico, pero VENCIDO</h2><p class="u-mal"><b>Venció el ' + esc(UI.corta(r.vence)) + ': ya no sirve como soporte vigente.</b></p>' : '<div class="ic">✅</div><h2>Certificado auténtico</h2>') + '<p>Emitido por <b>' + esc(r.empresa) + '</b></p><dl>' + d('Persona', r.persona) + d('Cédula', r.cedula) + d('Curso', r.curso) + d('Fecha', UI.corta(r.fecha)) +
     d('Intensidad', r.horas ? r.horas + ' hora(s)' : '') + d('Resultado', r.resultado) + d('Instructor(a)', r.instructor) + d('Vigente hasta', r.vence ? UI.corta(r.vence) : '') + d('Código', r.id) + '</dl>';

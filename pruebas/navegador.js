@@ -1733,11 +1733,13 @@ const PERMISOS = ['permiso-trabajo-alturas.html', 'permiso-trabajo-caliente.html
         return { v1, quedan };
       });
       ok('Enter sobre «Cancelar» cancela y Escape cierra solo el diálogo de encima', d.v1 === false && d.quedan === 1, JSON.stringify(d));
-      const r = await pg.evaluate(async () => {
+      await pg.evaluate(async () => {
         window.__sstaDialogoAuto = undefined;
         Registros.editar({ titulo: 'Prueba', campos: [{ k: 'a', l: 'Algo' }], datos: { id: 'X-1', nuevo: true }, alGuardar: async () => true });
         await new Promise((res) => setTimeout(res, 200));
-        const inp = document.querySelector('.modal input'); inp.value = 'escrito'; inp.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+      await pg.type('.modal input', 'escrito');   // v192: cuenta solo lo que escribe la persona
+      const r = await pg.evaluate(async () => {
         document.querySelector('.modal [data-cerrar]').click(); await new Promise((res) => setTimeout(res, 150));
         const pregunto = !!document.querySelector('.dlg-fondo'), sigue = !!document.querySelector('.modal');
         document.querySelector('.dlg-fondo .dlg-ok').click(); await new Promise((res) => setTimeout(res, 150));

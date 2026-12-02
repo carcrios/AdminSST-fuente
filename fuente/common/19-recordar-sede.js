@@ -7,7 +7,7 @@
    (solo si está vacío). Se guarda en este equipo; no es un dato personal.
    ============================================================ */
 const RecordarSede = (function () {
-  const RE = /centro de costos?|\bsede\b|\bobra\b|frente de (obra|trabajo)/i;
+  const RE = /^\s*(centro de costos?|sede|obra|frente( de (obra|trabajo))?)\b/i;   // v192: el rótulo debe EMPEZAR así («Mano de obra» no)
   const clave = (el) => 'ssta-ultima-sede:' + (location.pathname.split('/').pop() || 'index') + ':' + (el.id || el.name || '');
   function rotulo(el) {
     const l = el.id && document.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id) + '"]');

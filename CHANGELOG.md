@@ -3,6 +3,18 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v192 — Revisión completa con 7 revisores: correcciones
+
+- **Convivencia y sedes:** los pendientes ya no muestran acciones reservadas de Convivencia ni registros de otra sede; nadie que no pueda ver un acta reservada puede cambiarla; no se crean registros de otra sede; adjuntos, historial y búsqueda respetan la sede.
+- **Fotos y firmas en Drive:** si Drive falla un momento, la imagen ya no se pierde al volver a guardar; la migración termina aunque las imágenes estén apagadas o alguna no pase; las imágenes que ya no se usan van a la papelera de Drive.
+- **Trozos:** ATS y Asistencia reensamblan igual que el resto (un guardado cortado a mitad ya no deja el documento dañado).
+- **Firmas viejas:** los sellos anteriores sin referencia siguen valiendo y no se cambia quién firmó.
+- **FURAT:** los testigos leídos del PDF pasan a la investigación; el PDF pendiente no queda colgado en la pantalla de gracias.
+- **Indicadores:** el informe del mes cuenta como AT solo «Accidente de trabajo» (igual que los días); con dos accidentes de la misma persona, la ausencia del segundo no borra los días del primero.
+- **Comités:** el quórum se calcula sobre los principales del periodo, aunque se quite de la lista a quien faltó.
+- **Pantallas:** verificar.html tapa la cédula también con puntos o letras; IA y Telegram no se quedan en «Guardando…» sin señal; el preoperacional dice qué fila está en «Malo»; «cambios sin guardar» solo si la persona escribió algo; recordar sede solo en campos cuyo rótulo empieza por sede, obra, frente o centro de costos.
+- Nota: los respaldos copian la hoja Imagenes (punteros); la carpeta «Fotos y firmas SG-SST» de Drive se respalda con Drive.
+
 ## v191 — Lo que quedaba de las revisiones: fotos en Drive, permisos por sede, avisos por Telegram
 
 **Requiere volver a desplegar el servidor (Portal-SSTA.gs).**

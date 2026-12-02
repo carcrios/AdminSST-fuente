@@ -360,7 +360,9 @@ const Comite = (function () {
   }
   function quorum(asis) {
     asis = asis.filter((a) => a.calidad !== 'Invitado' && a.rol !== 'Invitado');   // v190: los invitados no cuentan para el quórum
-    const princ = asis.filter((a) => a.calidad === 'Principal'), total = princ.length || asis.length;
+    const princ = asis.filter((a) => a.calidad === 'Principal'), enPer = (() => { try { return ((!C.libre && periodo()) || {}).miembros || []; } catch (e) { return []; } })();
+    // v192: el total son los principales del periodo vigente (si se quita de la lista a quien faltó, el quórum no baja)
+    const total = Math.max(princ.length, enPer.filter((m) => m.calidad === 'Principal' && m.rol !== 'Invitado').length) || asis.length;
     let pres = 0;
     ['Empleador', 'Trabajadores'].forEach((rep) => {
       const p = asis.filter((a) => a.representa === rep && a.calidad === 'Principal'), s = asis.filter((a) => a.representa === rep && a.calidad === 'Suplente');

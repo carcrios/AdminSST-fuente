@@ -43,7 +43,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `autorizacion-datos.js` | 76 | Autorización de tratamiento de datos (Ley 1581 de 2012) | induccion-responder, induccion |
 | `ayuda-guias.js` | 78 | Las guías de «Ayuda» (v129) | admin, ayuda, configurar-empresa |
 | `cifrado.js` | 112 | Reserva de las quejas del Comité de Convivencia | buzon, convivencia |
-| `comites.js` | 592 | COPASST y Comité de Convivencia Laboral | comite-emergencias, convivencia, copasst, reuniones |
+| `comites.js` | 594 | COPASST y Comité de Convivencia Laboral | comite-emergencias, convivencia, copasst, reuniones |
 | `config.js` | 128 | Configuración centralizada del Portal SSTA | todas |
 | `contratistas-docs.js` | 19 | v162 · Documentos que se piden a los contratistas (los usan Contratistas y el portal del contratista). | contratista-portal, contratistas |
 | `dialogo.js` | 84 | Ventanas del portal en vez de las del navegador (v132) | todas |
@@ -62,7 +62,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `induccion-banco.js` | 39 | Temas y evaluación de la inducción en SST | induccion-responder, induccion |
 | `informe-mes-reglas.js` | 266 | Cálculo del informe mensual de actividades (v171) | informe-mes |
 | `informe-mes.app.js` | 349 | Informe mensual de actividades (v171) | informe-mes |
-| `informe-reglas.js` | 505 | Informe del SG-SST con sugerencias (v107) | 7 pantallas |
+| `informe-reglas.js` | 508 | Informe del SG-SST con sugerencias (v107) | 7 pantallas |
 | `inspecciones-plantillas.js` | 983 | Listas de chequeo de las inspecciones | 6 pantallas |
 | `inspecciones.app.js` | 830 | código de inspecciones.html (v162: fuera del HTML para que el celular lo guarde en caché). | inspecciones |
 | `kit-documental.js` | 253 | Documentos del SG-SST con los datos de la empresa | documentos |
@@ -82,8 +82,8 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `proveedores-catalogo.js` | 455 | Evaluación de proveedores y contratistas (v107) | proveedores |
 | `proveedores.app.js` | 1000 | código de proveedores.html (v162: fuera del HTML para que el celular lo guarde en caché). | proveedores |
 | `qr.js` | 388 | Generador de códigos QR del Portal SSTA | 19 pantallas |
-| `registros.js` | 143 | Formularios por esquema para los módulos de planeación | 37 pantallas |
-| `reportes.app.js` | 1266 | código de reportes.html (v162: fuera del HTML para que el celular lo guarde en caché). | reportes |
+| `registros.js` | 145 | Formularios por esquema para los módulos de planeación | 37 pantallas |
+| `reportes.app.js` | 1268 | código de reportes.html (v162: fuera del HTML para que el celular lo guarde en caché). | reportes |
 | `sgsst-ui.js` | 733 | Piezas comunes de las pantallas del SG-SST | 65 pantallas |
 | `sw.js` | 304 | Service Worker del Portal SSTA — v2 | — |
 | `valida.js` | 273 | Reglas de datos de los formularios (v107) | 68 pantallas |
@@ -164,7 +164,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `pesv.html` | 311 | registros.js |
 | `plan-accion.html` | 401 | — |
 | `plan-anual.html` | 615 | registros.js, plan-sugerido.js |
-| `preoperacional.html` | 438 | registros.js, preop-formularios.js, preop-base.js |
+| `preoperacional.html` | 439 | registros.js, preop-formularios.js, preop-base.js |
 | `presupuesto.html` | 72 | registros.js, presupuesto.app.js |
 | `privacidad.html` | 118 | — |
 | `programas.html` | 860 | registros.js, inspecciones-plantillas.js |
@@ -176,7 +176,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `revision-direccion.html` | 329 | registros.js |
 | `salud.html` | 1126 | registros.js, lector-examen.js |
 | `terminos.html` | 71 | — |
-| `usuarios.html` | 317 | — |
+| `usuarios.html` | 319 | — |
 | `verificar.html` | 59 | — |
 
 ## 4. Servidor (Apps Script)
@@ -186,11 +186,11 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 
 | Archivo | Líneas | De qué trata | Funciones |
 |---|---|---|---|
-| `backends/backend-asistencia.gs` | 591 | Control de asistencia a capacitación, eventos y | 53 |
-| `backends/backend-ats.gs` | 919 | Análisis de Trabajo Seguro (SSTA-F-007) — Portal SSTA | 46 |
+| `backends/backend-asistencia.gs` | 595 | Control de asistencia a capacitación, eventos y | 53 |
+| `backends/backend-ats.gs` | 921 | Análisis de Trabajo Seguro (SSTA-F-007) — Portal SSTA | 46 |
 | `backends/backend-epp.gs` | 1101 | Inspección de EPP (SSTA-F-006) — Portal SSTA | 38 |
 | `backends/backend-personal-autorizado.gs` | 1030 |  | 41 |
-| `backends/backend-sgsst.gs` | 4291 | Gestión del SG-SST — Portal SSTA | 289 |
+| `backends/backend-sgsst.gs` | 4304 | Gestión del SG-SST — Portal SSTA | 290 |
 | `backends/permisos/config-alturas.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Alturas | 0 |
 | `backends/permisos/config-caliente.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Caliente | 0 |
 | `backends/permisos/config-confinados.gs` | 18 | Lo ÚNICO propio del permiso de Espacios Confinados | 0 |

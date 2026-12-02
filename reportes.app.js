@@ -460,8 +460,10 @@ $('btnEnviar').addEventListener('click', async ()=>{
     doc.grave = $('lGrave').checked; doc.mortal = $('lMortal').checked; doc.diasIncapacidad = 0; doc.diasCargados = 0;
     // v190: los datos del FURAT van dentro del reporte (así no se pierden si se envía sin señal); el PDF se adjunta al llegar
     doc.furat = furatPdfPend ? { radicado: !!(furatPdfPend.fecha || furatPdfPend.numero), fecha: furatPdfPend.fecha, numero: furatPdfPend.numero } : { radicado: false };
+    if (furatPdfPend && furatPdfPend.testigos) doc.investigacion = { estado: 'PENDIENTE',
+        furat: { testigos: furatPdfPend.testigos.split(/\s*[,;\n]\s*|\s+y\s+/).filter(Boolean).slice(0, 10).map((n)=> ({ nombre: n })) } };
   }
-  if (clase === AT || clase === 'Incidente') doc.investigacion = { estado: 'PENDIENTE' };
+  if ((clase === AT || clase === 'Incidente') && !doc.investigacion) doc.investigacion = { estado: 'PENDIENTE' };
   if (!anonimo) try { localStorage.setItem('ssta-reporta', doc.reportadoPor); } catch (e) {}
   try { if (doc.lugar) localStorage.setItem('ssta-reporta-lugar', doc.lugar); } catch (e) {}
   const id = SGSST.nuevoId('REP');
@@ -480,6 +482,7 @@ $('btnEnviar').addEventListener('click', async ()=>{
     $('gCodigo').textContent = id; $('gTitulo').textContent = 'Tu reporte quedó registrado';
     const eb = document.querySelector('#scrGracias .eyebrow'), sub = document.querySelector('#scrGracias .hdr p'); if (eb) eb.textContent = 'Reporte'; if (sub) sub.textContent = 'Recibimos tu reporte';
     $('gPlazo').innerHTML = (r.enCola ? '⏳ <b>Quedó guardado en este equipo</b> y se envía solo cuando vuelva la señal.<br>' : '') + 'El encargado de seguridad lo revisará. Guarda el código si quieres preguntar por él.';
+    furatPdfPend = null;   // v192
     show('scrGracias'); try { $('gTitulo').setAttribute('tabindex', '-1'); $('gTitulo').focus(); } catch (e) {}
     return;
   }
@@ -1238,8 +1241,7 @@ $('fFuratPdf').addEventListener('change', async (e)=> {
   pon('nRelacionados', [c.nombre, c.cargo].filter(Boolean).join(' · '));
   pon('lNombre', c.nombre); pon('lCedula', c.cedula); pon('lCargo', c.cargo); pon('lParte', c.parteCuerpo); pon('lTipo', c.tipoLesion); pon('lMecanismo', c.mecanismo); pon('lAgente', c.agente);
   if ($('lGrave')) $('lGrave').checked = !!c.grave; if ($('lMortal')) $('lMortal').checked = !!c.mortal;
-  pon('nTestigos', c.testigos);
-  furatPdfPend = { f, numero: c.numero || '', fecha: c.fechaRadicado || '' };
+  furatPdfPend = { f, numero: c.numero || '', fecha: c.fechaRadicado || '', testigos: String(c.testigos || '').trim() };   // v192: los testigos pasan a la investigación
   $('msgNuevo').innerHTML = '<div class="aviso info">📄 Datos tomados del FURAT' + (c.numero ? ' (radicado ' + esc(c.numero) + ')' : '') +
     '. Revísalos y completa lo que falte; al enviar, el PDF queda adjunto y el FURAT como radicado.' + (r.avisos.length ? '<br>' + r.avisos.map(esc).join('<br>') : '') + '</div>';
   $('furatLeido').innerHTML = '<div class="aviso ' + (r.leidos < 3 ? 'warn' : 'info') + '">' + (r.avisos.length ? r.avisos.map(esc).join('<br>') : '📄 Datos tomados del FURAT.') +
