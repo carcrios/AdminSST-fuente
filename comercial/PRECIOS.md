@@ -6,7 +6,7 @@ Se cobra por empresa, por sede y por obra activa, **nunca por usuario**: cada su
 
 | Concepto | Valor |
 | --- | --- |
-| Plan | [SG-SST Esencial / SG-SST + Obra / Integral] |
+| Plan | [Agro 3 / Micro 7 / Pyme 21 / SG-SST Esencial / SG-SST + Obra / Integral] |
 | Tramo (trabajadores) | [T1 hasta 10 / T2 de 11 a 50 / T3 de 51 a 200 / T4 más de 200] |
 | Sedes incluidas | [__] |
 | Obras activas incluidas | [__] |
@@ -17,8 +17,12 @@ Se cobra por empresa, por sede y por obra activa, **nunca por usuario**: cada su
 
 ## Los planes
 
-- **Micro 7.** Para la empresa de hasta 10 trabajadores en riesgo I a III, que cumple los 7 estándares de la Res. 0312 (art. 3). Solo 8 módulos: plan anual, matriz de peligros, personal habilitado (afiliación y exámenes), capacitación y asistencia, inspecciones, EPP, reportes de accidentes y Comité de Convivencia con lo del Decreto 1040 de 2026. Se pasa a SG-SST Esencial cuando la empresa crece. 1 sede.
-- **SG-SST Esencial (la base).** Todo el ciclo del SG-SST de la Res. 0312: plan anual, matriz de peligros, inspecciones, indicadores, COPASST y Comité de Convivencia, auditorías, documental y legal, salud y PVE, emergencias, revisión por la dirección y plan de acción. Incluye EPP y dotación, capacitación y asistencia, inducción, personal habilitado, contratistas y proveedores, presupuesto del SG-SST con su ejecución, reintegro laboral con seguimiento a restricciones, pantalla de planta para televisor e informes de gerencia en inglés. 1 sede.
+Los cuatro primeros siguen los grupos de la Res. 0312 de 2019: al instalar, el portal activa solo el que le corresponde a la empresa según sus trabajadores, su clase de riesgo y si es unidad agropecuaria.
+
+- **Agro 3.** Para la unidad de producción agropecuaria de hasta 10 trabajadores permanentes en riesgo I a III, que cumple los 3 estándares del art. 7: matriz de peligros, prevención, EPP y dotación, capacitación, reportes, Comité de Convivencia y su autoevaluación. 1 sede.
+- **Micro 7.** Para la empresa de hasta 10 trabajadores en riesgo I a III, que cumple los 7 estándares de la Res. 0312 (art. 3). Solo 8 módulos: plan anual, matriz de peligros, personal habilitado (afiliación y exámenes), capacitación y asistencia, inspecciones, EPP, reportes de accidentes y Comité de Convivencia con lo del Decreto 1040 de 2026. Se pasa a Pyme 21 cuando la empresa crece. 1 sede.
+- **Pyme 21.** Para la empresa de 11 a 50 trabajadores en riesgo I a III, que cumple los 21 estándares del art. 9: responsable y recursos, COPASST o vigía, Comité de Convivencia, capacitación e inducción, política y plan anual, archivo documental, salud (exámenes y restricciones), reporte e investigación de accidentes, matriz de peligros, mantenimiento e inspecciones, EPP, emergencias con brigada y revisión por la dirección, con indicadores, plan de acción y contratistas. 1 sede.
+- **SG-SST Esencial (60 estándares).** Para más de 50 trabajadores o riesgo IV y V (art. 16). Todo el ciclo del SG-SST de la Res. 0312: plan anual, matriz de peligros, inspecciones, indicadores, COPASST y Comité de Convivencia, auditorías, documental y legal, salud y PVE, emergencias, revisión por la dirección y plan de acción. Incluye EPP y dotación, capacitación y asistencia, inducción, personal habilitado, contratistas y proveedores, presupuesto del SG-SST con su ejecución, reintegro laboral con seguimiento a restricciones, pantalla de planta para televisor e informes de gerencia en inglés. 1 sede.
 - **SG-SST + Obra.** La base más el complemento Obra: permisos de trabajo de alto riesgo (alturas, caliente, confinados, izajes, eléctrico), ATS, preoperacionales y anexo de personal autorizado. Es el que necesita una constructora o un contratista. 1 sede y 1 obra activa.
 - **Integral.** Todo lo anterior más ambiental, calidad y PESV, para varias sedes y gestión HSEQ. 2 sedes y 2 obras activas.
 
@@ -28,7 +32,9 @@ Se cobra por empresa, por sede y por obra activa, **nunca por usuario**: cada su
 
 | Plan | T1 (hasta 10) | T2 (11 a 50) | T3 (51 a 200) | T4 (más de 200) |
 | --- | --- | --- | --- | --- |
-| Micro 7 | 190.000 | — | — | — |
+| Agro 3 | 150.000 | — | — | — |
+| Micro 7 | 220.000 | — | — | — |
+| Pyme 21 | — | 400.000 | — | — |
 | SG-SST Esencial | 350.000 | 480.000 | 650.000 | 850.000 |
 | SG-SST + Obra | 520.000 | 680.000 | 900.000 | 1.150.000 |
 | Integral | 800.000 | 980.000 | 1.250.000 | 1.600.000 |
@@ -37,7 +43,9 @@ Se cobra por empresa, por sede y por obra activa, **nunca por usuario**: cada su
 
 | Plan | T1 y T2 | T3 | T4 |
 | --- | --- | --- | --- |
+| Agro 3 | 600.000 (solo T1) | — | — |
 | Micro 7 | 900.000 (solo T1) | — | — |
+| Pyme 21 | 1.800.000 (solo T2) | — | — |
 | SG-SST Esencial | 2.500.000 | 3.200.000 | 4.000.000 |
 | SG-SST + Obra | 3.000.000 | 3.800.000 | 4.800.000 |
 | Integral | 4.000.000 | 5.000.000 | 6.000.000 |
@@ -51,6 +59,7 @@ El setup incluye la instalación del servidor en la cuenta de Google de la empre
 | Obra activa adicional (solo los meses en que está abierta) | 100.000 / mes |
 | Sede adicional | 120.000 / mes (Integral: 150.000) |
 | Módulo suelto fuera del plan | 60.000 / mes |
+| Subir de plan porque la empresa cambió de grupo en la Res. 0312 (p. ej. pasó de 10 a 11 trabajadores) | solo la nueva mensualidad, sin setup |
 | Pasar de SG-SST Esencial a SG-SST + Obra | la diferencia de mensualidad y 500.000 de setup |
 | Capacitación adicional o trabajo a la medida | 120.000 / hora |
 | Pago anual anticipado | paga 10 meses, recibe 12 |

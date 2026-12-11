@@ -25,13 +25,31 @@
   g.COMPLEMENTOS_PORTAL = { obra: { nombre: 'Obra', para: 'Trabajo de alto riesgo en campo', mods: ['caliente', 'alturas', 'confinados', 'izajes', 'electrico', 'ats', 'preop', 'personal'] } };
   g.MODULOS_INTERNOS = ['asesor'];   // v170: el panel del asesor es de quien vende el portal: no es parte de ningún plan
   g.PLANES_PORTAL = {
+    // v194: un plan por cada grupo de la Res. 0312 (3, 7, 21 y 60 estándares). Al instalar, el configurador activa el que
+    // le corresponde a la empresa según sus trabajadores, su clase de riesgo y si es unidad agropecuaria (grupo0312).
+    agro3: { nombre: 'Agro 3', grupo0312: 3,
+        para: 'Unidades de producción agropecuaria de hasta 10 trabajadores permanentes, riesgo I a III (3 estándares, art. 7): ' +
+        'peligros, prevención, EPP, capacitación, reportes y convivencia',
+      mods: ['peligros', 'epp', 'dotacion', 'asistencia', 'reportes', 'convivencia', 'auditorias', 'usuarios', 'tablero'] },
     // v175: para la empresa pequeña de 7 estándares (Res. 0312, art. 3: hasta 10 trabajadores, riesgo I a III):
     // 8 módulos que cubren los 7 estándares, más Convivencia por el Decreto 1040 de 2026. Usuarios y tablero no cuentan.
-    micro: { nombre: 'Micro 7', para: 'Empresas de hasta 10 trabajadores (7 estándares): plan anual, peligros, personal, capacitación, inspecciones, EPP, reportes y convivencia (Decreto 1040)',
+    micro: { nombre: 'Micro 7', grupo0312: 7,
+        para: 'Empresas de hasta 10 trabajadores (7 estándares): plan anual, peligros, personal, capacitación, inspecciones, EPP, reportes y convivencia (Decreto 1040)',
       mods: ['plananual', 'peligros', 'habilitacion', 'asistencia', 'inspecciones', 'epp', 'reportes', 'convivencia', 'usuarios', 'tablero'] },
-    sgsst: { nombre: 'SG-SST Esencial', para: 'Todo el ciclo del SG-SST (Res. 0312): plan, peligros, inspecciones, indicadores, comités, auditorías, salud, EPP, capacitación, contratistas y proveedores', mods: SGSST_BASE },
+    pyme21: { nombre: 'Pyme 21', grupo0312: 21,
+        para: 'Empresas de 11 a 50 trabajadores, riesgo I a III (21 estándares, art. 9): plan, recursos, COPASST, convivencia, ' +
+        'capacitación, salud, reportes e investigación, peligros, mantenimiento, EPP, emergencias y revisión por la dirección',
+      mods: ['plananual', 'presupuesto', 'peligros', 'inspecciones', 'indicadores', 'copasst', 'convivencia', 'auditorias', 'documental', 'salud', 'plan', 'emergencias',
+          'comiteemergencias', 'brigadistas',
+        'revision', 'cierre', 'kit', 'dotacion', 'epp', 'asistencia', 'contratistas', 'habilitacion', 'induccion', 'evidencias', 'reportes', 'usuarios', 'tablero'] },
+    sgsst: { nombre: 'SG-SST Esencial', grupo0312: 60,
+        para: 'Más de 50 trabajadores o riesgo IV y V (60 estándares, art. 16): todo el ciclo del SG-SST (Res. 0312): ' +
+        'plan, peligros, inspecciones, indicadores, comités, auditorías, salud, EPP, capacitación, contratistas y proveedores', mods: SGSST_BASE },
     sgsstObra: { nombre: 'SG-SST + Obra', para: 'Constructoras y contratistas: el SG-SST completo más permisos de trabajo, ATS, preoperacionales y personal autorizado', mods: SGSST_BASE.concat(g.COMPLEMENTOS_PORTAL.obra.mods) },
     integral: { nombre: 'Integral', para: 'Varias sedes y HSEQ: todo, más ambiental, calidad y PESV', mods: null }   // null = todos
+  };
+  g.planDe0312 = function (grupo) {   // v194: el plan que le corresponde a un grupo de la Res. 0312 (3, 7, 21 o 60)
+    const n = Number(grupo); return Object.keys(g.PLANES_PORTAL).find((p) => g.PLANES_PORTAL[p].grupo0312 === n) || 'sgsst';
   };
   g.planDeModulos = function (modulos) {   // qué plan son estos módulos prendidos ('' = personalizado)
     // v170: los módulos internos (panel del asesor) no cuentan: prenderlos o apagarlos no cambia el plan.

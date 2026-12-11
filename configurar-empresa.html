@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-gdLkdhHU00WSeXqg0WKDCb8J+HzgWCNbMcrAg6Gx6ik=' 'sha256-lupPwTLPchVKaAXHMJO4YnzP+RccYRQSpxpvopXTs0A=' 'sha256-Mp3LALzUdVjFil6jzujl1G9xGqf3RqtL7cvDe8iZHLA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-cjtyNr6UMQX7Yxl0wA4QHqy0YZAjBAYKlSSs4td7zls=' 'sha256-lupPwTLPchVKaAXHMJO4YnzP+RccYRQSpxpvopXTs0A=' 'sha256-Mp3LALzUdVjFil6jzujl1G9xGqf3RqtL7cvDe8iZHLA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Configurar empresa · Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -231,7 +231,7 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--
   <div class="card" id="cModulos">
     <h2><span class="paso">4</span>Módulos que usará</h2>
     <p class="ayuda">Agrupados como se venden: la base que traen todos los planes, el complemento Obra y lo que solo trae Integral. Lo que se desmarque no aparece en su portal y su servidor no lo acepta. La marca <b>0312 · n</b> dice cuántos de los estándares que le aplican apoya cada módulo.</p>
-    <div class="paquetes" id="paquetes" role="group" aria-label="Plan contratado"><button type="button" data-paq="sgsst">SG-SST Esencial</button><button type="button" data-paq="sgsstObra">SG-SST + Obra</button><button type="button" data-paq="integral">Integral</button></div><p class="ayuda" id="planActual" aria-live="polite"></p>
+    <div class="paquetes" id="paquetes" role="group" aria-label="Plan contratado"><button type="button" data-paq="agro3">Agro 3</button><button type="button" data-paq="micro">Micro 7</button><button type="button" data-paq="pyme21">Pyme 21</button><button type="button" data-paq="sgsst">SG-SST Esencial (60)</button><button type="button" data-paq="sgsstObra">SG-SST + Obra</button><button type="button" data-paq="integral">Integral</button></div><p class="ayuda" id="planActual" aria-live="polite"></p>
     <div class="mods" id="mods"></div>
     <div id="menusDentro"></div>
   </div>
@@ -435,10 +435,31 @@ pre{white-space:pre-wrap;word-break:break-all;background:var(--ink);color:var(--
     const m = {}; document.querySelectorAll('[data-mod]').forEach((c) => { m[c.dataset.mod] = c.checked; });
     const p = typeof planDeModulos === 'function' ? planDeModulos(m) : '', el = $('planActual');
     document.querySelectorAll('[data-paq]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.paq === p ? 'true' : 'false'));
-    if (el) el.innerHTML = p ? 'Plan <b>' + esc(PLANES[p].nombre) + '</b> · ' + esc(PLANES[p].para) + '.' : 'Plan <b>personalizado</b>: hay módulos prendidos o apagados fuera de los planes (se cobran como adicionales).';
+    const per = perfil0312(), rec = per && typeof planDe0312 === 'function' ? planDe0312(per.grupo0312) : '';
+    const ajuste = rec && PLANES[rec] && p !== rec ? ' Por la Res. 0312 le corresponde <b>' + esc(PLANES[rec].nombre) + '</b> (' + per.grupo0312 + ' estándares). '
+        + '<button type="button" class="btn-sec" data-activar="' + esc(rec) + '">Activar ' + esc(PLANES[rec].nombre) + '</button>' : '';
+    if (el) el.innerHTML = (p ? 'Plan <b>' + esc(PLANES[p].nombre) + '</b> · ' + esc(PLANES[p].para)
+        + '.' : 'Plan <b>personalizado</b>: hay módulos prendidos o apagados fuera de los planes (se cobran como adicionales).') + ajuste;
   }
+  // v194: al escribir trabajadores, riesgo o «agropecuaria», se activa solo el plan de su grupo de la Res. 0312
+  // (si ya se escogió + Obra, Integral o módulos sueltos, no se cambia: solo se avisa).
+  function planPor0312() {
+    const per = perfil0312(); if (!per || typeof planDe0312 !== 'function') return;
+    const m = {}; document.querySelectorAll('[data-mod]').forEach((c) => { m[c.dataset.mod] = c.checked; });
+    const p = typeof planDeModulos === 'function' ? planDeModulos(m) : '', rec = planDe0312(per.grupo0312);
+    if (!PLANES[rec] || p === rec || tocoPlan || !planNuevo) { pintarPlan(); return; }   // ya escogido a mano o empresa existente: solo se avisa
+    const l = PLANES[rec].mods; document.querySelectorAll('[data-mod]').forEach((i) => { i.checked = !l || l.indexOf(i.dataset.mod) !== -1; });
+    contarCats(); pintar(); pintarPlan();
+  }
+  // Instalación nueva: el sitio de fábrica o todo prendido (aún no se escogió plan).
+  const planNuevo = !!(E && E.sinConfigurar) || !(E && E.modulos && Object.keys(E.modulos).some((k) => E.modulos[k] === false));
+  let tocoPlan = false;   // si la persona escoge plan o módulos a mano, se respeta
+  $('mods').addEventListener('change', (e) => { if (e.isTrusted) tocoPlan = true; });
+  if ($('planActual')) $('planActual').addEventListener('click', (e) => { const b = e.target.closest('[data-activar]'); if (b) $('paquetes').querySelector('[data-paq="'
+      + b.dataset.activar + '"]').click(); });
+  ['cTrab', 'cRiesgo', 'cAgro'].forEach((id) => { const x = $(id); if (x) x.addEventListener('change', planPor0312); });
   $('paquetes').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-paq]'); if (!b || !PLANES[b.dataset.paq]) return; const l = PLANES[b.dataset.paq].mods;
+    const b = e.target.closest('[data-paq]'); if (!b || !PLANES[b.dataset.paq]) return; const l = PLANES[b.dataset.paq].mods; tocoPlan = true;
     document.querySelectorAll('[data-mod]').forEach((i) => { i.checked = !l || l.indexOf(i.dataset.mod) !== -1; });
     contarCats(); pintar(); pintarPlan();
   });

@@ -2884,12 +2884,21 @@ grupo('Instalación como asistente y módulos por categoría (v118)', () => {
     const sb = { EMPRESA: { modulos: {} }, console }; sb.window = sb; sb.globalThis = sb; try { require('vm').runInNewContext(fs.readFileSync(path.join(RAIZ, 'empresa-motor.js'), 'utf8'), sb); } catch (e) { /* lo de la página (DOM) no corre aquí: basta el catálogo */ }
     const g = sb.PLANES_PORTAL ? sb : sb.window, P = g.PLANES_PORTAL || {}, todos = (g.CATALOGO_MODULOS || []).map((x) => x[0]);
     const deLista = (l) => { const m = {}; todos.forEach((k) => { m[k] = !l || l.indexOf(k) !== -1; }); return m; };
-    ok('v175: planes Micro 7, SG-SST Esencial, SG-SST + Obra e Integral; todos traen reportes y usuarios y solo módulos que existen', Object.keys(P).join() === 'micro,sgsst,sgsstObra,integral' && Object.keys(P).every((k) => !P[k].mods || (P[k].mods.indexOf('reportes') !== -1 && P[k].mods.indexOf('usuarios') !== -1 && P[k].mods.every((x) => todos.indexOf(x) !== -1))), JSON.stringify(Object.keys(P)));
+    ok('v194: planes Agro 3, Micro 7, Pyme 21, SG-SST Esencial, SG-SST + Obra e Integral; todos traen reportes y usuarios y solo módulos que existen',
+        Object.keys(P).join() === 'agro3,micro,pyme21,sgsst,sgsstObra,integral' && Object.keys(P).every((k) => !P[k].mods || (P[k].mods.indexOf('reportes') !== -1
+        && P[k].mods.indexOf('usuarios') !== -1 && P[k].mods.every((x) => todos.indexOf(x) !== -1))), JSON.stringify(Object.keys(P)));
     const m = deLista(P.sgsstObra && P.sgsstObra.mods); const m2 = Object.assign({}, m, { ambiental: true });
     ok('v165: el configurador reconoce el plan por los módulos prendidos, y «personalizado» si se toca uno suelto', g.planDeModulos(m) === 'sgsstObra' && g.planDeModulos(deLista(P.sgsst.mods)) === 'sgsst' && g.planDeModulos(deLista(null)) === 'integral' && g.planDeModulos(m2) === '');
     // v166: el SG-SST es la base: trae todo el ciclo de la 0312 con EPP, capacitación, contratistas y proveedores; Obra nunca va sola
     const CICLO = ['plananual', 'peligros', 'inspecciones', 'indicadores', 'copasst', 'convivencia', 'auditorias', 'salud', 'plan', 'emergencias', 'revision', 'epp', 'asistencia', 'contratistas', 'proveedores', 'dotacion', 'induccion'];
-    ok('v166: todo plan que se vende (salvo Micro 7) trae el ciclo completo del SG-SST (con EPP, capacitación, contratistas y proveedores)', Object.keys(P).every((k) => k === 'micro' || !P[k].mods || CICLO.every((x) => P[k].mods.indexOf(x) !== -1)), JSON.stringify(Object.keys(P).map((k) => [k, CICLO.filter((x) => P[k].mods && P[k].mods.indexOf(x) === -1)])));
+    ok('v166: todo plan que se vende (salvo los de 3, 7 y 21 estándares) trae el ciclo completo del SG-SST (con EPP, capacitación, contratistas y proveedores)',
+        Object.keys(P).every((k) => ['agro3', 'micro', 'pyme21'].indexOf(k) !== -1 || !P[k].mods || CICLO.every((x) => P[k].mods.indexOf(x) !== -1)),
+        JSON.stringify(Object.keys(P).map((k) => [k, CICLO.filter((x) => P[k].mods && P[k].mods.indexOf(x) === -1)])));
+    ok('v194: un plan por cada grupo de la Res. 0312 y el configurador lo escoge solo', g.planDe0312(3) === 'agro3' && g.planDe0312(7) === 'micro' && g.planDe0312(21) === 'pyme21'
+        && g.planDe0312(60) === 'sgsst' && /function planPor0312/.test(leer('configurar-empresa.html')));
+    ok('v194: el plan de 21 trae lo que piden los 21 estándares (COPASST, convivencia, salud, reportes, emergencias, brigada, mantenimiento, EPP, revisión)', ['copasst',
+        'convivencia', 'salud', 'reportes', 'plan', 'emergencias', 'brigadistas', 'inspecciones', 'epp', 'revision', 'presupuesto', 'documental', 'asistencia', 'plananual',
+        'peligros', 'habilitacion'].every((x) => P.pyme21.mods.indexOf(x) !== -1));
     ok('v166: «Obra» es un complemento (no un plan que se venda solo) y el paquete SG-SST + Obra = la base + Obra', !P.obra && g.COMPLEMENTOS_PORTAL && g.COMPLEMENTOS_PORTAL.obra.mods.every((x) => P.sgsstObra.mods.indexOf(x) !== -1) && P.sgsst.mods.every((x) => P.sgsstObra.mods.indexOf(x) !== -1));
     // v170: la lista de módulos va agrupada igual que se vende
     const CAT = g.CATEGORIAS_MODULOS || [], enCat = [].concat(...CAT.map((c) => c[3]));
@@ -2901,7 +2910,7 @@ grupo('Instalación como asistente y módulos por categoría (v118)', () => {
     const COM = ['PROPUESTA.md', 'CONTRATO.md', 'PRECIOS.md', 'DPA.md', 'SLA.md', 'REVENDEDOR.md'];
     ok('v166: comercial/ tiene propuesta, contrato y los cuatro anexos, y no se publica en el sitio', COM.every((f) => fs.existsSync(path.join(RAIZ, 'comercial', f))) && /'comercial'/.test(leer('herramientas/empaquetar.js')) && /--exclude comercial/.test(leer('.github/workflows/pruebas.yml')));
     const tab = require(path.join(RAIZ, 'herramientas', 'comercial.js')).modulosPorPlan();
-    ok('v166: la tabla «Módulos por plan» del Anexo 1 sale de PLANES_PORTAL (los mismos planes y módulos del configurador)', Object.keys(P).every((k) => tab.indexOf(P[k].nombre) !== -1) && /\| Trabajo en alturas \| — \| — \| Sí \| Sí \|/.test(tab) && /\| Inspección de EPP \| Sí \| Sí \| Sí \| Sí \|/.test(tab), tab.slice(0, 300));
+    ok('v166: la tabla «Módulos por plan» del Anexo 1 sale de PLANES_PORTAL (los mismos planes y módulos del configurador)', Object.keys(P).every((k) => tab.indexOf(P[k].nombre) !== -1) && /\| Trabajo en alturas \| — \| — \| — \| — \| Sí \| Sí \|/.test(tab) && /\| Inspección de EPP \| Sí \| Sí \| Sí \| Sí \| Sí \| Sí \|/.test(tab), tab.slice(0, 300));
     const ctr = fs.readFileSync(path.join(RAIZ, 'comercial', 'CONTRATO.md'), 'utf8'), pre = fs.readFileSync(path.join(RAIZ, 'comercial', 'PRECIOS.md'), 'utf8');
     ok('v175: el contrato dice que los datos nunca se bloquean y que a los 60 días de vencida la licencia el portal queda en solo lectura (igual en la licencia del portal) y nombra los planes que existen', /En ningún caso EL PROVEEDOR impide el acceso a los datos ni borra información/.test(ctr) && /modo de solo lectura/.test(ctr) && /solo lectura/.test(leer('licencia.html')) && /hasta el valor pagado/.test(leer('licencia.html')) && /Micro 7, SG-SST Esencial, SG-SST \+ Obra o Integral/.test(ctr) && /«Obra» no se vende solo/.test(pre) && /\{\{MODULOS_POR_PLAN\}\}/.test(pre));
   }
@@ -3770,7 +3779,7 @@ grupo('v175: venta protegida, licencia con solo lectura, Micro 7 y Decreto 1040'
   ok('licencia: la llave pública está puesta y la privada NO está en el proyecto', /LICENCIA_LLAVE_PUBLICA = \{"kty":"EC"/.test(leer('licencia.js')) && !/"d":"/.test(leer('licencia.js')));
   ok('Micro 7: máximo 8 módulos visibles (más usuarios y tablero) e incluye convivencia por el Decreto 1040', (() => { const m = /micro: \{[^}]*mods: \[([^\]]*)\]/.exec(leer('empresa-motor.js')); if (!m) return false;
     const l = m[1].split(',').map((x) => x.trim().replace(/'/g, '')).filter((x) => x !== 'usuarios' && x !== 'tablero'); return l.length <= 8 && l.indexOf('convivencia') !== -1; })());
-  ok('Micro 7 tiene precio en PRECIOS.md', /\| Micro 7 \| 190\.000/.test(leer('comercial/PRECIOS.md')));
+  ok('Micro 7 tiene precio en PRECIOS.md', /\| Micro 7 \| 220\.000/.test(leer('comercial/PRECIOS.md')));
   const cv = leer('convivencia.html'), g = leer('backends/backend-sgsst.gs');
   ok('Decreto 1040: pestaña con los requisitos (política participativa, protocolo, canales, capacitación anual…) y plantillas en PDF', /id: 'd1040', nombre: 'Decreto 1040'/.test(cv) && /function pdfPolitica1040/.test(cv) && /function pdfProtocolo1040/.test(cv) && /cero tolerancia/.test(cv));
   ok('Decreto 1040: medidas de protección en la queja, plazo de 5 días hábiles en acoso sexual y 6 meses contra represalias', /MEDIDAS_1040/.test(cv) && /sumarHabiles\(q\.medSolicitud, 5\)/.test(cv) && /const seisMeses = /.test(cv) && /sumarHabiles_\(r\.medSolicitud, 5\)/.test(g));

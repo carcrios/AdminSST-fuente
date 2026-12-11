@@ -3,6 +3,12 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v194 — Planes por grupo de la Res. 0312 y activación automática
+
+- **Un plan por grupo de estándares:** Agro 3 (unidades agropecuarias de hasta 10, art. 7), Micro 7 (hasta 10, riesgo I a III, art. 3), **Pyme 21** (nuevo: 11 a 50, riesgo I a III, art. 9) y SG-SST Esencial (60 estándares: más de 50 o riesgo IV y V, art. 16). + Obra e Integral siguen igual.
+- **Se activa solo:** en el configurador, al escribir los trabajadores, la clase de riesgo y si es agropecuaria, se prende el plan que le corresponde a la empresa. Si ya se escogió + Obra, Integral o módulos sueltos, no se cambia: avisa qué plan le toca por la 0312.
+- Anexo 1 (precios): Agro 3 $150.000/mes, Micro 7 $220.000/mes, Pyme 21 $400.000/mes; subir de plan porque la empresa cambió de grupo no paga setup otra vez.
+
 ## v193 — Conservar la información 20 años (Dec. 1072, art. 2.2.4.6.13)
 
 - **Archivo anual automático:** ya no hay que acordarse de correrlo. El aviso diario mueve al libro de archivo lo cerrado de años anteriores, por lotes, y deja de revisar cuando ya no queda nada de ese año.

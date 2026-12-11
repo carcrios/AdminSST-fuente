@@ -49,7 +49,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `dialogo.js` | 84 | Ventanas del portal en vez de las del navegador (v132) | todas |
 | `empezar-reglas.js` | 179 | Por dónde iniciar (v172; v174 sin la fase de instalar) | empezar, index |
 | `empezar.app.js` | 174 | Por dónde iniciar (v172) | empezar |
-| `empresa-motor.js` | 415 | Lo que hace funcionar empresa.js (v116) | todas |
+| `empresa-motor.js` | 433 | Lo que hace funcionar empresa.js (v116) | todas |
 | `empresa.js` | 746 | Sitio multiempresa (tu marca) | todas |
 | `evidencias-reglas.js` | 197 | Carpeta de evidencias por estándar (v105) | analitica, evidencias, informe |
 | `frases-indicadores.js` | 65 | Indicadores que hablan (v182) | indicadores, informe-mes |
@@ -111,7 +111,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `calidad.html` | 560 | registros.js, qr.js |
 | `cierre-mes.html` | 226 | informe-reglas.js, registros.js |
 | `comite-emergencias.html` | 91 | qr.js, comites.js |
-| `configurar-empresa.html` | 681 | qr.js, auditorias-plantillas.js, preop-formularios.js, preop-base.js, inspecciones-plantillas.js, ayuda-guias.js, menus-empresa.js |
+| `configurar-empresa.html` | 702 | qr.js, auditorias-plantillas.js, preop-formularios.js, preop-base.js, inspecciones-plantillas.js, ayuda-guias.js, menus-empresa.js |
 | `contratista-portal.html` | 102 | contratistas-docs.js |
 | `contratistas.html` | 529 | registros.js, qr.js, contratistas-docs.js |
 | `convivencia.html` | 863 | cifrado.js, qr.js, registros.js, comites.js |
@@ -230,6 +230,6 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 
 | Archivo | Líneas | Qué revisa |
 |---|---|---|
-| `pruebas/pruebas.js` | 4110 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
+| `pruebas/pruebas.js` | 4119 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
 | `pruebas/unitarias.js` | 346 | Lógica pura: se ejecuta la función y se compara el resultado |
 | `pruebas/navegador.js` | 1759 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |
