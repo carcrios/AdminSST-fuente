@@ -39,7 +39,7 @@ const CONTACTO_EPP = { nombre: 'Responsable de SST', whatsapp: '' };
 
 // Los datos de la empresa (nombre, correos, WhatsApp de EPP) están en 01-Empresa.gs:
 // así una actualización del portal puede reemplazar este archivo sin tocarlos.
-const VERSION_PORTAL = 'v192';
+const VERSION_PORTAL = 'v193';
 
 /* ════════════════════════════════════════════════════════════
    De aquí para abajo no hace falta tocar nada.
@@ -5841,7 +5841,7 @@ function modulo_sgsst_() {
    Avisos diarios por correo: se programan solos (v136). Para apagarlos: propiedad AVISOS_APAGADOS = 1.
    ============================================================ */
 
-const VERSION_SGSST = 'v192';   // la muestra el panel del asesor para saber qué clientes están desactualizados
+const VERSION_SGSST = 'v193';   // la muestra el panel del asesor para saber qué clientes están desactualizados
 const API_TOKEN = tokenPortal_();
 const CORREOS_AVISO = correosPortal_();
 // Otras hojas que se copian en el respaldo semanal junto con esta (permisos, ATS,
@@ -9789,6 +9789,8 @@ function avisoDiario() {
   let tareas = 0; try { tareas = avisoTareasAsesor_(); } catch (e) { console.log('Avisos de tareas del asesor: ' + e.message); }
   let personales = 0; try { personales = avisoPersonalDiario_(); } catch (e) { console.log('Avisos personales: ' + e.message); }
   try { if (hoyISO_().slice(8) === '01') informeMensual(); } catch (e) { console.log('Informe del mes: ' + e.message); }
+  try { exportacionAutomatica_(); } catch (e) { console.log('Exportación anual: ' + e.message); }   // v193: 20 años
+  try { archivoAutomatico_(); } catch (e) { console.log('Archivo anual: ' + e.message); }   // v193
   // v191: resumen de lo vencido también por Telegram / webhook (solo cifras)
   try { if (regSheet_().getLastRow() >= 2) { const i0 = pendientes_().items.filter(function (x) { return x.diario; }); if (i0.length) { const c0 = cuerpoAviso_(i0);
       if (c0.vencido) avisoExterno_('Hoy hay ' + c0.vencido + ' tema(s) vencido(s) y ' + c0.pronto + ' por vencer en el SG-SST. Revísalos en el portal.'); } } } catch (e) {}
@@ -9983,6 +9985,94 @@ function archivarAniosAnteriores() {
     return t;
   } finally { LOCK_TOMADO_--; lock.releaseLock(); }
 }
+
+/* ===== v193 · CONSERVAR 20 AÑOS (Dec. 1072, art. 2.2.4.6.13) =====
+   1) El archivo anual corre solo: cada día, mientras quede algo de años anteriores por archivar, mueve un lote
+      (1500) y, cuando ya no queda nada, no vuelve a leer la hoja hasta el año siguiente.
+   2) Exportación anual legible: en enero se exporta todo el año anterior a una carpeta «SG-SST Exportación AAAA»
+      (dentro de Respaldos SG-SST): un libro con una hoja por tipo de registro y una columna por dato, más su
+      copia en Excel (.xlsx) y en PDF. Se abre con cualquier programa, sin el portal ni Apps Script.
+      Las fotos y firmas siguen en la carpeta «Fotos y firmas SG-SST» de Drive.
+   ▶ A mano: «exportarAnio» (pide el año en EXPORTAR_ANIO o toma el año pasado). */
+function archivoAutomatico_() {
+  const props = PropertiesService.getScriptProperties(), clave = 'ARCHIVO_LISTO_' + archivoCorte_().slice(0, 4);
+  if (props.getProperty(clave)) return 'ya';
+  const r = String(archivarAniosAnteriores() || '');
+  if (/^Nada que archivar/.test(r)) props.setProperty(clave, '1');
+  return r;
+}
+function exportarAnio() {
+  const p = Number(PropertiesService.getScriptProperties().getProperty('EXPORTAR_ANIO') || 0);
+  return exportacionAnual_(p > 2000 ? p : Number(hoyISO_().slice(0, 4)) - 1);
+}
+function exportacionAutomatica_() {
+  const props = PropertiesService.getScriptProperties(), anio = Number(hoyISO_().slice(0, 4)) - 1, clave = 'EXPORTADO_' + anio;
+  if (props.getProperty(clave) || hoyISO_().slice(5, 7) !== '01') return 'ya';
+  const r = exportacionAnual_(anio); props.setProperty(clave, new Date().toISOString()); return r;
+}
+function planoExport_(o, pref, out, prof) {
+  if (o === null || o === undefined) return out;
+  if (Array.isArray(o)) {
+    if (o.every(function (x) { return x === null || typeof x !== 'object'; })) { out[pref] = o.join(', '); return out; }
+    if (prof > 2) { out[pref] = '(' + o.length + ' elementos)'; return out; }
+    o.slice(0, 30).forEach(function (x, i) { planoExport_(x, pref + '.' + (i + 1), out, prof + 1); }); return out;
+  }
+  if (typeof o === 'object') {
+    if (prof > 3) return out;
+    Object.keys(o).forEach(function (k) { if (k.charAt(0) === '_') return; planoExport_(o[k], pref ? pref + '.' + k : k, out, prof + 1); }); return out;
+  }
+  let v = String(o);
+  if (/^(data:|IMGREF:|DRIVE:)/.test(v)) v = '(imagen o firma en Drive)';
+  if (v.length > 5000) v = v.slice(0, 5000) + '…';
+  out[pref] = (/^[=+\-@]/.test(v)) ? "'" + v : v; return out;
+}
+function exportacionAnual_(anio) {
+  const ini = anio + '-01-01', fin = (anio + 1) + '-01-01', reg = regSheet_(), last = reg.getLastRow();
+  if (last < 2) return 'Nada que exportar.';
+  const filas = reg.getRange(2, 1, last - 1, COLS_REG.length).getValues().filter(function (v) {
+    const f = v[4] instanceof Date ? Utilities.formatDate(v[4], 'America/Bogota', 'yyyy-MM-dd') : String(v[4] || '').slice(0, 10);
+    return !v[11] && f >= ini && f < fin; });
+  if (!filas.length) return 'No hay registros de ' + anio + '.';
+  // Todos los datos de una sola lectura (más rápido que registro por registro).
+  const dSh = datosSheet_(), nd = dSh.getLastRow(), porId = {};
+  if (nd > 1) dSh.getRange(2, 1, nd - 1, 3).getValues().forEach(function (r) { (porId[r[0]] = porId[r[0]] || []).push({ key: r[1], texto: r[2] }); });
+  const porTipo = {};
+  filas.forEach(function (v) {
+    const base = { id: v[0], estado: v[3], fecha: v[4] instanceof Date ? Utilities.formatDate(v[4], 'America/Bogota', 'yyyy-MM-dd') : String(v[4] || ''), titulo: v[5],
+        responsable: v[6], vence: v[7] };
+    let doc = {}; try { const m = reensamblar_(porId[v[0]] || []); doc = m.doc ? JSON.parse(m.doc) : {}; } catch (e) {}
+    if (!doc || !Object.keys(doc).length) { try { doc = JSON.parse(v[8] || '{}'); } catch (e) { doc = {}; } }
+    (porTipo[v[1]] = porTipo[v[1]] || []).push(planoExport_(doc, '', Object.assign({}, base), 0));
+  });
+  const empresa = nombreEmpresa_(perfilEmpresa_()), raiz = carpetaRaiz_('CARPETA_RESPALDOS', 'Respaldos SG-SST');
+  const it = raiz.getFoldersByName('SG-SST Exportación ' + anio), carpeta = it.hasNext() ? it.next() : raiz.createFolder('SG-SST Exportación ' + anio);
+  const libro = SpreadsheetApp.create('SG-SST ' + anio + ' — ' + empresa + ' (exportación para conservar 20 años)');
+  DriveApp.getFileById(libro.getId()).moveTo(carpeta);
+  const tipos = Object.keys(porTipo).sort(), indice = [['Tipo de registro', 'Registros', 'Hoja']];
+  tipos.forEach(function (t, i) {
+    const lista = porTipo[t], cols = [];
+    lista.forEach(function (o) { Object.keys(o).forEach(function (k) { if (cols.indexOf(k) === -1 && cols.length < 80) cols.push(k); }); });
+    const nombre = String(t).slice(0, 90), h = i === 0 ? libro.getSheets()[0].setName(nombre) : libro.insertSheet(nombre);
+    h.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+    h.getRange(2, 1, lista.length, cols.length).setValues(lista.map(function (o) { return cols.map(function (k) { return o[k] === undefined ? '' : o[k]; }); }));
+    h.setFrozenRows(1); indice.push([t, lista.length, nombre]);
+  });
+  const hi = libro.insertSheet('Índice', 0);
+  hi.getRange(1, 1).setValue('SG-SST ' + empresa + ' — registros de ' + anio + '. Exportado el ' + hoyISO_()
+      + '. Conservar mínimo 20 años (Dec. 1072, art. 2.2.4.6.13). Las fotos y firmas están en la carpeta «Fotos y firmas SG-SST» de Drive.');
+  hi.getRange(3, 1, indice.length, 3).setValues(indice); hi.getRange(3, 1, 1, 3).setFontWeight('bold');
+  SpreadsheetApp.flush();
+  const nombreArch = 'SG-SST ' + anio + ' — ' + empresa;
+  try { carpeta.createFile(DriveApp.getFileById(libro.getId()).getAs('application/pdf')).setName(nombreArch + '.pdf'); } catch (e) { console.log('PDF: ' + e.message); }
+  try {
+    const x = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + libro.getId() + '/export?format=xlsx', { headers: { Authorization: 'Bearer '
+        + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (x.getResponseCode() === 200) carpeta.createFile(x.getBlob()).setName(nombreArch + '.xlsx');
+  } catch (e) { console.log('Excel: ' + e.message); }
+  const t = filas.length + ' registro(s) de ' + anio + ' exportados (' + tipos.length + ' tipos) a ' + carpeta.getUrl();
+  registrarEvento_('', 'EXPORTACION', 'APLICADO', t, '', '', 'exportacion'); console.log(t);
+  return t;
+}
 function avisoSemanal() {
   const hoy = hoyISO_(), en7 = sumarDias_(hoy, 7);
   if (regSheet_().getLastRow() < 2) return 'Nada que revisar.';
@@ -10087,7 +10177,7 @@ function ia_(body) {
       doGet: doGet,
       doPost: doPost,
       libro: __entorno.libro,
-      funciones: { verLibro: verLibro, verificarBitacora: verificarBitacora, revisarSesionObra: revisarSesionObra, codigoAdministrador: codigoAdministrador, migrarImagenesADrive: migrarImagenesADrive, asignarPersonaIds: asignarPersonaIds, respaldoSemanal: respaldoSemanal, probarRestauracion: probarRestauracion, restaurarDesdeRespaldo: restaurarDesdeRespaldo, instalarRespaldo: instalarRespaldo, vigilarClientes: vigilarClientes, instalarVigilancia: instalarVigilancia, instalarAvisosDiarios: instalarAvisosDiarios, informeMensual: informeMensual, actualizarEsquema: actualizarEsquema, avisoDiario: avisoDiario, archivoVistaPrevia: archivoVistaPrevia, archivoAnualVistaPrevia: archivoAnualVistaPrevia, archivarAniosAnteriores: archivarAniosAnteriores, avisoSemanal: avisoSemanal }
+      funciones: { verLibro: verLibro, verificarBitacora: verificarBitacora, revisarSesionObra: revisarSesionObra, codigoAdministrador: codigoAdministrador, migrarImagenesADrive: migrarImagenesADrive, asignarPersonaIds: asignarPersonaIds, respaldoSemanal: respaldoSemanal, probarRestauracion: probarRestauracion, restaurarDesdeRespaldo: restaurarDesdeRespaldo, instalarRespaldo: instalarRespaldo, vigilarClientes: vigilarClientes, instalarVigilancia: instalarVigilancia, instalarAvisosDiarios: instalarAvisosDiarios, informeMensual: informeMensual, actualizarEsquema: actualizarEsquema, avisoDiario: avisoDiario, archivoVistaPrevia: archivoVistaPrevia, archivoAnualVistaPrevia: archivoAnualVistaPrevia, archivarAniosAnteriores: archivarAniosAnteriores, exportarAnio: exportarAnio, avisoSemanal: avisoSemanal }
     };
   })();
   return __sgsst;
@@ -10114,4 +10204,5 @@ function sgsst__avisoDiario() { return modulo_sgsst_().funciones.avisoDiario.app
 function sgsst__archivoVistaPrevia() { return modulo_sgsst_().funciones.archivoVistaPrevia.apply(null, arguments); }
 function sgsst__archivoAnualVistaPrevia() { return modulo_sgsst_().funciones.archivoAnualVistaPrevia.apply(null, arguments); }
 function sgsst__archivarAniosAnteriores() { return modulo_sgsst_().funciones.archivarAniosAnteriores.apply(null, arguments); }
+function sgsst__exportarAnio() { return modulo_sgsst_().funciones.exportarAnio.apply(null, arguments); }
 function sgsst__avisoSemanal() { return modulo_sgsst_().funciones.avisoSemanal.apply(null, arguments); }

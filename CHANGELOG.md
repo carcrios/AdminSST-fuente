@@ -3,6 +3,12 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v193 — Conservar la información 20 años (Dec. 1072, art. 2.2.4.6.13)
+
+- **Archivo anual automático:** ya no hay que acordarse de correrlo. El aviso diario mueve al libro de archivo lo cerrado de años anteriores, por lotes, y deja de revisar cuando ya no queda nada de ese año.
+- **Exportación anual legible:** cada enero se exporta todo el año anterior a la carpeta «SG-SST Exportación AAAA» (dentro de Respaldos SG-SST): un libro con una hoja por tipo de registro y una columna por dato, más una copia en Excel (.xlsx) y otra en PDF. Se abre con cualquier programa, sin el portal. Las fotos y firmas siguen en «Fotos y firmas SG-SST».
+- A mano: `exportarAnio` (año en la propiedad `EXPORTAR_ANIO`; si no, el año pasado).
+
 ## v192 — Revisión completa con 7 revisores: correcciones
 
 - **Convivencia y sedes:** los pendientes ya no muestran acciones reservadas de Convivencia ni registros de otra sede; nadie que no pueda ver un acta reservada puede cambiarla; no se crean registros de otra sede; adjuntos, historial y búsqueda respetan la sede.

@@ -190,7 +190,7 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 | `backends/backend-ats.gs` | 921 | Análisis de Trabajo Seguro (SSTA-F-007) — Portal SSTA | 46 |
 | `backends/backend-epp.gs` | 1101 | Inspección de EPP (SSTA-F-006) — Portal SSTA | 38 |
 | `backends/backend-personal-autorizado.gs` | 1030 |  | 41 |
-| `backends/backend-sgsst.gs` | 4304 | Gestión del SG-SST — Portal SSTA | 290 |
+| `backends/backend-sgsst.gs` | 4394 | Gestión del SG-SST — Portal SSTA | 295 |
 | `backends/permisos/config-alturas.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Alturas | 0 |
 | `backends/permisos/config-caliente.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Caliente | 0 |
 | `backends/permisos/config-confinados.gs` | 18 | Lo ÚNICO propio del permiso de Espacios Confinados | 0 |
@@ -230,6 +230,6 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 
 | Archivo | Líneas | Qué revisa |
 |---|---|---|
-| `pruebas/pruebas.js` | 4095 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
+| `pruebas/pruebas.js` | 4110 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
 | `pruebas/unitarias.js` | 346 | Lógica pura: se ejecuta la función y se compara el resultado |
-| `pruebas/navegador.js` | 1757 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |
+| `pruebas/navegador.js` | 1759 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |

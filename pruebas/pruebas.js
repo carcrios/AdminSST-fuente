@@ -4076,6 +4076,21 @@ grupo('v191: fotos y firmas en Drive, permisos por sede, avisos por Telegram y l
   ok('empresas/LEEME.txt advierte respaldar la carpeta y explica ?e=', /copia de esta carpeta/.test(leer('empresas/LEEME.txt')) && /\?e=acme/.test(leer('empresas/LEEME.txt')));
 });
 
+grupo('v193: conservar 20 años (archivo anual automático y exportación legible del año)', () => {
+  const { crearEntorno } = require('./simulador-apps-script');
+  const g = leer('backends/backend-sgsst.gs');
+  const E = crearEntorno(path.join(RAIZ, 'backends/backend-sgsst.gs'), { fechasComoSheets: true });
+  const o = E.ctx.planoExport_({ a: 1, firma: 'data:image/png;base64,xx', ref: 'IMGREF:abc', b: { c: 'x', _priv: 1 }, l: [1, 2], t: [{ n: 'Ana' }, { n: 'Luis' }],
+      f: '=HYPERLINK(1)' }, '', { id: 'R1' }, 0);
+  ok('exportación: un dato por columna (anidados con punto, listas unidas)', o.id === 'R1' && o.a === '1' && o['b.c'] === 'x' && o.l === '1, 2' && o['t.2.n'] === 'Luis');
+  ok('exportación: fotos y firmas no van en la hoja (quedan en Drive) y no se exportan campos internos', o.firma === '(imagen o firma en Drive)'
+      && o.ref === '(imagen o firma en Drive)' && !('b._priv' in o));
+  ok('exportación: neutraliza fórmulas', o.f === "'=HYPERLINK(1)");
+  ok('el aviso diario exporta en enero el año anterior y corre el archivo anual solo', /exportacionAutomatica_\(\)/.test(g) && /archivoAutomatico_\(\)/.test(g) && /slice\(5, 7\) !== '01'/.test(g));
+  ok('exportación en Excel y PDF en la carpeta «SG-SST Exportación AAAA»', /format=xlsx/.test(g) && /application\/pdf/.test(g) && /SG-SST Exportación /.test(g));
+  ok('el archivo anual deja de leer la hoja cuando ya no hay nada que archivar ese año', /ARCHIVO_LISTO_/.test(g));
+});
+
 /* ═══════════════════════════════════════════════════════════ */
 console.log('\n╔══════════════════════════════════════════════════════╗');
 console.log('║   PRUEBAS DEL PORTAL SSTA — antes de desplegar        ║');
