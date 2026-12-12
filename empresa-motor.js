@@ -388,8 +388,10 @@
           'html body .pub-hero{box-shadow:0 18px 40px ' + 'rgba(' + rgb.join(',') + ',.28) !important;}' +
           'html body .hdr-acc .btn-gestion[aria-pressed="true"],html body .sg-btn{background:linear-gradient(135deg,' + mez(255, .1) + ',' + mez(0, .25) + ') !important;}' +
           // y también el encabezado de cada página, los títulos de sección y el botón principal de entrar.
-          'html body .hdr,html body .header{background:radial-gradient(80% 100% at 0 100%,' + mez(0, .35) + ',transparent 65%),linear-gradient(135deg,' + mez(255, .15) + ',' + mez(0, .2) + ') !important;box-shadow:0 16px 36px rgba(' + rgb.join(',') + ',.25) !important;}' +
-          'html body .section-title:not(.locked),html body .acceso-rol .ar-si{background:linear-gradient(135deg,' + mez(255, .1) + ',' + mez(0, .25) + ') !important;}';
+          // v195 (estilo premium): fondo azul noche con el color de la empresa como brillo, no como relleno.
+          'html body .hdr,html body .header,html body .pub-hero{background:radial-gradient(65% 95% at 100% 0,rgba(' + rgb.join(',') + ',.5),transparent 62%),' +
+          'linear-gradient(140deg,var(--noche-2),var(--noche)) !important;box-shadow:0 14px 34px rgba(14,23,38,.22) !important;}' +
+          'html body .section-title:not(.locked),html body .acceso-rol .ar-si{background:linear-gradient(135deg,var(--noche-2),var(--noche)) !important;border-bottom:2px solid ' + E.colorMarca + ';}';
       }
       st.textContent = css;
       (document.head || document.documentElement).appendChild(st);

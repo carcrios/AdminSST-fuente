@@ -3,6 +3,13 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v195 — Estilo premium
+
+- **Colores:** azul noche y dorado sobrio sobre fondo marfil, en lugar del azul eléctrico, violeta y los fondos de colores. El color de cada empresa queda como un brillo sobre el azul noche de los encabezados.
+- **Letra de títulos:** DM Serif Display (con remates), guardada dentro del sitio para que se vea igual sin señal. El texto sigue en IBM Plex Sans.
+- **Botón principal** en azul noche; tarjetas blancas con borde fino y sombra suave; el foco de los campos en dorado.
+- No cambian los colores de semáforo (verde, ámbar, rojo), la emergencia en rojo, las señales ISO 7010 (la de obligación sigue azul), el modo oscuro ni los PDF.
+
 ## v194 — Planes por grupo de la Res. 0312 y activación automática
 
 - **Un plan por grupo de estándares:** Agro 3 (unidades agropecuarias de hasta 10, art. 7), Micro 7 (hasta 10, riesgo I a III, art. 3), **Pyme 21** (nuevo: 11 a 50, riesgo I a III, art. 9) y SG-SST Esencial (60 estándares: más de 50 o riesgo IV y V, art. 16). + Obra e Integral siguen igual.

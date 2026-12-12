@@ -17,7 +17,7 @@
      la versión más nueva del formulario cuando hay señal).
    ============================================================ */
 
-const CACHE_NAME = 'ssta-portal-v194';
+const CACHE_NAME = 'ssta-portal-v195';
 
 const PAGES = [
   './',
@@ -124,6 +124,7 @@ const STATIC_ASSETS = [
   './fonts/manrope-latin-600-normal.woff2',
   './fonts/manrope-latin-700-normal.woff2',
   './fonts/manrope-latin-800-normal.woff2',
+  './fonts/dm-serif-display-latin-400-normal.woff2',
   './fonts/ibm-plex-mono-latin-600-normal.woff2',
   './kit-documental.js',
   './valida.js',

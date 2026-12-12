@@ -1330,3 +1330,55 @@ body.con-barra-inferior .gf-panel{bottom:calc(150px + env(safe-area-inset-bottom
 .ia-sug{margin-top:8px;padding:10px 12px;border:1.5px dashed var(--azul-600);border-radius:var(--r-m);background:var(--n-50);}
 .ia-tit{font-size:var(--fs-menor);font-weight:800;color:var(--muted);margin-bottom:4px;}
 .ia-txt{white-space:pre-wrap;margin-bottom:8px;}
+
+
+/* ══════════════════════════════════════════════════════════════════════
+   v195 · Estilo premium (claro): azul noche, dorado sobrio, fondo marfil y
+   títulos con letra de remates (DM Serif Display, va dentro del sitio: sin
+   señal se ve igual). Solo cambia colores, letra de títulos y sombras; los
+   colores de semáforo (verde, ámbar, rojo), las señales ISO 7010 y los PDF no
+   cambian. El modo oscuro sigue igual.
+   ══════════════════════════════════════════════════════════════════════ */
+@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/dm-serif-display-latin-400-normal.woff2') format('woff2');}
+:root{--noche:#0e1726; --noche-2:#1b2a44; --oro:#b8923a; --oro-claro:#d9b866; --oro-txt:#1d1606; --marfil:#f6f3ec; --iso-azul-1:#3d7bdc; --iso-azul-2:#1f5fbf;}
+@media screen and (prefers-color-scheme: light), screen and (prefers-color-scheme: no-preference){
+  html:root{   /* html:root le gana a los :root de cada página y de sgsst.css */
+    --font-display:'DM Serif Display', Georgia, 'Times New Roman', serif;
+    --azul:#1b2a44; --violeta:#0e1726; --cian-500:#24344f; --foco:#1b2a44; --tinta:#0e1726; --ink:#0e1726;
+    --azul-50:#f3eee3; --azul-100:#e6dfcf; --ambar-300:#d9b866; --ambar-450:#b8923a; --ambar-600:#b8923a; --amarillo-400:#d4b25e; --amber:#b8923a;
+    --n-50:#faf8f3; --n-100:#f1ede4; --n-150:#e8e2d6; --bg:#f4f1ea; --line:#e4ddcf;
+    --primario:#1b2a44; --primario-hover:#0e1726;
+    --n-450:#6b6b6b; --mal:#b02f25; --ink-muted:#56636f; --muted:#56636f; --tenue:#4f5f78;
+        /* textos grises y rojo con contraste AA sobre el marfil */   /* el único botón primario (v162) pasa a azul noche */
+  }
+  html{font-synthesis-weight:none;}   /* la letra de títulos tiene un solo grosor: no se «engorda» a la fuerza */
+  html body{background:var(--marfil);}
+  html body h1,html body .hdr h1,html body .header h1,html body .barra h1{font-family:var(--font-display);font-weight:400;letter-spacing:-.005em;}
+  html body .card h2,html body .section h2,html body .pub-hero h2{font-family:var(--font-display);font-weight:400;}
+  /* Encabezados y portada: azul noche con un brillo dorado, sin retícula de colores */
+  html body .hdr,html body .header,html body .pub-hero{background:radial-gradient(60% 90% at 100% 0,rgba(184,146,58,.32),transparent 62%),linear-gradient(140deg,var(--noche-2),var(--noche));
+    box-shadow:0 14px 34px rgba(14,23,38,.22);}
+  html body .hdr::before,html body .header::before,html body .pub-hero::after{opacity:.35;}
+  html body .hdr .eyebrow{color:var(--oro-claro);letter-spacing:.2em;}
+  html body .hdr a.back,html body .hdr a,html body .header a{border-color:rgba(217,184,102,.45);}
+  /* Superficies: blancas, borde fino marfil y sombra suave */
+  html body .section,html body .choice-card,html body .card,html body .exec-card,html body .sig-block,html body .opcion,html body .resumen{background:#fff;border:1px solid var(--line);
+    box-shadow:0 8px 24px rgba(14,23,38,.06);-webkit-backdrop-filter:none;backdrop-filter:none;}
+  html body .section-title{background:linear-gradient(135deg,var(--noche-2),var(--noche));letter-spacing:.14em;}
+  html body .choice-card:hover{box-shadow:0 0 0 1px var(--oro),0 10px 26px rgba(14,23,38,.08);}
+  /* Campos */
+  html body .field input:focus,html body .field textarea:focus,html body .field select:focus,html body .sig-fields input:focus,html body .searchbar input:focus{border-color:var(--oro);box-shadow:0 0 0 4px rgba(184,146,58,.16);}
+  html body .searchbar input,html body .hdr-acc .btn-clave{box-shadow:0 4px 14px rgba(14,23,38,.06);}
+  /* Botones: principal azul noche; el dorado para lo destacado */
+  html:not(.modo-sol) body .btn:not(.ghost):not(.sec):not(.rojo):not(:disabled),html:not(.modo-sol) body .btn-main:not(:disabled){box-shadow:0 6px 16px rgba(14,23,38,.18) !important;letter-spacing:.01em;}
+  html body .pub-tile.azul{background:radial-gradient(70% 90% at 100% 0,rgba(184,146,58,.35),transparent 62%),linear-gradient(150deg,var(--noche-2),var(--noche));box-shadow:0 12px 26px rgba(14,23,38,.22);}
+  html body .pub-tile.sol{color:var(--oro-txt);box-shadow:0 12px 26px rgba(184,146,58,.25);}
+  html body .tab .count{opacity:1;}
+  html body .tiempo.warn{color:var(--rojo-700);}
+  /* Barra inferior y logo */
+  html body .barra-inferior{box-shadow:0 12px 30px rgba(14,23,38,.16);}
+  html body .barra .marca{box-shadow:0 4px 14px rgba(14,23,38,.1);}
+  html body .i18n-btn button[aria-pressed="true"]{background:var(--oro);color:var(--oro-txt);}
+  /* Las señales de obligación siguen azules (ISO 7010), no del color de la marca */
+  .sg-iso.circ{background:linear-gradient(160deg,var(--iso-azul-1),var(--iso-azul-2));}
+}
