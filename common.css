@@ -1370,25 +1370,34 @@ body.con-barra-inferior .gf-panel{bottom:calc(150px + env(safe-area-inset-bottom
   html body .tab .count{opacity:1;}
   html body .tiempo.warn{color:var(--rojo-700);}
   html body .i18n-btn button[aria-pressed="true"]{background:var(--naranja-txt);color:var(--blanco);}
-  /* Inicio (W1): saludo sobre fondo claro, un solo botón naranja (preoperacional), lo demás en lista */
-  html body .pub-hero{background:transparent !important;color:var(--noche);box-shadow:none !important;padding:8px 2px 4px;}
-  html body .pub-hero::after{display:none;}
-  html body .pub-emp{background:var(--blanco);border:1px solid var(--line);color:var(--noche);}
-  html body .pub-hero h2{color:var(--noche);font-size:var(--fs-h1);}
-  html body .pub-hero #pubHola{color:var(--naranja-txt);}
-  html body .pub-hero p,html body .pub-fecha{color:var(--gris-marca);opacity:1;}
-  html body .pub-tiles{grid-template-columns:1fr;gap:10px;}
-  html body .pub-tile{flex-direction:row;align-items:center;min-height:64px;gap:14px;padding:12px 18px;border-radius:var(--r-xl);}
-  html body .pub-tile .ic{width:26px;height:26px;flex:none;}
-  html body .pub-tile > span{flex:1;min-width:0;}
-  html body .pub-tile.azul{background:var(--naranja);color:var(--blanco);box-shadow:0 8px 20px rgba(255,90,31,.28);}
-  html body .pub-tile.azul b{font-family:var(--font-display);font-size:var(--fs-subtitulo);}   /* letra grande: contraste AA de texto grande */
-  html body .pub-tile.azul small{display:none;}
-  html body .pub-tile.sol,html body .pub-emergencia.pub-llegue{background:var(--blanco);color:var(--noche);border:1px solid var(--line);box-shadow:none;}
-  html body .pub-tile.sol b,html body .pub-emergencia.pub-llegue b{font-size:var(--fs-campo);font-family:var(--font-ui,inherit);letter-spacing:0;}
-  html body .pub-tile.sol small,html body .pub-emergencia.pub-llegue small{color:var(--gris-marca);opacity:1;}
-  html body .pub-emergencia:not(.pub-llegue){background:var(--blanco);color:var(--rojo-700);border:1.5px solid var(--rojo-700);box-shadow:none;}
-  html body .pub-emergencia:not(.pub-llegue) small{color:var(--rojo-700);opacity:1;}
+  /* Inicio v197 (estilo P «Día» con los colores del manual): saludo grande y aireado, nombre en naranja,
+     una sola lista blanca con líneas finas, emergencia como enlace rojo; sin tarjetas de colores. */
+  html body #pub .pub-hero{background:none !important;color:var(--noche);box-shadow:none !important;border-radius:0;padding:26px 4px 6px;}
+  html body #pub .pub-hero::after{display:none;}
+  html body #pub .pub-emp{background:none;border:0;padding:0;gap:10px;color:var(--naranja-txt);font-size:var(--fs-etiqueta);letter-spacing:.14em;text-transform:uppercase;}
+  html body #pub .pub-emp .pub-logo{width:34px;height:34px;}
+  html body #pub .pub-hero h2{color:var(--noche);font-size:var(--fs-hero);line-height:1.02;margin-top:22px;}
+  html body #pub #pubNombre{display:block;color:var(--naranja-txt);}
+  html body #pub .pub-preg{font-size:var(--fs-campo);font-weight:600;color:var(--noche);margin-top:14px;opacity:1;}
+  html body #pub .pub-hero p#pubSub{color:var(--muted);font-weight:500;margin-top:2px;}
+  html body #pub .pub-fecha{color:var(--muted);font-weight:500;opacity:1;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);}
+  html body #pub .pub-tiles{grid-template-columns:1fr;gap:0;margin-top:18px;}
+  html body #pub .pub-tile,html body #pub .pub-emergencia{flex-direction:row;align-items:center;min-height:68px;gap:16px;padding:14px 20px;margin:0;border-radius:0;box-shadow:none;}
+  html body #pub .pub-tile .ic,html body #pub .pub-emergencia .ic{width:24px;height:24px;flex:none;}
+  html body #pub .pub-tile > span,html body #pub .pub-emergencia > span{flex:1;min-width:0;}
+  html body #pub .pub-tile.azul{background:var(--naranja);color:var(--blanco);border-radius:var(--r-xl);margin-bottom:14px;box-shadow:0 10px 24px rgba(255,90,31,.28);}
+  html body #pub .pub-tile.azul b{font-family:var(--font-display);font-size:var(--fs-subtitulo);}
+  html body #pub .pub-tile.azul small{display:none;}
+  html body #pub .pub-tile.sol,html body #pub .pub-emergencia.pub-llegue{background:var(--blanco);color:var(--noche);border:1px solid var(--line);}
+  html body #pub .pub-tile.sol{border-radius:var(--r-xl) var(--r-xl) 0 0;border-bottom:0;}
+  html body #pub .pub-emergencia.pub-llegue{border-radius:0 0 var(--r-xl) var(--r-xl);box-shadow:0 18px 40px rgba(12,23,41,.06);}
+  html body #pub .pub-tile.sol b,html body #pub .pub-emergencia.pub-llegue b{font-size:var(--fs-campo);font-family:var(--font-ui,inherit);letter-spacing:0;font-weight:600;}
+  html body #pub .pub-tile.sol small,html body #pub .pub-emergencia.pub-llegue small{color:var(--muted);opacity:1;font-weight:500;}
+  html body #pub .pub-tile.sol .ic:first-child,html body #pub .pub-emergencia.pub-llegue .ic:first-child{color:var(--naranja-txt);}
+  html body #pub .pub-tile.sol + *{border-top:1px solid var(--line);}
+  html body #pub .pub-emergencia:not(.pub-llegue){background:none;color:var(--rojo-700);border:0;min-height:56px;margin-top:10px;padding:10px 6px;}
+  html body #pub .pub-emergencia:not(.pub-llegue) b{font-size:var(--fs-campo);}
+  html body #pub .pub-emergencia:not(.pub-llegue) small{color:var(--rojo-700);opacity:1;}
   html body .barra-inferior a.on{background:var(--noche);color:var(--blanco);box-shadow:0 6px 16px rgba(12,23,41,.25);}
   html body .barra-inferior a.on svg{color:var(--naranja-claro);}
   /* Las señales de obligación siguen azules (ISO 7010), no del color de la marca */

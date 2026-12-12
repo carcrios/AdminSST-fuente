@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tqdl5KSjRyYi/NqpjiqpTfi+3cJSUbvY+gHgYwez8uI=' 'sha256-kAYaw+p4IsMt3Pls3UHdkSDmJdL7/HPn93PPIR8uO80=' 'sha256-RZqPs/INcW3KQpUJ2ufgTzMQ0VZq6UHq9PPXQBawboo=' 'sha256-mRN8eukGG0OxKRb2uWviNwRSVIRi53ARhmZ1vw4IHDk=' 'sha256-8BRYyxO0EQSUpFJbKEhDOvci/e9ezVNVhUEHJdPDiu4=' 'sha256-3idzMRl+jG+Awd/40FbOkNRZi7L5T+96lMYWn4Su8TA=' 'sha256-7klLkwyuQTRWeWo7M2ytALmo/KMFPULmGExCi4ECaUI=' 'sha256-PC7Er01QBEqCVEN++EkAz72RBIDwZa1DDos3V3mBkEI=' 'sha256-R7hceuNVD/cwY26wa/77b/pYjKlPm7f1q8hriaBeoC8=' 'sha256-oLUIcb2tmbiDQwEk5AlhJ7xsat+IbceWuG8BylNtCDk=' 'sha256-NC6luF/nJuLx/R4RpIueWFAsIhrHuZfLnuz7MbvxT+M=' 'sha256-XQe1kcb+egK6qJvvc2pwDBWJApRUJf+rmgcwN7bZLDo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tqdl5KSjRyYi/NqpjiqpTfi+3cJSUbvY+gHgYwez8uI=' 'sha256-kAYaw+p4IsMt3Pls3UHdkSDmJdL7/HPn93PPIR8uO80=' 'sha256-RZqPs/INcW3KQpUJ2ufgTzMQ0VZq6UHq9PPXQBawboo=' 'sha256-mRN8eukGG0OxKRb2uWviNwRSVIRi53ARhmZ1vw4IHDk=' 'sha256-8BRYyxO0EQSUpFJbKEhDOvci/e9ezVNVhUEHJdPDiu4=' 'sha256-80t/DRFwLYo2P8zSwrZ5OH+CoTp/9n44OqiRgnZ0LGk=' 'sha256-7klLkwyuQTRWeWo7M2ytALmo/KMFPULmGExCi4ECaUI=' 'sha256-PC7Er01QBEqCVEN++EkAz72RBIDwZa1DDos3V3mBkEI=' 'sha256-R7hceuNVD/cwY26wa/77b/pYjKlPm7f1q8hriaBeoC8=' 'sha256-oLUIcb2tmbiDQwEk5AlhJ7xsat+IbceWuG8BylNtCDk=' 'sha256-NC6luF/nJuLx/R4RpIueWFAsIhrHuZfLnuz7MbvxT+M=' 'sha256-XQe1kcb+egK6qJvvc2pwDBWJApRUJf+rmgcwN7bZLDo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -576,7 +576,8 @@
   <section class="pub" id="pub" aria-labelledby="pubTit">
     <div class="pub-hero">
       <span class="pub-emp"><span class="marca pub-logo" role="img" aria-label="Logo de la empresa"></span><span data-empresa="nombre">Tu empresa</span></span>
-      <h2 id="pubTit"><span id="pubHola">Hola</span><br>¿Qué vas a hacer?</h2>
+      <h2 id="pubTit"><span id="pubHola">Hola</span> <span id="pubNombre"></span></h2>
+      <p class="pub-preg">¿Qué vas a hacer hoy?</p>
       <p id="pubSub">Para todos, sin entrar con usuario</p>
       <span class="pub-fecha" id="pubFecha"></span>
     </div>
@@ -1340,7 +1341,9 @@ window.Agenda = (function () {
   const yo = typeof Sesion !== 'undefined' && Sesion.yo();
   // v117: saludo según la hora y la fecha de hoy (más vivo que un «Hola» fijo).
   const h = new Date().getHours(), saludo = h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches';
-  document.getElementById('pubHola').textContent = saludo + (yo && yo.nombre ? ', ' + String(yo.nombre).trim().split(/\s+/)[0] : '');
+  const nom = yo && yo.nombre ? String(yo.nombre).trim().split(/\s+/)[0] : '';   // v197: el nombre va aparte, en el color de la marca
+  document.getElementById('pubHola').textContent = saludo + (nom ? ',' : '');
+  const pn = document.getElementById('pubNombre'); if (pn) pn.textContent = nom ? nom + '.' : '';
   try { const f = new Date().toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }); document.getElementById('pubFecha').textContent = f.charAt(0).toUpperCase() + f.slice(1); } catch (e) {}
 })();
 </script>

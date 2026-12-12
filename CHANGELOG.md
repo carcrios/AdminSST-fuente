@@ -3,6 +3,13 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v197 — Inicio estilo «Día» con los colores del manual
+
+- **Inicio más limpio y aireado** (como la pantalla P del lienzo de opciones, con el naranja y el azul noche del manual): saludo grande con el nombre en naranja en su propia línea, «¿Qué vas a hacer hoy?», la fecha bajo una línea fina.
+- **Una sola lista blanca** con líneas finas para Reportar e Inducción, en lugar de tarjetas sueltas; el preoperacional, si la empresa lo usa, sigue como único botón naranja.
+- **Emergencia** como enlace rojo, sin caja.
+- Sin el recuadro de colores que quedaba detrás del saludo.
+
 ## v196 — Manual de marca (Carlos Ríos · SST) en todo el portal
 
 - **Colores del manual:** naranja señal solo en acentos (franja bajo el encabezado, botón principal, saludo), azul noche en encabezados y barra inferior, fondos claros neutros. Reemplaza el dorado de la v195.
