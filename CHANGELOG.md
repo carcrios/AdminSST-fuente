@@ -3,6 +3,13 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v198 — Gestión con el mismo estilo del inicio
+
+- **Sistema de gestión** como la portada: tarjetas blancas con borde fino, sin vidrio ni sombras grandes; los pasos 1 a 5 en círculos gris claro (el abierto en azul noche) en vez de cuadros de colores; íconos de los módulos en gris azulado y azul noche en vez de verde, ámbar y rosado; sin la línea de color al costado de cada paso.
+- «Ciclo del mes» y demás zonas con título normal (sin mayúsculas espaciadas). Calendario sin cuadros en cada día; hoy marcado en naranja y el día elegido en azul noche.
+- El botón «Gestión» de arriba en azul noche (antes con el color de la empresa) y sin el brillo de color detrás del saludo.
+- El botón «?» de la guía, más pequeño y encima de la barra de abajo: ya no tapa las tarjetas.
+
 ## v197 — Inicio estilo «Día» con los colores del manual
 
 - **Inicio más limpio y aireado** (como la pantalla P del lienzo de opciones, con el naranja y el azul noche del manual): saludo grande con el nombre en naranja en su propia línea, «¿Qué vas a hacer hoy?», la fecha bajo una línea fina.

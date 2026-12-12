@@ -49,7 +49,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `dialogo.js` | 84 | Ventanas del portal en vez de las del navegador (v132) | todas |
 | `empezar-reglas.js` | 179 | Por dónde iniciar (v172; v174 sin la fase de instalar) | empezar, index |
 | `empezar.app.js` | 174 | Por dónde iniciar (v172) | empezar |
-| `empresa-motor.js` | 434 | Lo que hace funcionar empresa.js (v116) | todas |
+| `empresa-motor.js` | 433 | Lo que hace funcionar empresa.js (v116) | todas |
 | `empresa.js` | 746 | Sitio multiempresa (tu marca) | todas |
 | `evidencias-reglas.js` | 197 | Carpeta de evidencias por estándar (v105) | analitica, evidencias, informe |
 | `frases-indicadores.js` | 65 | Indicadores que hablan (v182) | indicadores, informe-mes |

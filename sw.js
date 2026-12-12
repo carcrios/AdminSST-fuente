@@ -17,7 +17,7 @@
      la versión más nueva del formulario cuando hay señal).
    ============================================================ */
 
-const CACHE_NAME = 'ssta-portal-v197';
+const CACHE_NAME = 'ssta-portal-v198';
 
 const PAGES = [
   './',

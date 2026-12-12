@@ -385,8 +385,7 @@
         const n = parseInt(hx[1], 16), rgb = [n >> 16, (n >> 8) & 255, n & 255];
         const mez = (a, f) => '#' + rgb.map((c) => Math.round(c + (a - c) * f).toString(16).padStart(2, '0')).join('');
         css += 'html body{--h1:' + mez(255, .12) + ' !important;--h2:' + mez(0, .28) + ' !important;--h3:' + mez(255, .45) + ' !important;}' +
-          'html body .pub-hero{box-shadow:0 18px 40px ' + 'rgba(' + rgb.join(',') + ',.28) !important;}' +
-          'html body .hdr-acc .btn-gestion[aria-pressed="true"],html body .sg-btn{background:linear-gradient(135deg,' + mez(255, .1) + ',' + mez(0, .25) + ') !important;}' +
+          'html body .hdr-acc .btn-gestion[aria-pressed="true"],html body .sg-btn{background:var(--noche) !important;}' +   // v198: azul noche (manual de marca)
           // y también el encabezado de cada página, los títulos de sección y el botón principal de entrar.
           // v196 (manual de marca): encabezado azul noche liso con la franja naranja debajo; el color de la empresa queda en su logo.
           'html body .hdr,html body .header{background:var(--noche) !important;box-shadow:none !important;border-bottom:3px solid var(--naranja);}' +

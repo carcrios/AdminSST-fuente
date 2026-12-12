@@ -1398,6 +1398,29 @@ body.con-barra-inferior .gf-panel{bottom:calc(150px + env(safe-area-inset-bottom
   html body #pub .pub-emergencia:not(.pub-llegue){background:none;color:var(--rojo-700);border:0;min-height:56px;margin-top:10px;padding:10px 6px;}
   html body #pub .pub-emergencia:not(.pub-llegue) b{font-size:var(--fs-campo);}
   html body #pub .pub-emergencia:not(.pub-llegue) small{color:var(--rojo-700);opacity:1;}
+  /* Gestión v198 (estilo P en todo el sistema): sin números ni íconos de colores, sin vidrio ni sombras grandes;
+     tarjetas blancas con borde fino, íconos en gris azulado y azul noche, el paso abierto en azul noche. */
+  html body #sg details.accordion-item,html body #sg .accordion-item{--fase:var(--noche-2);background:var(--blanco);border:1px solid var(--line);border-radius:var(--r-l);
+    box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  html body #sg .accordion-item[open]{border-color:var(--n-300);box-shadow:none;}
+  html body #sg .accordion{gap:8px;}
+  html body #sg .paso{width:36px;height:36px;border-radius:var(--r-pill);background:var(--n-100);color:var(--noche);box-shadow:none;font-family:var(--font-display);}
+  html body #sg .accordion-item[open] .paso{background:var(--noche);color:var(--blanco);}
+  html body #sg .accordion-content{border-left:0;padding-left:16px;}
+  html body #sg .card{background:var(--blanco);border:1px solid var(--line);box-shadow:none;border-radius:var(--r-m);}
+  html body #sg .card:hover{border-color:var(--n-300);}
+  html body #sg .card-icon{background:var(--n-100);color:var(--noche);box-shadow:none;}
+  html body #sg .sub-item{background:var(--blanco);}
+  html body #sg .sg-zona > h3{text-transform:none;letter-spacing:0;color:var(--noche);font-family:var(--font-display);}
+  html body #sg .mes,html body #sg .pend,html body #sg .agenda{background:var(--blanco);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;}
+  html body #sg .ag-dia{border-color:transparent;background:transparent;}
+  html body #sg .ag-dia.eshoy{border-color:var(--naranja-txt);}
+  html body #sg .ag-dia.sel{background:var(--noche);color:var(--blanco);}
+  html body .back-to-top{background:var(--noche);box-shadow:0 6px 16px rgba(12,23,41,.25);}
+  html body .search-box input{background:var(--blanco);border:1px solid var(--line);box-shadow:none;}
+  /* El botón «?» de la guía, más pequeño y encima de la barra inferior (no tapa las tarjetas) */
+  body.con-barra-inferior #guiaBtn{width:44px;height:44px;bottom:calc(96px
+      + env(safe-area-inset-bottom));background:var(--blanco);color:var(--noche);border:1px solid var(--line);box-shadow:0 4px 12px rgba(12,23,41,.12);}
   html body .barra-inferior a.on{background:var(--noche);color:var(--blanco);box-shadow:0 6px 16px rgba(12,23,41,.25);}
   html body .barra-inferior a.on svg{color:var(--naranja-claro);}
   /* Las señales de obligación siguen azules (ISO 7010), no del color de la marca */
