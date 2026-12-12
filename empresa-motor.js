@@ -388,10 +388,9 @@
           'html body .pub-hero{box-shadow:0 18px 40px ' + 'rgba(' + rgb.join(',') + ',.28) !important;}' +
           'html body .hdr-acc .btn-gestion[aria-pressed="true"],html body .sg-btn{background:linear-gradient(135deg,' + mez(255, .1) + ',' + mez(0, .25) + ') !important;}' +
           // y también el encabezado de cada página, los títulos de sección y el botón principal de entrar.
-          // v195 (estilo premium): fondo azul noche con el color de la empresa como brillo, no como relleno.
-          'html body .hdr,html body .header,html body .pub-hero{background:radial-gradient(65% 95% at 100% 0,rgba(' + rgb.join(',') + ',.5),transparent 62%),' +
-          'linear-gradient(140deg,var(--noche-2),var(--noche)) !important;box-shadow:0 14px 34px rgba(14,23,38,.22) !important;}' +
-          'html body .section-title:not(.locked),html body .acceso-rol .ar-si{background:linear-gradient(135deg,var(--noche-2),var(--noche)) !important;border-bottom:2px solid ' + E.colorMarca + ';}';
+          // v196 (manual de marca): encabezado azul noche liso con la franja naranja debajo; el color de la empresa queda en su logo.
+          'html body .hdr,html body .header{background:var(--noche) !important;box-shadow:none !important;border-bottom:3px solid var(--naranja);}' +
+          'html body .section-title:not(.locked),html body .acceso-rol .ar-si{background:var(--noche) !important;}';
       }
       st.textContent = css;
       (document.head || document.documentElement).appendChild(st);

@@ -3,6 +3,14 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v196 — Manual de marca (Carlos Ríos · SST) en todo el portal
+
+- **Colores del manual:** naranja señal solo en acentos (franja bajo el encabezado, botón principal, saludo), azul noche en encabezados y barra inferior, fondos claros neutros. Reemplaza el dorado de la v195.
+- **Letra:** títulos en Plus Jakarta Sans 700–800 (guardada dentro del sitio, sin señal se ve igual) y texto en la letra del sitio.
+- **Inicio:** saludo sobre fondo claro, **un solo botón naranja grande** (Preoperacional) y lo demás en lista: Reportar, Inducción y Emergencia en rojo delineado.
+- **Botón primario** en el naranja de texto del manual (#C2410C), que cumple contraste con letra blanca; el naranja señal va donde la letra es grande.
+- El naranja nunca indica un estado: los semáforos (verde, ámbar, rojo), la emergencia y las señales ISO 7010 no cambian. El modo oscuro sigue igual.
+
 ## v195 — Estilo premium
 
 - **Colores:** azul noche y dorado sobrio sobre fondo marfil, en lugar del azul eléctrico, violeta y los fondos de colores. El color de cada empresa queda como un brillo sobre el azul noche de los encabezados.

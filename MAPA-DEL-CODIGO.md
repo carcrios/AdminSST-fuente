@@ -49,7 +49,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `dialogo.js` | 84 | Ventanas del portal en vez de las del navegador (v132) | todas |
 | `empezar-reglas.js` | 179 | Por dónde iniciar (v172; v174 sin la fase de instalar) | empezar, index |
 | `empezar.app.js` | 174 | Por dónde iniciar (v172) | empezar |
-| `empresa-motor.js` | 435 | Lo que hace funcionar empresa.js (v116) | todas |
+| `empresa-motor.js` | 434 | Lo que hace funcionar empresa.js (v116) | todas |
 | `empresa.js` | 746 | Sitio multiempresa (tu marca) | todas |
 | `evidencias-reglas.js` | 197 | Carpeta de evidencias por estándar (v105) | analitica, evidencias, informe |
 | `frases-indicadores.js` | 65 | Indicadores que hablan (v182) | indicadores, informe-mes |
@@ -85,7 +85,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `registros.js` | 145 | Formularios por esquema para los módulos de planeación | 37 pantallas |
 | `reportes.app.js` | 1268 | código de reportes.html (v162: fuera del HTML para que el celular lo guarde en caché). | reportes |
 | `sgsst-ui.js` | 733 | Piezas comunes de las pantallas del SG-SST | 65 pantallas |
-| `sw.js` | 305 | Service Worker del Portal SSTA — v2 | — |
+| `sw.js` | 306 | Service Worker del Portal SSTA — v2 | — |
 | `valida.js` | 273 | Reglas de datos de los formularios (v107) | 68 pantallas |
 
 ## 3. Pantallas

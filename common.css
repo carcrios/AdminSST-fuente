@@ -1333,52 +1333,64 @@ body.con-barra-inferior .gf-panel{bottom:calc(150px + env(safe-area-inset-bottom
 
 
 /* ══════════════════════════════════════════════════════════════════════
-   v195 · Estilo premium (claro): azul noche, dorado sobrio, fondo marfil y
-   títulos con letra de remates (DM Serif Display, va dentro del sitio: sin
-   señal se ve igual). Solo cambia colores, letra de títulos y sombras; los
-   colores de semáforo (verde, ámbar, rojo), las señales ISO 7010 y los PDF no
-   cambian. El modo oscuro sigue igual.
+   v196 · Manual de marca (Carlos Ríos · SST): naranja señal en acentos (franja
+   bajo el encabezado, botón principal, palabra destacada), azul noche en
+   encabezados, fondos claros neutros, títulos en Plus Jakarta Sans 700–800 y
+   texto en la letra del sitio. Las letras van dentro del sitio (sin señal se
+   ven igual). El naranja nunca es estado: los semáforos (verde, ámbar, rojo),
+   la emergencia en rojo y las señales ISO 7010 no cambian. El modo oscuro
+   sigue igual. Reemplaza el estilo premium dorado de la v195.
    ══════════════════════════════════════════════════════════════════════ */
-@font-face{font-family:'DM Serif Display';font-style:normal;font-weight:400;font-display:swap;src:url('fonts/dm-serif-display-latin-400-normal.woff2') format('woff2');}
-:root{--noche:#0e1726; --noche-2:#1b2a44; --oro:#b8923a; --oro-claro:#d9b866; --oro-txt:#1d1606; --marfil:#f6f3ec; --iso-azul-1:#3d7bdc; --iso-azul-2:#1f5fbf;}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:700;font-display:swap;src:url('fonts/plus-jakarta-sans-latin-700-normal.woff2') format('woff2');}
+@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:800;font-display:swap;src:url('fonts/plus-jakarta-sans-latin-800-normal.woff2') format('woff2');}
+:root{--noche:#0C1729; --noche-2:#16243b; --naranja:#FF5A1F; --naranja-claro:#FF8A3D; --naranja-txt:#C2410C; --naranja-hover:#9A3412; --blanco:#fff;
+  --gris-marca:#667085; --fondo-marca:#F6F7F9; --iso-azul-1:#3d7bdc; --iso-azul-2:#1f5fbf;}
 @media screen and (prefers-color-scheme: light), screen and (prefers-color-scheme: no-preference){
   html:root{   /* html:root le gana a los :root de cada página y de sgsst.css */
-    --font-display:'DM Serif Display', Georgia, 'Times New Roman', serif;
-    --azul:#1b2a44; --violeta:#0e1726; --cian-500:#24344f; --foco:#1b2a44; --tinta:#0e1726; --ink:#0e1726;
-    --azul-50:#f3eee3; --azul-100:#e6dfcf; --ambar-300:#d9b866; --ambar-450:#b8923a; --ambar-600:#b8923a; --amarillo-400:#d4b25e; --amber:#b8923a;
-    --n-50:#faf8f3; --n-100:#f1ede4; --n-150:#e8e2d6; --bg:#f4f1ea; --line:#e4ddcf;
-    --primario:#1b2a44; --primario-hover:#0e1726;
+    --font-display:'Plus Jakarta Sans', var(--font-ui, system-ui), sans-serif;
+    --azul:#16243b; --violeta:#0C1729; --cian-500:#24344f; --foco:#16243b; --tinta:#0C1729; --ink:#0C1729;
+    --azul-50:#eef1f5; --azul-100:#e4e7ec; --n-50:#f9fafb; --n-100:#f2f4f7; --n-150:#e4e7ec; --bg:#F6F7F9; --line:#e4e7ec;
+    --primario:#C2410C; --primario-hover:#9A3412;   /* botón primario (v162): naranja de texto del manual, con contraste AA para letra blanca */
     --n-450:#6b6b6b; --mal:#b02f25; --ink-muted:#56636f; --muted:#56636f; --tenue:#4f5f78;
-        /* textos grises y rojo con contraste AA sobre el marfil */   /* el único botón primario (v162) pasa a azul noche */
   }
-  html{font-synthesis-weight:none;}   /* la letra de títulos tiene un solo grosor: no se «engorda» a la fuerza */
-  html body{background:var(--marfil);}
-  html body h1,html body .hdr h1,html body .header h1,html body .barra h1{font-family:var(--font-display);font-weight:400;letter-spacing:-.005em;}
-  html body .card h2,html body .section h2,html body .pub-hero h2{font-family:var(--font-display);font-weight:400;}
-  /* Encabezados y portada: azul noche con un brillo dorado, sin retícula de colores */
-  html body .hdr,html body .header,html body .pub-hero{background:radial-gradient(60% 90% at 100% 0,rgba(184,146,58,.32),transparent 62%),linear-gradient(140deg,var(--noche-2),var(--noche));
-    box-shadow:0 14px 34px rgba(14,23,38,.22);}
-  html body .hdr::before,html body .header::before,html body .pub-hero::after{opacity:.35;}
-  html body .hdr .eyebrow{color:var(--oro-claro);letter-spacing:.2em;}
-  html body .hdr a.back,html body .hdr a,html body .header a{border-color:rgba(217,184,102,.45);}
-  /* Superficies: blancas, borde fino marfil y sombra suave */
-  html body .section,html body .choice-card,html body .card,html body .exec-card,html body .sig-block,html body .opcion,html body .resumen{background:#fff;border:1px solid var(--line);
-    box-shadow:0 8px 24px rgba(14,23,38,.06);-webkit-backdrop-filter:none;backdrop-filter:none;}
-  html body .section-title{background:linear-gradient(135deg,var(--noche-2),var(--noche));letter-spacing:.14em;}
-  html body .choice-card:hover{box-shadow:0 0 0 1px var(--oro),0 10px 26px rgba(14,23,38,.08);}
-  /* Campos */
-  html body .field input:focus,html body .field textarea:focus,html body .field select:focus,html body .sig-fields input:focus,html body .searchbar input:focus{border-color:var(--oro);box-shadow:0 0 0 4px rgba(184,146,58,.16);}
-  html body .searchbar input,html body .hdr-acc .btn-clave{box-shadow:0 4px 14px rgba(14,23,38,.06);}
-  /* Botones: principal azul noche; el dorado para lo destacado */
-  html:not(.modo-sol) body .btn:not(.ghost):not(.sec):not(.rojo):not(:disabled),html:not(.modo-sol) body .btn-main:not(:disabled){box-shadow:0 6px 16px rgba(14,23,38,.18) !important;letter-spacing:.01em;}
-  html body .pub-tile.azul{background:radial-gradient(70% 90% at 100% 0,rgba(184,146,58,.35),transparent 62%),linear-gradient(150deg,var(--noche-2),var(--noche));box-shadow:0 12px 26px rgba(14,23,38,.22);}
-  html body .pub-tile.sol{color:var(--oro-txt);box-shadow:0 12px 26px rgba(184,146,58,.25);}
+  html body{background:var(--fondo-marca);}
+  html body h1,html body .hdr h1,html body .header h1,html body .barra h1,html body .card h2,html body .section h2,html body .pub-hero h2{font-family:var(--font-display);font-weight:800;letter-spacing:-.03em;}
+  /* Encabezados: azul noche liso y la franja naranja debajo */
+  html body .hdr,html body .header{background:var(--noche);box-shadow:none;border-bottom:3px solid var(--naranja);}
+  html body .hdr::before,html body .header::before{display:none;}
+  html body .hdr .eyebrow{color:var(--naranja-claro);letter-spacing:.06em;}
+  html body .barra{border-bottom:3px solid var(--naranja);}
+  /* Superficies: blancas, borde fino y sombra suave */
+  html body .section,html body .choice-card,html body .card,html body .exec-card,html body .sig-block,html body .opcion,html body .resumen{background:var(--blanco);border:1px solid var(--line);
+    box-shadow:0 1px 2px rgba(12,23,41,.05);-webkit-backdrop-filter:none;backdrop-filter:none;}
+  html body .section-title{background:var(--noche);letter-spacing:.04em;}
+  html body .choice-card:hover{box-shadow:0 0 0 1.5px var(--naranja-txt);}
+  html body .field input:focus,html body .field textarea:focus,html body .field select:focus,html body .sig-fields input:focus,html body .searchbar input:focus{border-color:var(--naranja-txt);box-shadow:0 0 0 4px rgba(255,90,31,.16);}
+  html:not(.modo-sol) body .btn:not(.ghost):not(.sec):not(.rojo):not(:disabled),html:not(.modo-sol) body .btn-main:not(:disabled){box-shadow:0 4px 12px rgba(194,65,12,.22) !important;}
   html body .tab .count{opacity:1;}
   html body .tiempo.warn{color:var(--rojo-700);}
-  /* Barra inferior y logo */
-  html body .barra-inferior{box-shadow:0 12px 30px rgba(14,23,38,.16);}
-  html body .barra .marca{box-shadow:0 4px 14px rgba(14,23,38,.1);}
-  html body .i18n-btn button[aria-pressed="true"]{background:var(--oro);color:var(--oro-txt);}
+  html body .i18n-btn button[aria-pressed="true"]{background:var(--naranja-txt);color:var(--blanco);}
+  /* Inicio (W1): saludo sobre fondo claro, un solo botón naranja (preoperacional), lo demás en lista */
+  html body .pub-hero{background:transparent !important;color:var(--noche);box-shadow:none !important;padding:8px 2px 4px;}
+  html body .pub-hero::after{display:none;}
+  html body .pub-emp{background:var(--blanco);border:1px solid var(--line);color:var(--noche);}
+  html body .pub-hero h2{color:var(--noche);font-size:var(--fs-h1);}
+  html body .pub-hero #pubHola{color:var(--naranja-txt);}
+  html body .pub-hero p,html body .pub-fecha{color:var(--gris-marca);opacity:1;}
+  html body .pub-tiles{grid-template-columns:1fr;gap:10px;}
+  html body .pub-tile{flex-direction:row;align-items:center;min-height:64px;gap:14px;padding:12px 18px;border-radius:var(--r-xl);}
+  html body .pub-tile .ic{width:26px;height:26px;flex:none;}
+  html body .pub-tile > span{flex:1;min-width:0;}
+  html body .pub-tile.azul{background:var(--naranja);color:var(--blanco);box-shadow:0 8px 20px rgba(255,90,31,.28);}
+  html body .pub-tile.azul b{font-family:var(--font-display);font-size:var(--fs-subtitulo);}   /* letra grande: contraste AA de texto grande */
+  html body .pub-tile.azul small{display:none;}
+  html body .pub-tile.sol,html body .pub-emergencia.pub-llegue{background:var(--blanco);color:var(--noche);border:1px solid var(--line);box-shadow:none;}
+  html body .pub-tile.sol b,html body .pub-emergencia.pub-llegue b{font-size:var(--fs-campo);font-family:var(--font-ui,inherit);letter-spacing:0;}
+  html body .pub-tile.sol small,html body .pub-emergencia.pub-llegue small{color:var(--gris-marca);opacity:1;}
+  html body .pub-emergencia:not(.pub-llegue){background:var(--blanco);color:var(--rojo-700);border:1.5px solid var(--rojo-700);box-shadow:none;}
+  html body .pub-emergencia:not(.pub-llegue) small{color:var(--rojo-700);opacity:1;}
+  html body .barra-inferior a.on{background:var(--noche);color:var(--blanco);box-shadow:0 6px 16px rgba(12,23,41,.25);}
+  html body .barra-inferior a.on svg{color:var(--naranja-claro);}
   /* Las señales de obligación siguen azules (ISO 7010), no del color de la marca */
   .sg-iso.circ{background:linear-gradient(160deg,var(--iso-azul-1),var(--iso-azul-2));}
 }
