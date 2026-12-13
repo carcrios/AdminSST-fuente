@@ -87,7 +87,7 @@ function llenarVisible() {
 async function firmarConMouse(pg) {
   let n = 0;
   // v197: espera a que terminen de cargar las letras (al cambiar la letra, la página se reacomoda y el trazo caía fuera de la firma)
-  await pg.evaluate(() => (document.fonts && document.fonts.ready) || null).catch(() => {}); await pg.waitForTimeout(150);
+  await pg.evaluate(() => Promise.race([(document.fonts && document.fonts.ready) || null, new Promise((r) => setTimeout(r, 3000))]).then(() => null)).catch(() => {}); await pg.waitForTimeout(150);   // con tope de 3 s: si una letra no termina de cargar, no se queda esperando
   for (const el of await pg.$$('canvas')) {
     if (!(await el.evaluate((c) => !!c.offsetParent && c.getBoundingClientRect().width > 60))) continue;
     await el.scrollIntoViewIfNeeded(); const r = await el.boundingBox(); if (!r) continue;
