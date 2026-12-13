@@ -170,7 +170,8 @@ const PERMISOS = ['permiso-trabajo-alturas.html', 'permiso-trabajo-caliente.html
   // v132: con SSTA_MIN=1 las pruebas corren sobre el sitio minificado (lo que se sube a GitHub).
   if (process.env.SSTA_MIN) console.log('Minificado: ' + Math.round((await require('../herramientas/minificar').carpeta(dir, false)) / 1024) + ' KB menos');
   const S = await servir(dir);
-  const nav = await chromium.launch();
+  // v198: el navegador de las pruebas vive en la hora de Colombia (en CI el reloj está en UTC y de noche las fechas no cuadraban)
+  const nav = await chromium.launch({ env: Object.assign({}, process.env, { TZ: 'America/Bogota' }) });
   // v116: el aviso de privacidad de la primera vez se da por visto (tiene su propia prueba abajo).
   const nuevoContexto = nav.newContext.bind(nav);
   nav.newContext = async (o) => { const c = await nuevoContexto(o); await c.addInitScript(() => { try { if (!localStorage.getItem('ssta-paso-a-paso')) localStorage.setItem('ssta-paso-a-paso', 'todo'); } catch (e) {} }); /* v182: las pruebas viejas llenan el formulario completo */ if (!(o && o.__conAviso)) await c.addInitScript(() => { try { localStorage.setItem('ssta-aviso-privacidad', '2026-10'); } catch (e) {} }); await c.addInitScript(() => { if (!window.__sstaDialogoAuto) window.__sstaDialogoAuto = 'cancelar'; }); if (!(o && o.__conIrAGestion)) await c.addInitScript(() => { try { sessionStorage.setItem('ssta-sg-auto', '1'); } catch (e) {} }); /* v159: las pruebas del inicio público no caen en Gestión */ /* v132: como hacía Playwright con las ventanas del navegador */ return c; };
