@@ -39,7 +39,7 @@ const CONTACTO_EPP = { nombre: 'Responsable de SST', whatsapp: '' };
 
 // Los datos de la empresa (nombre, correos, WhatsApp de EPP) están en 01-Empresa.gs:
 // así una actualización del portal puede reemplazar este archivo sin tocarlos.
-const VERSION_PORTAL = 'v198';
+const VERSION_PORTAL = 'v199';
 
 /* ════════════════════════════════════════════════════════════
    De aquí para abajo no hace falta tocar nada.
@@ -5841,7 +5841,7 @@ function modulo_sgsst_() {
    Avisos diarios por correo: se programan solos (v136). Para apagarlos: propiedad AVISOS_APAGADOS = 1.
    ============================================================ */
 
-const VERSION_SGSST = 'v198';   // la muestra el panel del asesor para saber qué clientes están desactualizados
+const VERSION_SGSST = 'v199';   // la muestra el panel del asesor para saber qué clientes están desactualizados
 const API_TOKEN = tokenPortal_();
 const CORREOS_AVISO = correosPortal_();
 // Otras hojas que se copian en el respaldo semanal junto con esta (permisos, ATS,
@@ -9649,7 +9649,8 @@ function pendientesCalc_(dias) {
     if (dia <= 5) revisarPlan(mesAnt.slice(0, 4), mesAnt, 'vencido');
   } catch (e) { console.log('Plan anual en los pendientes: ' + e.message); }
   items.sort(function (a, b) { return (a.nivel === b.nivel ? 0 : a.nivel === 'vencido' ? -1 : 1) || String(a.fecha || '9999').localeCompare(String(b.fecha || '9999')); });
-  return { hoy: hoy, items: items };
+  // v199: Gestión muestra «Arma tu plan del año» mientras no exista el plan de este año.
+  return { hoy: hoy, items: items, plan: !!planes['PAT-' + anio] };
 }
 function lineaAviso_(x) { return x.texto + (x.fecha && !x.sinSufijo ? (x.nivel === 'vencido' ? ' (venció ' : ' (vence ') + x.fecha + ')' : ''); }
 function cuerpoAviso_(items) {
@@ -9666,7 +9667,7 @@ function pendientesLista_(dias) {
     const txt = !sstConSesion_() && x.tipo === 'trabajador' && /m[eé]dic|examen|concepto/i.test(x.texto) ? String(x.texto).split(/\s+[—-]\s+/)[0] + ' — requisito de Personal habilitado por renovar' : x.texto;
     return { nivel: x.nivel, texto: txt, fecha: x.fecha, responsable: x.responsable, modulo: x.modulo, tipo: x.tipo, id: x.id, asesor: !!x.asesor };
   });
-  return { ok: true, hoy: p.hoy, items: items, yo: yo_(), usuarios: CTX_.modo };
+  return { ok: true, hoy: p.hoy, items: items, plan: p.plan !== false, yo: yo_(), usuarios: CTX_.modo };
 }
 
 /** v107: a quién se le puede dejar una tarea (panel del asesor): nombre, cargo y rol de los

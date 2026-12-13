@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tqdl5KSjRyYi/NqpjiqpTfi+3cJSUbvY+gHgYwez8uI=' 'sha256-kAYaw+p4IsMt3Pls3UHdkSDmJdL7/HPn93PPIR8uO80=' 'sha256-RZqPs/INcW3KQpUJ2ufgTzMQ0VZq6UHq9PPXQBawboo=' 'sha256-mRN8eukGG0OxKRb2uWviNwRSVIRi53ARhmZ1vw4IHDk=' 'sha256-8BRYyxO0EQSUpFJbKEhDOvci/e9ezVNVhUEHJdPDiu4=' 'sha256-80t/DRFwLYo2P8zSwrZ5OH+CoTp/9n44OqiRgnZ0LGk=' 'sha256-7klLkwyuQTRWeWo7M2ytALmo/KMFPULmGExCi4ECaUI=' 'sha256-PC7Er01QBEqCVEN++EkAz72RBIDwZa1DDos3V3mBkEI=' 'sha256-R7hceuNVD/cwY26wa/77b/pYjKlPm7f1q8hriaBeoC8=' 'sha256-oLUIcb2tmbiDQwEk5AlhJ7xsat+IbceWuG8BylNtCDk=' 'sha256-NC6luF/nJuLx/R4RpIueWFAsIhrHuZfLnuz7MbvxT+M=' 'sha256-XQe1kcb+egK6qJvvc2pwDBWJApRUJf+rmgcwN7bZLDo='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tqdl5KSjRyYi/NqpjiqpTfi+3cJSUbvY+gHgYwez8uI=' 'sha256-kAYaw+p4IsMt3Pls3UHdkSDmJdL7/HPn93PPIR8uO80=' 'sha256-RZqPs/INcW3KQpUJ2ufgTzMQ0VZq6UHq9PPXQBawboo=' 'sha256-hhltnTZkzDjyXKQ7YYltoarQAs22DSzoEipu+f4EBg0=' 'sha256-8BRYyxO0EQSUpFJbKEhDOvci/e9ezVNVhUEHJdPDiu4=' 'sha256-80t/DRFwLYo2P8zSwrZ5OH+CoTp/9n44OqiRgnZ0LGk=' 'sha256-7klLkwyuQTRWeWo7M2ytALmo/KMFPULmGExCi4ECaUI=' 'sha256-PC7Er01QBEqCVEN++EkAz72RBIDwZa1DDos3V3mBkEI=' 'sha256-R7hceuNVD/cwY26wa/77b/pYjKlPm7f1q8hriaBeoC8=' 'sha256-oLUIcb2tmbiDQwEk5AlhJ7xsat+IbceWuG8BylNtCDk=' 'sha256-NC6luF/nJuLx/R4RpIueWFAsIhrHuZfLnuz7MbvxT+M=' 'sha256-Z9KfUhvi2tfuQkg7LQuESD77qfkouh8oNq4GDB69h/I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -295,17 +295,48 @@
   .dia-grid{display:grid;gap:0 16px;align-items:start;}
   .dia-hoy{background:var(--n-0);border:1px solid var(--line);border-radius:var(--r-xl);padding:18px 18px 16px;margin:0 0 16px;box-shadow:var(--shadow-card);}
   .dia-hoy h2{margin:0;font-size:var(--fs-titulo);font-weight:800;color:var(--ink);} .dia-hoy .dia-sub{margin:4px 0 12px;color:var(--ink-muted);font-size:var(--fs-base);}
-  .dia-hoy ul{list-style:none;margin:0 0 14px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;}
-  .dia-hoy li a{display:flex;flex-direction:column;gap:2px;height:100%;text-decoration:none;color:var(--ink);background:var(--n-50);border:1px solid var(--line-soft);border-radius:var(--r-l);padding:10px 12px;}
-  .dia-hoy li a:hover,.dia-hoy li a:focus-visible{border-color:var(--line);background:var(--n-100);}
-  .dia-hoy li b{font-size:var(--fs-titulo);font-weight:800;line-height:1.1;} .dia-hoy li span{font-size:var(--fs-menor);color:var(--ink-soft);line-height:1.3;}
-  .dia-hoy li small{font-size:var(--fs-menor);color:var(--ambar-700);font-weight:700;}
   .dia-hoy .dia-ok{margin:6px 0 0;color:var(--verde-700);font-weight:700;}
   .dia-ir{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;box-sizing:border-box;min-height:56px;padding:10px 18px;border-radius:var(--r-pill);border:0;
     background:linear-gradient(150deg,var(--ambar-300),var(--ambar-450));color:var(--n-1000);text-decoration:none;font-weight:800;font-size:var(--fs-base);box-shadow:var(--shadow-card);}
   .dia-ir span{display:flex;flex-direction:column;min-width:0;} .dia-ir small{font-weight:600;font-size:var(--fs-menor);opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
   .dia-ir:focus-visible{outline:3px solid var(--foco);outline-offset:2px;}
   .dia-menu{display:block;margin:10px auto 0;background:none;border:0;color:var(--ink-muted);font:inherit;font-size:var(--fs-menor);text-decoration:underline;cursor:pointer;min-height:36px;}
+  /* v199 · Gestión «Hoy» (diaHoy): alerta, ritmo con PHVA, «Hoy te toca» y primer uso sin plan */
+  .dia-hoy{background:transparent;border:0;box-shadow:none;padding:0;}
+  .dia-hoy .gh-fecha{margin:0;font-size:var(--fs-menor);font-weight:600;color:var(--ink-muted);}
+  .dia-hoy h2{font-family:var(--font-display);letter-spacing:-.02em;font-size:var(--fs-h1);color:var(--noche);}
+  .gh-tabs{display:flex;background:var(--n-100);border-radius:var(--r-m);padding:3px;margin:12px 0 14px;}
+  .gh-tabs a{flex:1;text-align:center;padding:8px;border-radius:calc(var(--r-m) - 2px);font-weight:600;font-size:var(--fs-menor);color:var(--ink-muted);text-decoration:none;}
+  .gh-tabs a[aria-current]{background:var(--n-0);color:var(--noche);font-weight:800;box-shadow:0 1px 2px rgba(12,23,41,.12);}
+  .gh-tx{display:flex;flex-direction:column;min-width:0;flex:1;} .gh-tx b{font-weight:600;color:var(--ink);} .gh-tx small{font-size:var(--fs-menor);color:var(--ink-muted);font-weight:600;}
+  .gh-v{font-weight:800;font-size:var(--fs-menor);color:var(--naranja-txt);white-space:nowrap;}
+  .gh-alerta{display:flex;align-items:center;gap:12px;background:var(--rojo-50);border:1px solid var(--rojo-200);border-radius:var(--r-l);padding:14px 16px;margin:0 0 12px;text-decoration:none;}
+  .gh-alerta .gh-tx small{color:var(--rojo-700);text-transform:uppercase;letter-spacing:.04em;font-weight:800;} .gh-alerta .gh-v{color:var(--rojo-700);}
+  .gh-alerta-ic{width:36px;height:36px;border-radius:50%;background:var(--rojo-700);color:var(--blanco);font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .gh-ritmo{background:var(--noche);color:var(--blanco);border-radius:var(--r-xl);padding:18px 20px;margin:0 0 6px;}
+  .gh-ritmo .gh-mes{margin:0;font-size:var(--fs-menor);font-weight:600;color:var(--n-300);}
+  .gh-ritmo .gh-frase{margin:4px 0 0;font-family:var(--font-display);font-weight:800;font-size:var(--fs-h1);letter-spacing:-.03em;line-height:1.15;color:var(--blanco);}
+  .gh-ritmo .gh-sub,.gh-ritmo .dia-ok{margin:4px 0 0;font-size:var(--fs-menor);color:var(--n-300);font-weight:500;}
+  .gh-phva{display:flex;gap:6px;list-style:none;margin:16px 0 0;padding:0;}
+  .gh-phva li{flex:1;} .gh-phva a{display:block;padding-top:9px;border-top:4px solid var(--n-650);font-size:var(--fs-menor);color:var(--n-300);text-decoration:none;}
+  .gh-phva li.hecha a{border-top-color:var(--blanco);} .gh-phva li.actual a{border-top-color:var(--naranja);color:var(--naranja-claro);font-weight:800;}
+  .gh-ritmo .dia-ir{margin-top:16px;background:var(--naranja);color:var(--noche);border:0;}
+  .gh-cab{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 0;} .gh-cab h3{margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--fs-subtitulo);color:var(--noche);} .gh-cab span{font-size:var(--fs-menor);color:var(--ink-muted);}
+  .gh-grupo{margin:16px 4px 8px;font-size:var(--fs-etiqueta);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted);}
+  .gh-grupo::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;vertical-align:middle;background:var(--ambar-600);}
+  .gh-grupo.mal::after{background:var(--rojo-700);} .gh-grupo.hoy::after{background:var(--naranja);}
+  .gh-lista{list-style:none;margin:0;padding:0;background:var(--n-0);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;}
+  .gh-lista li+li{border-top:1px solid var(--line);}
+  .gh-t{display:flex;align-items:center;gap:12px;padding:14px 16px;text-decoration:none;}
+  .gh-t::before{content:'';width:4px;align-self:stretch;border-radius:var(--r-pill);background:var(--noche);flex:0 0 auto;}
+  .gh-t.mal::before{background:var(--rojo-700);} .gh-t.mal small{color:var(--rojo-700);} .gh-t.sem::before{background:var(--ambar-600);} .gh-t.sem small{color:var(--ambar-700);}
+  .gh-t:focus-visible,.gh-alerta:focus-visible,.gh-cta:focus-visible{outline:3px solid var(--foco);outline-offset:2px;}
+  .gh-todas{display:block;text-align:center;padding:14px;font-weight:600;color:var(--noche);}
+  .gh-vacio{background:var(--n-0);border:1px solid var(--line);border-radius:var(--r-xl);padding:24px 20px;margin:0 0 12px;text-align:center;}
+  .gh-vacio h3{margin:12px 0 0;font-family:var(--font-display);font-weight:800;font-size:var(--fs-subtitulo);color:var(--noche);} .gh-vacio p{margin:8px 0 0;color:var(--ink-muted);line-height:1.45;}
+  .gh-num{width:56px;height:56px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;background:var(--ambar-50);color:var(--naranja-txt);font-family:var(--font-display);font-weight:800;font-size:var(--fs-h1);}
+  .gh-cta{display:block;margin-top:18px;background:var(--naranja);color:var(--noche);border-radius:var(--r-pill);padding:15px;font-weight:800;text-decoration:none;}
+  .gh-link{display:block;padding:12px;font-weight:600;color:var(--noche);} .gh-vacio small{color:var(--ink-muted);font-size:var(--fs-menor);}
   @media (min-width:900px){ .dia-grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);} }
   #mes{display:none !important;}   /* v176: se quitó «Cronograma del mes» */
   .ag-nueva.btn{width:auto;margin:0 0 0 auto;padding:10px 18px;min-height:44px;}   /* v176: mismo botón que el resto del portal */
@@ -1140,7 +1171,7 @@ window.Agenda = (function () {
     const hoy = datos.hoy, conYo = !!yo(), l0 = (datos.items || []).filter((x) => !rol || !x.modulo || Empresa.accesoRol(Empresa.moduloDeHref(x.modulo), rol));
     filtro.hidden = !conYo;
     const mios = l0.filter(esMio), lTodo = conYo && ver === 'mios' ? mios : l0;
-    window.__sstaPend = { hoy, mios: conYo ? mios : l0 }; try { document.dispatchEvent(new Event('ssta-pend')); } catch (e) {}
+    window.__sstaPend = { hoy, mios: conYo ? mios : l0, plan: datos.plan !== false }; try { document.dispatchEvent(new Event('ssta-pend')); } catch (e) {}
     // La agenda (calendario) recibe todo lo que llegó (hasta 45 días); la lista, lo vencido y los próximos 15 días.
     if (window.Agenda) window.Agenda.pintar(lTodo, hoy);
     const en15 = new Date(new Date(hoy + 'T12:00:00').getTime() + 15 * 86400000).toISOString().slice(0, 10);
@@ -1181,7 +1212,7 @@ window.Agenda = (function () {
       if (j.codigoError === 'CAMBIAR') { aviso('<p class="p-vacio">Primero crea tu clave (te entregaron una temporal).</p>'); return; }
       if (!j.ok) { if (!datos) caja.hidden = true; return; }
       if (typeof Sesion !== 'undefined') Sesion.marcar(j);
-      datos = { hoy: j.hoy, items: j.items || [], en: new Date().toISOString(), usuario: (yo() || {}).usuario || '', modo: !!j.usuarios };
+      datos = { hoy: j.hoy, items: j.items || [], plan: j.plan !== false, en: new Date().toISOString(), usuario: (yo() || {}).usuario || '', modo: !!j.usuarios };
       try { localStorage.setItem(COPIA, JSON.stringify(datos)); } catch (e) {}
       pintar();
     } catch (e) { /* sin servidor: queda la copia, si había */ }
@@ -1567,47 +1598,97 @@ document.getElementById('buscarMenu') && document.getElementById('buscarMenu').a
   b.addEventListener('click', () => { ModoSol.alternar(); pintar(); }); })();
 </script>
 <script>
-/* v182 · «Empezar el día»: al entrar, en una frase lo que toca hoy y esta semana, agrupado (inspecciones,
-   firmas, acciones, salud…) y un solo botón: «Empezar con lo más urgente». Lo arma con la misma lista de
-   pendientes (evento ssta-pend), así que respeta el rol y «Lo mío». */
+/* v182 · «Empezar el día» → v199 · Gestión como la organizan los software grandes de SST:
+   1) lo imprevisto arriba (un reporte o accidente nuevo, en rojo: «Atender»);
+   2) una frase de ritmo en vez de un porcentaje («Vas 2 tareas atrasado» / «Vas al ritmo»), con el PHVA
+      del mes como una franja delgada de referencia;
+   3) «Hoy te toca»: atrasadas, hoy y esta semana, cada una con su botón directo;
+   4) sin plan anual de este año, a Administrador y SST: «Arma tu plan del año» (plan sugerido por la 0312).
+   Lo arma con la misma lista de pendientes (evento ssta-pend), así que respeta el rol y «Lo mío». */
 (function () {
   const caja = document.getElementById('diaHoy'); if (!caja) return;
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const GRUPOS = [
-    ['firmas', 'por firmar', (x) => /firma/i.test(x.texto || '')],
-    ['permisos', 'permisos de trabajo', (x) => /permiso/i.test(x.modulo || '') || x.tipo === 'permiso'],
-    ['inspecciones', 'inspecciones y preoperacionales', (x) => /inspecci|preoperacional|equipo/i.test((x.modulo || '') + ' ' + (x.tipo || ''))],
-    ['acciones', 'acciones del plan', (x) => x.tipo === 'accion' || /plan-accion/.test(x.modulo || '')],
-    ['salud', 'exámenes y salud', (x) => /examen|salud|reintegro|restricci/i.test((x.texto || '') + ' ' + (x.tipo || '') + ' ' + (x.modulo || ''))],
-    ['accidentes', 'accidentes e investigaciones', (x) => /reporte|investigaci|furat|accidente/i.test((x.texto || '') + ' ' + (x.modulo || ''))],
-    ['capacitaciones', 'capacitaciones y charlas', (x) => /capacitaci|charla|induccion|plan-anual/i.test((x.texto || '') + ' ' + (x.modulo || ''))],
-    ['personal', 'personal y documentos', (x) => /habilitacion|personal|trabajador|seguridad social|documento|vence/i.test((x.texto || '') + ' ' + (x.modulo || ''))],
-    ['otros', 'otras tareas', () => true],
-  ];
   const hrefOk = (h) => /^[a-z0-9-]+\.html([?#][\w%.:=&-]*)?$/i.test(h || '');
+  const EVENTO = (x) => x.tipo === 'reporte' || /^(reportes|investigacion|furat)\.html/i.test(x.modulo || '');   // no «reporteanual» (autoevaluación)
+  const VERBO = [
+    [/reporteanual|autoevaluaci/i, 'Registrar'], [/firma/i, 'Firmar'], [/reuni|acta|copasst|convivencia|comit/i, 'Abrir acta'], [/inspecci|preoperacional|proginsp|equipo|extintor|botiqu/i, 'Iniciar'],
+    [/capacitaci|charla|induccion|entrenamiento|simulacro/i, 'Registrar'], [/accion|plan-accion/i, 'Revisar'], [/examen|salud|reintegro|restricci/i, 'Revisar'],
+    [/reporte|investigaci|furat|accidente|incidente/i, 'Atender'], [/revisar|actualizar/i, 'Revisar'],
+  ];
+  const verbo = (x) => { const t = (x.texto || '') + ' ' + (x.tipo || '') + ' ' + (x.modulo || ''); const v = VERBO.find(([re]) => re.test(t)); return v ? v[1] : 'Abrir'; };
+  const corto = (t, n) => { t = String(t || '').replace(/^Plan anual:\s*/, ''); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
+  const ddias = (a, b) => Math.round((new Date(b + 'T12:00:00') - new Date(a + 'T12:00:00')) / 864e5);
+  const DS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  function cuando(x, hoy) {
+    if (!x.fecha) return x.nivel === 'vencido' ? 'Atrasada' : 'Por hacer';
+    const d = ddias(hoy, x.fecha), f = new Date(x.fecha + 'T12:00:00'), dia = DS[f.getDay()] + ' ' + f.getDate();
+    if (x.nivel === 'vencido') return d === -1 ? 'Era ayer' : 'Era el ' + dia;
+    return d <= 0 ? 'Hoy' : d === 1 ? 'Mañana' : 'Antes del ' + dia;
+  }
+  /* PHVA del mes, como en el Ciclo del mes: Planear días 1 a 5, Hacer hasta 5 días antes del cierre,
+     Verificar los últimos 5 días; Actuar, el cierre de cada trimestre (marzo, junio, septiembre y diciembre). */
+  function franja(hoy) {
+    const f = new Date(hoy + 'T12:00:00'), d = f.getDate(), fin = new Date(f.getFullYear(), f.getMonth() + 1, 0).getDate(), trim = (f.getMonth() + 1) % 3 === 0;
+    const fase = d <= 5 ? 0 : d <= fin - 5 ? 1 : trim ? 3 : 2;
+    return '<ol class="gh-phva" aria-label="Fase del mes">' + [['Planear', 'planear'], ['Hacer', 'ejecutar'], ['Verificar', 'cerrar'], ['Actuar', 'mejorar']].map(([n, id], i) =>
+      '<li class="' + (i < fase ? 'hecha' : i === fase ? 'actual' : '') + '"><a href="#' + id + '" data-fase="' + id + '"' + (i === fase ? ' aria-current="step"' : '') + '>' + n
+          + '</a></li>').join('') + '</ol>';
+  }
+  const tarea = (x, hoy, cls) => {
+    const h = hrefOk(x.modulo) ? x.modulo : '#pend';
+    return '<li><a class="gh-t ' + cls + '" href="' + esc(h) + '"><span class="gh-tx"><b>' + esc(corto(x.texto, 70)) + '</b><small>' + esc(cuando(x, hoy)) + (x.responsable ? ' · '
+        + esc(x.responsable) : '') + '</small></span><span class="gh-v">' + esc(verbo(x)) + '</span></a></li>';
+  };
   function pintar() {
     const d = window.__sstaPend; if (!d) return;
     const hoy = d.hoy, en7 = new Date(new Date(hoy + 'T12:00:00').getTime() + 7 * 864e5).toISOString().slice(0, 10);
     const l = (d.mios || []).filter((x) => x.nivel === 'vencido' || !x.fecha || x.fecha <= en7);
     const yo = typeof Sesion !== 'undefined' && Sesion.yo ? Sesion.yo() : null, nom = yo && yo.nombre ? String(yo.nombre).split(' ')[0] : '';
+    const rol = yo ? yo.rol : (typeof Empresa !== 'undefined' && Empresa.rolActual ? Empresa.rolActual() : 'admin');
     const h = new Date().getHours(), saludo = (h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches') + (nom ? ', ' + nom : '');
-    if (!l.length) { caja.hidden = false; caja.innerHTML = '<h2 id="diaTit">' + esc(saludo) + '</h2><p class="dia-ok">✓ Todo al día: no tienes nada pendiente esta semana.</p>'; return; }
-    const usados = new Set(), filas = [];
-    GRUPOS.forEach(([k, t, f]) => {
-      const g = l.filter((x, i) => !usados.has(i) && f(x)); if (!g.length) return;
-      l.forEach((x, i) => { if (g.indexOf(x) !== -1) usados.add(i); });
-      const venc = g.filter((x) => x.nivel === 'vencido').length, primero = g.find((x) => hrefOk(x.modulo));
-      filas.push('<li><a href="' + (primero ? esc(primero.modulo) : '#pend') + '"><b>' + g.length + '</b><span>' + esc(t) + '</span>' + (venc ? '<small>' + (venc === g.length ? 'atrasad' + (venc === 1 ? 'a' : 'as') : venc + ' atrasad' + (venc === 1 ? 'a' : 'as')) + '</small>' : '') + '</a></li>');
-    });
-    // Lo más urgente: lo vencido más antiguo; si no hay, lo que vence primero.
+    const fecha = new Date(hoy + 'T12:00:00').toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' });
+    let html = '<p class="gh-fecha">' + esc(fecha.charAt(0).toUpperCase() + fecha.slice(1)) + '</p><h2 id="diaTit">' + esc(saludo) + '</h2>' +
+      '<nav class="gh-tabs" aria-label="Vista de gestión"><a href="#diaHoy" aria-current="page">Hoy</a><a href="plan-anual.html">Plan anual</a></nav>';
+    // 1) Lo imprevisto: un reporte o accidente por atender va arriba de todo.
+    const ev = (d.mios || []).find(EVENTO);   // un reporte por atender sale aunque su plazo sea más adelante
+    if (ev) html += '<a class="gh-alerta" href="' + esc(hrefOk(ev.modulo) ? ev.modulo : '#pend')
+        + '"><span class="gh-alerta-ic" aria-hidden="true">!</span><span class="gh-tx"><small>' + (ev.nivel === 'vencido' ? 'Sin atender' : 'Nuevo') + '</small><b>'
+        + esc(corto(ev.texto, 80)) + '</b></span><span class="gh-v">Atender</span></a>';
+    // 4) Sin plan anual de este año: lo primero es armarlo (solo quien puede hacerlo).
+    if (d.plan === false && (rol === 'admin' || rol === 'sst')) {
+      html += '<section class="gh-vacio" aria-labelledby="ghPlanTit"><span class="gh-num" aria-hidden="true">1</span><h3 id="ghPlanTit">Arma tu plan del año</h3>' +
+        '<p>Con tu plan cargado, cada día verás aquí lo que te toca. Te lo sugerimos según la Resolución 0312 para los estándares que le aplican a tu empresa.</p>' +
+        '<a class="gh-cta" href="plan-anual.html?sugerido=1">Usar el plan sugerido</a><a class="gh-link" href="plan-anual.html">Lo armo yo</a><small>Toma unos 5 minutos. Puedes cambiarlo cuando quieras.</small></section>';
+    }
+    // 2) Ritmo: cuántas atrasadas, en una frase, y lo más urgente.
+    const venc = l.filter((x) => x.nivel === 'vencido');
     const orden = l.slice().sort((a, b) => (a.nivel === 'vencido' ? 0 : 1) - (b.nivel === 'vencido' ? 0 : 1) || String(a.fecha || '9').localeCompare(String(b.fecha || '9')));
     const urg = orden.find((x) => hrefOk(x.modulo));
-    caja.hidden = false;
-    caja.innerHTML = '<h2 id="diaTit">' + esc(saludo) + '</h2><p class="dia-sub">Esto es lo que tienes para hoy y esta semana. Vamos de a una.</p><ul>' + filas.join('') + '</ul>' +
-      (urg ? '<a class="dia-ir" id="diaUrg" href="' + esc(urg.modulo) + '"><span>Empezar por lo más urgente<small>' + esc(urg.texto) + '</small></span><span aria-hidden="true">→</span></a>' : '') +
-      '<button type="button" class="dia-menu" id="diaMenu">o ver todo el menú</button>';
+    const mes = new Date(hoy + 'T12:00:00').toLocaleDateString('es-CO', { month: 'long' });
+    html += '<div class="gh-ritmo"><p class="gh-mes">Plan de ' + esc(mes) + '</p>' +
+      (!l.length ? '<p class="gh-frase">Vas al ritmo</p><p class="dia-ok">✓ Todo al día: no tienes nada pendiente esta semana.</p>'
+        : venc.length ? '<p class="gh-frase">Vas ' + venc.length + ' tarea' + (venc.length === 1 ? '' : 's') + ' atrasado</p><p class="gh-sub">Ponte al día con '
+            + '«' + esc(corto(venc[0].texto, 60)) + '»' + (venc.length === 1 ? ' y quedas al ritmo.' : ' y sigue con las demás.') + '</p>'
+          : '<p class="gh-frase">Vas al ritmo</p><p class="gh-sub">Nada atrasado. Esta semana tienes ' + l.length + ' tarea' + (l.length === 1 ? '' : 's') + '.</p>') +
+      franja(hoy) +
+      (urg ? '<a class="dia-ir" id="diaUrg" href="' + esc(urg.modulo) + '"><span>Empezar por lo más urgente<small>' + esc(corto(urg.texto, 70))
+          + '</small></span><span aria-hidden="true">→</span></a>' : '') + '</div>';
+    // 3) Hoy te toca: atrasadas, hoy y esta semana (hasta 3 por grupo).
+    if (l.length) {
+      const dd = (x) => (x.fecha ? ddias(hoy, x.fecha) : 99), resto = l.filter((x) => x !== ev && x.nivel !== 'vencido');
+      const grupos = [['Atrasadas', 'mal', venc.filter((x) => x !== ev)], ['Hoy', 'hoy', resto.filter((x) => dd(x) <= 0 || !x.fecha)], ['Esta semana', 'sem',
+          resto.filter((x) => x.fecha && dd(x) >= 1)]];
+      html += '<div class="gh-cab"><h3>Hoy te toca</h3><span>' + l.length + ' tarea' + (l.length === 1 ? '' : 's') + '</span></div>' +
+        grupos.filter((g) => g[2].length).map(([t, c, g]) => '<p class="gh-grupo ' + c + '">' + t + '</p><ul class="gh-lista">' + g.slice(0, 3).map((x) => tarea(x, hoy,
+            c)).join('') + '</ul>').join('') +
+        (l.length > 9 ? '<a class="gh-todas" href="#pend">Ver las ' + l.length + ' de la semana</a>' : '');
+    }
+    html += '<button type="button" class="dia-menu" id="diaMenu">o ver todo el menú</button>';
+    caja.hidden = false; caja.innerHTML = html;
     const mn = document.getElementById('diaMenu');
     if (mn) mn.addEventListener('click', () => { const p = document.getElementById('planear'); if (!p) return; p.open = true; p.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    caja.querySelectorAll('[data-fase]').forEach((a) => a.addEventListener('click', (e) => { const p = document.getElementById(a.dataset.fase); if (!p) return; e.preventDefault();
+        p.open = true; p.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
   }
   document.addEventListener('ssta-pend', pintar);
   pintar();

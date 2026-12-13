@@ -3,6 +3,16 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v199 — Gestión «Hoy», como la organizan los software grandes de SST
+
+- **Lo imprevisto arriba:** si hay un reporte, accidente o investigación por atender, sale primero en rojo con «Atender».
+- **Una frase de ritmo en vez de un porcentaje:** «Vas 2 tareas atrasado» o «Vas al ritmo», con qué hacer para ponerse al día.
+- **El PHVA del mes como franja de referencia** (Planear, Hacer, Verificar, Actuar); cada fase abre su paso del ciclo.
+- **«Hoy te toca»:** atrasadas, hoy y esta semana (hasta 3 por grupo), cada tarea con su botón directo (Abrir acta, Iniciar, Registrar, Revisar, Firmar).
+- **Pestañas «Hoy | Plan anual».**
+- **Primer uso sin plan del año** (Administrador y SST): «Arma tu plan del año» con «Usar el plan sugerido» (Res. 0312), que abre la propuesta en el plan anual.
+- Servidor: la lista de pendientes dice si ya existe el plan anual del año (`plan`).
+
 ## v198 — Gestión con el mismo estilo del inicio
 
 - **Sistema de gestión** como la portada: tarjetas blancas con borde fino, sin vidrio ni sombras grandes; los pasos 1 a 5 en círculos gris claro (el abierto en azul noche) en vez de cuadros de colores; íconos de los módulos en gris azulado y azul noche en vez de verde, ámbar y rosado; sin la línea de color al costado de cada paso.

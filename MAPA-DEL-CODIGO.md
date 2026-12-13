@@ -134,7 +134,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `gerencia.html` | 256 | i18n-en.js, i18n.js, informe-reglas.js, registros.js, auditorias-plantillas.js |
 | `habeas.html` | 79 | — |
 | `habilitacion.html` | 542 | importar.js |
-| `index.html` | 1617 | licencia.js, preop-formularios.js, empezar-reglas.js, agenda-tareas.js |
+| `index.html` | 1698 | licencia.js, preop-formularios.js, empezar-reglas.js, agenda-tareas.js |
 | `indicadores.html` | 422 | i18n-en.js, i18n.js, informe-reglas.js, frases-indicadores.js |
 | `induccion-responder.html` | 204 | induccion-banco.js, autorizacion-datos.js |
 | `induccion.html` | 262 | registros.js, induccion-banco.js, autorizacion-datos.js, qr.js |
@@ -163,7 +163,7 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | `personal-autorizado.html` | 1181 | — |
 | `pesv.html` | 311 | registros.js |
 | `plan-accion.html` | 401 | — |
-| `plan-anual.html` | 615 | registros.js, plan-sugerido.js |
+| `plan-anual.html` | 617 | registros.js, plan-sugerido.js |
 | `preoperacional.html` | 439 | registros.js, preop-formularios.js, preop-base.js |
 | `presupuesto.html` | 72 | registros.js, presupuesto.app.js |
 | `privacidad.html` | 118 | — |
@@ -190,7 +190,7 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 | `backends/backend-ats.gs` | 921 | Análisis de Trabajo Seguro (SSTA-F-007) — Portal SSTA | 46 |
 | `backends/backend-epp.gs` | 1101 | Inspección de EPP (SSTA-F-006) — Portal SSTA | 38 |
 | `backends/backend-personal-autorizado.gs` | 1030 |  | 41 |
-| `backends/backend-sgsst.gs` | 4394 | Gestión del SG-SST — Portal SSTA | 295 |
+| `backends/backend-sgsst.gs` | 4395 | Gestión del SG-SST — Portal SSTA | 295 |
 | `backends/permisos/config-alturas.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Alturas | 0 |
 | `backends/permisos/config-caliente.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Caliente | 0 |
 | `backends/permisos/config-confinados.gs` | 18 | Lo ÚNICO propio del permiso de Espacios Confinados | 0 |
@@ -230,6 +230,6 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 
 | Archivo | Líneas | Qué revisa |
 |---|---|---|
-| `pruebas/pruebas.js` | 4119 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
+| `pruebas/pruebas.js` | 4126 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
 | `pruebas/unitarias.js` | 346 | Lógica pura: se ejecuta la función y se compara el resultado |
 | `pruebas/navegador.js` | 1762 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |

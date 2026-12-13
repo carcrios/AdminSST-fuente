@@ -3908,6 +3908,13 @@ grupo('v182: empezar el día, paso a paso, cruce al investigar, indicadores que 
   ok('paquete de auditoría: botón en Auditorías', /PaqueteAuditoria\.abrir\(\)/.test(leer('auditorias.html')) && /paquete-auditoria\.js/.test(leer('auditorias.html')));
   const ix = leer('index.html');
   ok('empezar el día: saludo, lo de hoy agrupado y «Empezar con lo más urgente»', /id="diaHoy"/.test(ix) && /Empezar por lo más urgente/.test(ix) && /addEventListener\('ssta-pend', pintar\)/.test(ix));
+  // v199 · Gestión «Hoy» como los software grandes
+  ok('v199: Gestión arranca con lo imprevisto (reporte por atender) arriba, sin confundir la autoevaluación anual', /gh-alerta/.test(ix) && /x\.tipo === 'reporte'/.test(ix) && /no «reporteanual»/.test(ix));
+  ok('v199: ritmo en una frase («Vas N tareas atrasado» / «Vas al ritmo») con el PHVA del mes como franja', /tarea' \+ \(venc\.length === 1 \? '' : 's'\) \+ ' atrasado/.test(ix) && /Vas al ritmo/.test(ix) && /class="gh-phva"/.test(ix) && /aria-current="step"/.test(ix));
+  ok('v199: «Hoy te toca» por atrasadas, hoy y esta semana, con botón directo por tarea', /Hoy te toca/.test(ix) && /\['Atrasadas', 'mal'/.test(ix) && /'Abrir acta'/.test(ix) && /'Registrar'/.test(ix));
+  ok('v199: sin plan del año, Administrador y SST ven «Arma tu plan del año» con el plan sugerido', /Arma tu plan del año/.test(ix) && /plan-anual\.html\?sugerido=1/.test(ix) && /d\.plan === false && \(rol === 'admin' \|\| rol === 'sst'\)/.test(ix));
+  { const pa = fs.readFileSync(path.join(RAIZ, 'plan-anual.html'), 'utf8'), gs = fs.readFileSync(path.join(RAIZ, 'backends/backend-sgsst.gs'), 'utf8');
+    ok('v199: el plan anual abre la propuesta con ?sugerido=1 y el servidor dice si ya hay plan del año', /sugerido=1/.test(pa) && /sugerencias\(true\); \}/.test(pa) && /plan: !!planes\['PAT-' \+ anio\]/.test(gs) && /plan: p\.plan !== false/.test(gs)); }
   ok('paso a paso: en common.js y en accidente, permisos y entrega de EPP', /const PasoAPaso = /.test(leer('common.js')) && /PasoAPaso\.montar/.test(leer('reportes.app.js')) && /wizardPermiso_\(\)/.test(leer('permiso-core.js')) && /PasoAPaso\.montar/.test(leer('entrega-epp.html')));
   ok('cruce al investigar: habilitación, examen, cursos y EPP a la fecha del accidente, y se pasa al análisis', /async function verificacionPrevia/.test(leer('reportes.app.js')) && /id="iPrevio"/.test(leer('reportes.html')) && /Verificación a la fecha del accidente/.test(leer('reportes.app.js')));
   const ui = leer('sgsst-ui.js');

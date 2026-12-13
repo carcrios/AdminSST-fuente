@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lgjPcoKizpwor8YF8fM031C8U70XuvFlQ8I7+eFA190='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-iglhLqJN1kcyPIJywyGPStDsmhqelYLRaR6D0DjjdYA='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Plan anual de trabajo · Portal SSTA</title>
@@ -105,7 +105,7 @@
   <div id="avisoSrv"></div><div id="avisoCopia"></div>
   <div class="field"><select id="anio" aria-label="Año del plan"></select></div>
   <div id="contenido"><div class="empty">Cargando…</div></div>
-  <div class="version-portal">Portal SSTA · versión v198</div>
+  <div class="version-portal">Portal SSTA · versión v199</div>
 </div>
 </div>
 <script src="dialogo.js"></script>
@@ -253,6 +253,8 @@ function pintar(){
       '<button type="button" class="btn ghost" id="crearCopia">Copiar las actividades del plan ' + (Number(anioSel) - 1) + '</button>' +
       '<p class="ayuda">El plan anual de trabajo identifica metas, responsabilidades, recursos y cronograma, y lo firman el empleador y el responsable del SG-SST (Dec. 1072, art. 2.2.4.6.8; estándar 2.4.1).</p>';
     $('crearSugerido').addEventListener('click', ()=> sugerencias(true));
+    // v199: desde Gestión («Usar el plan sugerido») se abre la propuesta de una vez.
+    if (/[?&]sugerido=1/.test(location.search) && !window.__sugAbierto) { window.__sugAbierto = true; sugerencias(true); }
     $('crearPlantilla').addEventListener('click', ()=> crear(PLANTILLA.map((p)=> ({ uid: SGSST.nuevoOpId(), ciclo: p[0], actividad: p[1], tipo: p[2], meses: p[3].slice(), auto: p[4], responsable: '', recursos: '', metaPersonas: '' }))));
     $('crearCopia').addEventListener('click', async ()=> { const ant = await SGSST.doc(idDe(Number(anioSel) - 1)); if (!ant) { UI.toast('No hay plan del año anterior.', 'mal'); return; } crear((ant.actividades || []).map((a)=> Object.assign({}, a, { uid: SGSST.nuevoOpId() }))); });
     return;
