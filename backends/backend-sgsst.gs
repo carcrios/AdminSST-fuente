@@ -62,7 +62,7 @@
    Avisos diarios por correo: se programan solos (v136). Para apagarlos: propiedad AVISOS_APAGADOS = 1.
    ============================================================ */
 
-const VERSION_SGSST = 'v199';   // la muestra el panel del asesor para saber qué clientes están desactualizados
+const VERSION_SGSST = 'v200';   // la muestra el panel del asesor para saber qué clientes están desactualizados
 const API_TOKEN = 'PON-AQUI-EL-TOKEN'; // debe ser IDÉNTICO al del cliente (config.js)
 const CORREOS_AVISO = ['pon-aqui-el-correo@empresa.com']; // accidentes, vencimientos y acciones vencidas
 // Otras hojas que se copian en el respaldo semanal junto con esta (permisos, ATS,
@@ -4328,6 +4328,9 @@ function avisoSemanal() {
     });
     enviar(u.correo, suyos, texto_(u.nombre));
   });
+  // v200: también por Telegram / webhook, solo cifras (en obra casi nadie mira el correo).
+  try { const v0 = todos.filter(function (x) { return x.nivel === 'vencido'; }).length;
+    avisoExterno_('Esta semana en el SG-SST: ' + todos.length + ' tema(s) por atender' + (v0 ? ', ' + v0 + ' atrasado(s)' : '') + '. Míralos en Gestión › Hoy.'); } catch (e) {}
   return 'Resumen semanal enviado a ' + Object.keys(enviados).length + ' persona(s).';
 }
 

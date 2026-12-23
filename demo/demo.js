@@ -149,6 +149,71 @@
     try { indexedDB.deleteDatabase('ssta-outbox'); } catch (e) {}
     location.href = 'index.html';
   }
+
+  /* ── v200 · Recorrido guiado de 3 minutos ──────────────────────────────────────────────
+     Para mostrarle el portal a un cliente sin perderse: 6 pasos fijos que cuentan la historia
+     completa (un trabajador reporta → el líder SST lo ve arriba en Gestión → acta del COPASST →
+     indicadores solos → informe del mes para gerencia). El paso va en sessionStorage, así que
+     sigue de página en página; se ofrece una sola vez por visita y se puede abrir desde 🧪 DEMO. */
+  const PASOS = [
+    { p: 'index.html', t: 'Así se ve el portal para cualquier persona de la empresa',
+        d: 'Sin usuario ni clave, un trabajador puede reportar un peligro, hacer el preoperacional o pedir ayuda. Empecemos por un reporte.', ir: 'reportes.html', b: 'Hacer un reporte' },
+    { p: 'reportes.html', t: 'Un trabajador reporta desde su celular',
+        d: 'Llena el reporte con una foto y envíalo. Llega al instante al área SST, y si es grave también por Telegram.', ir: 'index.html#sg', b: 'Siguiente: lo que ve el SST' },
+    { p: 'index.html', t: 'Gestión «Hoy»: lo imprevisto va arriba',
+        d: 'Entra como «Administradora (SST)» y abre Gestión. El reporte nuevo sale arriba en rojo, el ritmo del mes en una frase ' +
+          'y debajo lo que toca esta semana, cada cosa con su botón.', ir: 'copasst.html', b: 'Siguiente: el COPASST' },
+    { p: 'copasst.html', t: 'Actas del COPASST sin papel', d: 'Convocatoria, asistencia, quórum y firmas desde el celular. Los compromisos pasan solos al plan de acción.',
+        ir: 'indicadores.html', b: 'Siguiente: indicadores' },
+    { p: 'indicadores.html', t: 'Los indicadores se calculan solos',
+        d: 'Frecuencia, severidad, ausentismo y los mínimos de la Resolución 0312 salen de lo que ya se registró. Nadie arma tablas en Excel.', ir: 'informe-mes.html',
+        b: 'Siguiente: informe para gerencia' },
+    { p: 'informe-mes.html', t: 'El informe del mes para gerencia, en un clic', d: 'Listo para imprimir o mandar en PDF. Es lo que ve quien aprueba el presupuesto del SG-SST.',
+        ir: '', b: 'Terminar el recorrido' },
+  ];
+  const KR = 'ssta-recorrido', KO = 'ssta-recorrido-ofrecido';
+  const pagina = () => (location.pathname.split('/').pop() || 'index.html');
+  const paso = () => { try { const v = sessionStorage.getItem(KR); return v == null ? -1 : Number(v); } catch (e) { return -1; } };
+  const fijar = (n) => { try { n < 0 ? sessionStorage.removeItem(KR) : sessionStorage.setItem(KR, String(n)); } catch (e) {} };
+  function tarjeta(html) {
+    let c = document.getElementById('recorridoDemo'); if (c) c.remove();
+    c = document.createElement('section'); c.id = 'recorridoDemo'; c.setAttribute('role', 'dialog'); c.setAttribute('aria-label', 'Recorrido de la demostración');
+    c.style.cssText = 'position:fixed;left:12px;right:12px;top:calc(12px + env(safe-area-inset-top));z-index:10040;max-width:420px;margin:0 auto;' +
+      'background:#0C1729;color:#fff;border-radius:20px;padding:16px 18px 14px;' +
+      'font-family:Inter,system-ui,sans-serif;box-shadow:0 18px 40px rgba(12,23,41,.35);border-top:3px solid #FF5A1F;';
+    c.innerHTML = html; document.body.appendChild(c); return c;
+  }
+  const btn = (attr, txt, prim) => '<button type="button" ' + attr + ' style="border:0;border-radius:999px;padding:11px 16px;font:800 14px/1 Inter,system-ui,sans-serif;cursor:pointer;' +
+    (prim ? 'background:#FF5A1F;color:#0C1729;' : 'background:transparent;color:#C9D1DC;') + '">' + txt + '</button>';
+  function mostrarPaso() {
+    const n = paso(); if (n < 0 || n >= PASOS.length) return;
+    const x = PASOS[n], aqui = pagina() === x.p;
+    const c = tarjeta('<p style="margin:0;font-size:12px;font-weight:700;color:#FF8A3D;">Recorrido · paso ' + (n + 1) + ' de ' + PASOS.length + '</p>' +
+      '<h3 style="margin:4px 0 0;font:800 18px/1.25 \'Plus Jakarta Sans\',Inter,sans-serif;color:#fff;">' + x.t + '</h3>' +
+      '<p style="margin:6px 0 12px;font-size:14px;line-height:1.45;color:#C9D1DC;">' + (aqui ? x.d : 'Este paso está en otra pantalla.') + '</p>' +
+      '<div style="display:flex;gap:6px;justify-content:space-between;align-items:center;">' + btn('data-salir', 'Salir', false) +
+      (aqui ? btn('data-sig', x.b, true) : btn('data-ir', 'Ir a este paso', true)) + '</div>');
+    c.addEventListener('click', (e) => {
+      if (e.target.closest('[data-salir]')) { fijar(-1); c.remove(); return; }
+      if (e.target.closest('[data-ir]')) { location.href = x.p; return; }
+      if (e.target.closest('[data-sig]')) {
+        if (!x.ir) { fijar(-1); c.remove(); return; }
+        fijar(n + 1); const destino = x.ir.split('#')[0];
+        if (destino === pagina()) { if (x.ir.indexOf('#') > 0) location.hash = x.ir.split('#')[1]; mostrarPaso(); } else location.href = x.ir;
+      }
+    });
+  }
+  function empezarRecorrido() { fijar(0); if (pagina() === 'index.html') mostrarPaso(); else location.href = 'index.html'; }
+  function ofrecer() {
+    if (paso() >= 0) { mostrarPaso(); return; }
+    let ya = false; try { ya = !!sessionStorage.getItem(KO); sessionStorage.setItem(KO, '1'); } catch (e) {}
+    if (ya || pagina() !== 'index.html') return;
+    const c = tarjeta('<p style="margin:0;font-size:12px;font-weight:700;color:#FF8A3D;">Demostración</p>' +
+      '<h3 style="margin:4px 0 0;font:800 18px/1.25 \'Plus Jakarta Sans\',Inter,sans-serif;color:#fff;">¿Te muestro el portal en 3 minutos?</h3>' +
+      '<p style="margin:6px 0 12px;font-size:14px;line-height:1.45;color:#C9D1DC;">Seis pasos, de un reporte en el celular al informe para gerencia.</p>' +
+      '<div style="display:flex;gap:6px;justify-content:space-between;">' + btn('data-no', 'Ahora no', false) + btn('data-si', 'Empezar el recorrido', true) + '</div>');
+    c.addEventListener('click', (e) => { if (e.target.closest('[data-no]')) c.remove(); else if (e.target.closest('[data-si]')) empezarRecorrido(); });
+  }
   function boton() {
     const b = document.createElement('button');
     b.type = 'button';
@@ -165,10 +230,13 @@
         '<p style="margin:0 0 10px;font-size:13.5px;line-height:1.5;color:#3c4752;">La empresa, las personas y los registros son <b>ficticios</b>. Todo funciona igual que en una empresa real (permisos, ATS, charlas, anexo, EPP y PDF), pero lo que registres se guarda <b>solo en este equipo</b>: no se envía a ningún servidor.</p>' +
         '<p style="margin:0 0 14px;font-size:12.5px;color:#5c6a76;">En una empresa real, los datos quedan en la cuenta de Google de esa empresa.</p>' +
         '<button type="button" data-r style="width:100%;min-height:46px;border:0;border-radius:11px;background:#5b2a86;color:#fff;font-weight:700;font-size:14px;margin-bottom:8px;cursor:pointer;">↺ Reiniciar la demo (volver a los datos de ejemplo)</button>' +
+        '<button type="button" data-t style="width:100%;min-height:46px;border:0;border-radius:11px;' +
+        'background:#FF5A1F;color:#0C1729;font-weight:800;font-size:14px;margin-bottom:8px;cursor:pointer;">▶ Recorrido de 3 minutos</button>' +
         '<button type="button" data-c style="width:100%;min-height:44px;border:1.5px solid #dde3e8;border-radius:11px;background:#fff;font-weight:700;font-size:14px;cursor:pointer;">Cerrar</button></div>';
       document.body.appendChild(f);
       f.addEventListener('click', (e) => {
         if (e.target === f || e.target.closest('[data-c]')) f.remove();
+        else if (e.target.closest('[data-t]')) { f.remove(); empezarRecorrido(); }
         else if (e.target.closest('[data-r]') && confirm('¿Borrar lo que registraste en la demo y volver a los datos de ejemplo?')) reiniciar();
       });
     });
@@ -179,5 +247,7 @@
     st.textContent = 'body{padding-bottom:max(38px, env(safe-area-inset-bottom));}@media print{#botonDemo{display:none !important;}body{padding-bottom:0;}}';
     document.head.appendChild(st);
   }
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boton); else boton();
+  // v200: las pruebas automáticas no ven el recorrido (tapa botones de abajo).
+  const arrancar = () => { boton(); if (!navigator.webdriver) setTimeout(ofrecer, 1200); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
 })();

@@ -3,6 +3,13 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v200 — Para vender y para cerrar el portal
+
+- **Recorrido guiado de 3 minutos en la demo:** 6 pasos fijos (un trabajador reporta → Gestión «Hoy» → COPASST → indicadores → informe para gerencia). Se ofrece una vez al entrar a la demo y se abre también desde 🧪 DEMO.
+- **«Portal abierto» en Gestión:** si la empresa aún no creó usuarios, sale arriba en rojo «Crea el usuario administrador», porque sin usuarios la clave del portal es pública.
+- **Resumen del lunes también por Telegram** (solo cifras: cuántos temas y cuántos atrasados).
+- **Comercial (privado):** `comercial/FICHA-CASO-DE-EXITO.md`, la ficha de antes y después para mostrar clientes reales.
+
 ## v199 — Gestión «Hoy», como la organizan los software grandes de SST
 
 - **Lo imprevisto arriba:** si hay un reporte, accidente o investigación por atender, sale primero en rojo con «Atender».

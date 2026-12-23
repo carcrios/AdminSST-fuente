@@ -3915,6 +3915,10 @@ grupo('v182: empezar el día, paso a paso, cruce al investigar, indicadores que 
   ok('v199: sin plan del año, Administrador y SST ven «Arma tu plan del año» con el plan sugerido', /Arma tu plan del año/.test(ix) && /plan-anual\.html\?sugerido=1/.test(ix) && /d\.plan === false && \(rol === 'admin' \|\| rol === 'sst'\)/.test(ix));
   { const pa = fs.readFileSync(path.join(RAIZ, 'plan-anual.html'), 'utf8'), gs = fs.readFileSync(path.join(RAIZ, 'backends/backend-sgsst.gs'), 'utf8');
     ok('v199: el plan anual abre la propuesta con ?sugerido=1 y el servidor dice si ya hay plan del año', /sugerido=1/.test(pa) && /sugerencias\(true\); \}/.test(pa) && /plan: !!planes\['PAT-' \+ anio\]/.test(gs) && /plan: p\.plan !== false/.test(gs)); }
+  { const dm = fs.readFileSync(path.join(RAIZ, 'demo/demo.js'), 'utf8'), gs2 = fs.readFileSync(path.join(RAIZ, 'backends/backend-sgsst.gs'), 'utf8');
+    ok('v200: la demo trae el recorrido guiado de 6 pasos (reporte → Gestión → COPASST → indicadores → informe) y se abre desde 🧪 DEMO', /const PASOS = \[/.test(dm) && (dm.match(/\{ p: '[a-z-]+\.html'/g) || []).length === 6 && /informe-mes\.html/.test(dm) && /data-t/.test(dm) && /navigator\.webdriver/.test(dm));
+    ok('v200: sin usuarios, Gestión avisa «Portal abierto» y lleva a crear el administrador', /Portal abierto/.test(ix) && /d\.modo === false/.test(ix) && /modo: datos\.modo !== false/.test(ix));
+    ok('v200: el resumen del lunes también sale por Telegram, solo cifras', /Esta semana en el SG-SST: ' \+ todos\.length/.test(gs2)); }
   ok('paso a paso: en common.js y en accidente, permisos y entrega de EPP', /const PasoAPaso = /.test(leer('common.js')) && /PasoAPaso\.montar/.test(leer('reportes.app.js')) && /wizardPermiso_\(\)/.test(leer('permiso-core.js')) && /PasoAPaso\.montar/.test(leer('entrega-epp.html')));
   ok('cruce al investigar: habilitación, examen, cursos y EPP a la fecha del accidente, y se pasa al análisis', /async function verificacionPrevia/.test(leer('reportes.app.js')) && /id="iPrevio"/.test(leer('reportes.html')) && /Verificación a la fecha del accidente/.test(leer('reportes.app.js')));
   const ui = leer('sgsst-ui.js');

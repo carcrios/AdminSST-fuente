@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tqdl5KSjRyYi/NqpjiqpTfi+3cJSUbvY+gHgYwez8uI=' 'sha256-kAYaw+p4IsMt3Pls3UHdkSDmJdL7/HPn93PPIR8uO80=' 'sha256-RZqPs/INcW3KQpUJ2ufgTzMQ0VZq6UHq9PPXQBawboo=' 'sha256-hhltnTZkzDjyXKQ7YYltoarQAs22DSzoEipu+f4EBg0=' 'sha256-8BRYyxO0EQSUpFJbKEhDOvci/e9ezVNVhUEHJdPDiu4=' 'sha256-80t/DRFwLYo2P8zSwrZ5OH+CoTp/9n44OqiRgnZ0LGk=' 'sha256-7klLkwyuQTRWeWo7M2ytALmo/KMFPULmGExCi4ECaUI=' 'sha256-PC7Er01QBEqCVEN++EkAz72RBIDwZa1DDos3V3mBkEI=' 'sha256-R7hceuNVD/cwY26wa/77b/pYjKlPm7f1q8hriaBeoC8=' 'sha256-oLUIcb2tmbiDQwEk5AlhJ7xsat+IbceWuG8BylNtCDk=' 'sha256-NC6luF/nJuLx/R4RpIueWFAsIhrHuZfLnuz7MbvxT+M=' 'sha256-Z9KfUhvi2tfuQkg7LQuESD77qfkouh8oNq4GDB69h/I='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tqdl5KSjRyYi/NqpjiqpTfi+3cJSUbvY+gHgYwez8uI=' 'sha256-kAYaw+p4IsMt3Pls3UHdkSDmJdL7/HPn93PPIR8uO80=' 'sha256-RZqPs/INcW3KQpUJ2ufgTzMQ0VZq6UHq9PPXQBawboo=' 'sha256-LS7Ivlp9qgqsKeIvRsWrPx/J146xTgIrWTeNx/zl7tQ=' 'sha256-8BRYyxO0EQSUpFJbKEhDOvci/e9ezVNVhUEHJdPDiu4=' 'sha256-80t/DRFwLYo2P8zSwrZ5OH+CoTp/9n44OqiRgnZ0LGk=' 'sha256-7klLkwyuQTRWeWo7M2ytALmo/KMFPULmGExCi4ECaUI=' 'sha256-PC7Er01QBEqCVEN++EkAz72RBIDwZa1DDos3V3mBkEI=' 'sha256-R7hceuNVD/cwY26wa/77b/pYjKlPm7f1q8hriaBeoC8=' 'sha256-oLUIcb2tmbiDQwEk5AlhJ7xsat+IbceWuG8BylNtCDk=' 'sha256-NC6luF/nJuLx/R4RpIueWFAsIhrHuZfLnuz7MbvxT+M=' 'sha256-6QNuKjS9YeFY4Cq+T7CNT95keGnY6/xcKmJERFe5s3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -1171,7 +1171,7 @@ window.Agenda = (function () {
     const hoy = datos.hoy, conYo = !!yo(), l0 = (datos.items || []).filter((x) => !rol || !x.modulo || Empresa.accesoRol(Empresa.moduloDeHref(x.modulo), rol));
     filtro.hidden = !conYo;
     const mios = l0.filter(esMio), lTodo = conYo && ver === 'mios' ? mios : l0;
-    window.__sstaPend = { hoy, mios: conYo ? mios : l0, plan: datos.plan !== false }; try { document.dispatchEvent(new Event('ssta-pend')); } catch (e) {}
+    window.__sstaPend = { hoy, mios: conYo ? mios : l0, plan: datos.plan !== false, modo: datos.modo !== false }; try { document.dispatchEvent(new Event('ssta-pend')); } catch (e) {}
     // La agenda (calendario) recibe todo lo que llegó (hasta 45 días); la lista, lo vencido y los próximos 15 días.
     if (window.Agenda) window.Agenda.pintar(lTodo, hoy);
     const en15 = new Date(new Date(hoy + 'T12:00:00').getTime() + 15 * 86400000).toISOString().slice(0, 10);
@@ -1654,6 +1654,9 @@ document.getElementById('buscarMenu') && document.getElementById('buscarMenu').a
     if (ev) html += '<a class="gh-alerta" href="' + esc(hrefOk(ev.modulo) ? ev.modulo : '#pend')
         + '"><span class="gh-alerta-ic" aria-hidden="true">!</span><span class="gh-tx"><small>' + (ev.nivel === 'vencido' ? 'Sin atender' : 'Nuevo') + '</small><b>'
         + esc(corto(ev.texto, 80)) + '</b></span><span class="gh-v">Atender</span></a>';
+    // v200: sin usuarios creados, la clave del portal es pública y cualquiera podría leer los registros
+    // (menos salud, buzón y quejas). Lo primero es crear el administrador: así el servidor exige entrar.
+    if (d.modo === false) html += '<a class="gh-alerta" href="usuarios.html"><span class="gh-alerta-ic" aria-hidden="true">!</span><span class="gh-tx"><small>Portal abierto</small><b>Crea el usuario administrador para que los registros solo los vea quien entra con su usuario.</b></span><span class="gh-v">Crear</span></a>';
     // 4) Sin plan anual de este año: lo primero es armarlo (solo quien puede hacerlo).
     if (d.plan === false && (rol === 'admin' || rol === 'sst')) {
       html += '<section class="gh-vacio" aria-labelledby="ghPlanTit"><span class="gh-num" aria-hidden="true">1</span><h3 id="ghPlanTit">Arma tu plan del año</h3>' +
