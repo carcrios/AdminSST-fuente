@@ -18,7 +18,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `05-firma.js` | 352 | SignaturePad |
 | `06-pantalla-y-seleccion.js` | 123 | ScrollProgress, OfflineBanner, SeleccionMultiple |
 | `07-firma-pantalla-completa.js` | 272 | AnclaGiro, FirmaCompleta |
-| `08-festivos-y-sesion.js` | 237 | Festivos, Sesion |
+| `08-festivos-y-sesion.js` | 244 | SalarioMinimo, Festivos, Sesion |
 | `09-sgsst-y-personal.js` | 473 | SGSST, Areas, AutoCedula, Habilitacion |
 | `10-roles-y-navegacion.js` | 287 | AccesoRol, Iconos, BarraInferior, NavAtras |
 | `11-accesibilidad.js` | 423 | ModoSol, Dictado, Letra, Leer, MiFirma, FirmaAlterna, SubirFirma, Accesible |
@@ -95,89 +95,89 @@ Cada pantalla es un `.html` con su código al final (las 5 más grandes lo tiene
 | Pantalla | Líneas | Scripts propios (además de los comunes) |
 |---|---|---|
 | `404.html` | 42 | — |
-| `accesibilidad.html` | 95 | — |
-| `admin.html` | 495 | auditorias-plantillas.js, preop-formularios.js, preop-base.js, inspecciones-plantillas.js, ayuda-guias.js, menus-empresa.js |
-| `ambiental.html` | 613 | registros.js |
-| `analitica.html` | 331 | registros.js, auditorias-plantillas.js, evidencias-reglas.js, informe-reglas.js |
-| `areas.html` | 110 | registros.js |
-| `asesor.html` | 486 | registros.js, auditorias-plantillas.js |
-| `asistencia.html` | 1049 | — |
-| `ats.html` | 558 | qr.js, ats-catalogo.js, ats.app.js |
-| `auditor.html` | 88 | — |
-| `auditorias.html` | 632 | registros.js, paquete-auditoria.js, auditorias-plantillas.js, auditor-enlaces.js |
-| `ayuda.html` | 139 | ayuda-guias.js, guia-preguntas.js |
-| `bitacora.html` | 101 | — |
-| `buzon.html` | 288 | cifrado.js |
-| `calidad.html` | 560 | registros.js, qr.js |
-| `cierre-mes.html` | 226 | informe-reglas.js, registros.js |
-| `comite-emergencias.html` | 91 | qr.js, comites.js |
-| `configurar-empresa.html` | 702 | qr.js, auditorias-plantillas.js, preop-formularios.js, preop-base.js, inspecciones-plantillas.js, ayuda-guias.js, menus-empresa.js |
-| `contratista-portal.html` | 102 | contratistas-docs.js |
-| `contratistas.html` | 529 | registros.js, qr.js, contratistas-docs.js |
-| `convivencia.html` | 863 | cifrado.js, qr.js, registros.js, comites.js |
-| `copasst.html` | 104 | qr.js, comites.js |
-| `dashboard.html` | 521 | — |
-| `docs-trabajadores.html` | 69 | — |
-| `documental.html` | 528 | registros.js, normograma-app.js, importar.js, normas-base.js |
-| `documentos.html` | 234 | registros.js, auditorias-plantillas.js, kit-documental.js |
-| `dotacion.html` | 182 | registros.js |
-| `emergencias.html` | 409 | registros.js, medevac-app.js |
-| `empezar.html` | 66 | registros.js, empezar-reglas.js, empezar.app.js |
-| `encuesta-cliente.html` | 213 | — |
-| `entrega-epp.html` | 556 | registros.js |
-| `equipo.html` | 117 | registros.js, qr.js |
-| `estado.html` | 310 | — |
-| `etiquetas-qr.html` | 119 | preop-formularios.js, preop-base.js, qr.js |
-| `evidencias.html` | 193 | registros.js, auditorias-plantillas.js, evidencias-reglas.js |
-| `ficha.html` | 138 | registros.js |
-| `firmar-acta.html` | 104 | — |
-| `gerencia.html` | 256 | i18n-en.js, i18n.js, informe-reglas.js, registros.js, auditorias-plantillas.js |
-| `habeas.html` | 79 | — |
-| `habilitacion.html` | 542 | importar.js |
-| `index.html` | 1701 | licencia.js, preop-formularios.js, empezar-reglas.js, agenda-tareas.js |
-| `indicadores.html` | 422 | i18n-en.js, i18n.js, informe-reglas.js, frases-indicadores.js |
-| `induccion-responder.html` | 204 | induccion-banco.js, autorizacion-datos.js |
-| `induccion.html` | 262 | registros.js, induccion-banco.js, autorizacion-datos.js, qr.js |
-| `informe-mes.html` | 67 | registros.js, frases-indicadores.js, informe-reglas.js, informe-mes-reglas.js, informe-mes.app.js |
-| `informe.html` | 372 | i18n-en.js, i18n.js, registros.js, auditorias-plantillas.js, evidencias-reglas.js, inspecciones-plantillas.js, informe-reglas.js |
-| `inspeccion-epp.html` | 1572 | — |
-| `inspecciones.html` | 228 | registros.js, inspecciones-plantillas.js, importar.js, qr.js, inspecciones.app.js |
-| `instalar.html` | 203 | — |
-| `licencia.html` | 65 | licencia.js |
-| `matrices-iso.html` | 112 | registros.js |
-| `medevac.html` | 53 | medevac-app.js |
-| `mis-avisos.html` | 69 | — |
-| `normograma.html` | 56 | — |
+| `accesibilidad.html` | 96 | — |
+| `admin.html` | 496 | auditorias-plantillas.js, preop-formularios.js, preop-base.js, inspecciones-plantillas.js, ayuda-guias.js, menus-empresa.js |
+| `ambiental.html` | 614 | registros.js |
+| `analitica.html` | 332 | registros.js, auditorias-plantillas.js, evidencias-reglas.js, informe-reglas.js |
+| `areas.html` | 111 | registros.js |
+| `asesor.html` | 487 | registros.js, auditorias-plantillas.js |
+| `asistencia.html` | 1050 | — |
+| `ats.html` | 559 | qr.js, ats-catalogo.js, ats.app.js |
+| `auditor.html` | 89 | — |
+| `auditorias.html` | 633 | registros.js, paquete-auditoria.js, auditorias-plantillas.js, auditor-enlaces.js |
+| `ayuda.html` | 140 | ayuda-guias.js, guia-preguntas.js |
+| `bitacora.html` | 102 | — |
+| `buzon.html` | 289 | cifrado.js |
+| `calidad.html` | 561 | registros.js, qr.js |
+| `cierre-mes.html` | 227 | informe-reglas.js, registros.js |
+| `comite-emergencias.html` | 92 | qr.js, comites.js |
+| `configurar-empresa.html` | 703 | qr.js, auditorias-plantillas.js, preop-formularios.js, preop-base.js, inspecciones-plantillas.js, ayuda-guias.js, menus-empresa.js |
+| `contratista-portal.html` | 103 | contratistas-docs.js |
+| `contratistas.html` | 530 | registros.js, qr.js, contratistas-docs.js |
+| `convivencia.html` | 864 | cifrado.js, qr.js, registros.js, comites.js |
+| `copasst.html` | 105 | qr.js, comites.js |
+| `dashboard.html` | 522 | — |
+| `docs-trabajadores.html` | 70 | — |
+| `documental.html` | 529 | registros.js, normograma-app.js, importar.js, normas-base.js |
+| `documentos.html` | 235 | registros.js, auditorias-plantillas.js, kit-documental.js |
+| `dotacion.html` | 183 | registros.js |
+| `emergencias.html` | 410 | registros.js, medevac-app.js |
+| `empezar.html` | 67 | registros.js, empezar-reglas.js, empezar.app.js |
+| `encuesta-cliente.html` | 214 | — |
+| `entrega-epp.html` | 557 | registros.js |
+| `equipo.html` | 118 | registros.js, qr.js |
+| `estado.html` | 311 | — |
+| `etiquetas-qr.html` | 120 | preop-formularios.js, preop-base.js, qr.js |
+| `evidencias.html` | 194 | registros.js, auditorias-plantillas.js, evidencias-reglas.js |
+| `ficha.html` | 139 | registros.js |
+| `firmar-acta.html` | 105 | — |
+| `gerencia.html` | 257 | i18n-en.js, i18n.js, informe-reglas.js, registros.js, auditorias-plantillas.js |
+| `habeas.html` | 80 | — |
+| `habilitacion.html` | 543 | importar.js |
+| `index.html` | 1708 | licencia.js, preop-formularios.js, empezar-reglas.js, agenda-tareas.js |
+| `indicadores.html` | 423 | i18n-en.js, i18n.js, informe-reglas.js, frases-indicadores.js |
+| `induccion-responder.html` | 205 | induccion-banco.js, autorizacion-datos.js |
+| `induccion.html` | 263 | registros.js, induccion-banco.js, autorizacion-datos.js, qr.js |
+| `informe-mes.html` | 68 | registros.js, frases-indicadores.js, informe-reglas.js, informe-mes-reglas.js, informe-mes.app.js |
+| `informe.html` | 373 | i18n-en.js, i18n.js, registros.js, auditorias-plantillas.js, evidencias-reglas.js, inspecciones-plantillas.js, informe-reglas.js |
+| `inspeccion-epp.html` | 1573 | — |
+| `inspecciones.html` | 229 | registros.js, inspecciones-plantillas.js, importar.js, qr.js, inspecciones.app.js |
+| `instalar.html` | 204 | — |
+| `licencia.html` | 66 | licencia.js |
+| `matrices-iso.html` | 113 | registros.js |
+| `medevac.html` | 54 | medevac-app.js |
+| `mis-avisos.html` | 70 | — |
+| `normograma.html` | 57 | — |
 | `offline.html` | 62 | — |
-| `pantalla-planta.html` | 112 | qr.js, i18n-en.js, i18n.js, pantalla-planta.app.js |
-| `papelera.html` | 82 | — |
-| `paquete-cliente.html` | 192 | registros.js, inspecciones-plantillas.js |
-| `peligros.html` | 494 | registros.js, importar.js, gtc45-catalogo.js, qr.js |
-| `percepcion-peligros.html` | 138 | gtc45-catalogo.js |
-| `permiso-espacios-confinados.html` | 879 | qr.js, permiso-core.js |
-| `permiso-izajes-cargas.html` | 528 | qr.js, permiso-core.js |
-| `permiso-trabajo-alturas.html` | 1012 | qr.js, permiso-core.js |
-| `permiso-trabajo-caliente.html` | 543 | qr.js, permiso-core.js |
-| `permiso-trabajo-electrico.html` | 573 | qr.js, permiso-core.js |
-| `persona.html` | 172 | registros.js |
-| `personal-autorizado.html` | 1181 | — |
-| `pesv.html` | 311 | registros.js |
-| `plan-accion.html` | 401 | — |
-| `plan-anual.html` | 617 | registros.js, plan-sugerido.js |
-| `preoperacional.html` | 439 | registros.js, preop-formularios.js, preop-base.js |
-| `presupuesto.html` | 72 | registros.js, presupuesto.app.js |
-| `privacidad.html` | 118 | — |
-| `programas.html` | 860 | registros.js, inspecciones-plantillas.js |
-| `proveedores.html` | 156 | registros.js, proveedores-catalogo.js, proveedores.app.js |
-| `pve.html` | 353 | registros.js, informe-reglas.js |
-| `quimicos.html` | 807 | registros.js, importar.js |
-| `reportes.html` | 364 | lector-examen.js, reportes.app.js |
-| `reuniones.html` | 60 | qr.js, comites.js |
-| `revision-direccion.html` | 329 | registros.js |
-| `salud.html` | 1126 | registros.js, lector-examen.js |
-| `terminos.html` | 71 | — |
-| `usuarios.html` | 319 | — |
-| `verificar.html` | 59 | — |
+| `pantalla-planta.html` | 113 | qr.js, i18n-en.js, i18n.js, pantalla-planta.app.js |
+| `papelera.html` | 83 | — |
+| `paquete-cliente.html` | 193 | registros.js, inspecciones-plantillas.js |
+| `peligros.html` | 495 | registros.js, importar.js, gtc45-catalogo.js, qr.js |
+| `percepcion-peligros.html` | 139 | gtc45-catalogo.js |
+| `permiso-espacios-confinados.html` | 880 | qr.js, permiso-core.js |
+| `permiso-izajes-cargas.html` | 529 | qr.js, permiso-core.js |
+| `permiso-trabajo-alturas.html` | 1013 | qr.js, permiso-core.js |
+| `permiso-trabajo-caliente.html` | 544 | qr.js, permiso-core.js |
+| `permiso-trabajo-electrico.html` | 574 | qr.js, permiso-core.js |
+| `persona.html` | 173 | registros.js |
+| `personal-autorizado.html` | 1182 | — |
+| `pesv.html` | 312 | registros.js |
+| `plan-accion.html` | 402 | — |
+| `plan-anual.html` | 618 | registros.js, plan-sugerido.js |
+| `preoperacional.html` | 440 | registros.js, preop-formularios.js, preop-base.js |
+| `presupuesto.html` | 73 | registros.js, presupuesto.app.js |
+| `privacidad.html` | 119 | — |
+| `programas.html` | 861 | registros.js, inspecciones-plantillas.js |
+| `proveedores.html` | 157 | registros.js, proveedores-catalogo.js, proveedores.app.js |
+| `pve.html` | 354 | registros.js, informe-reglas.js |
+| `quimicos.html` | 808 | registros.js, importar.js |
+| `reportes.html` | 365 | lector-examen.js, reportes.app.js |
+| `reuniones.html` | 61 | qr.js, comites.js |
+| `revision-direccion.html` | 330 | registros.js |
+| `salud.html` | 1127 | registros.js, lector-examen.js |
+| `terminos.html` | 72 | — |
+| `usuarios.html` | 320 | — |
+| `verificar.html` | 60 | — |
 
 ## 4. Servidor (Apps Script)
 
@@ -190,7 +190,7 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 | `backends/backend-ats.gs` | 921 | Análisis de Trabajo Seguro (SSTA-F-007) — Portal SSTA | 46 |
 | `backends/backend-epp.gs` | 1101 | Inspección de EPP (SSTA-F-006) — Portal SSTA | 38 |
 | `backends/backend-personal-autorizado.gs` | 1030 |  | 41 |
-| `backends/backend-sgsst.gs` | 4398 | Gestión del SG-SST — Portal SSTA | 295 |
+| `backends/backend-sgsst.gs` | 4440 | Gestión del SG-SST — Portal SSTA | 299 |
 | `backends/permisos/config-alturas.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Alturas | 0 |
 | `backends/permisos/config-caliente.gs` | 18 | Lo ÚNICO propio del permiso de Trabajo en Caliente | 0 |
 | `backends/permisos/config-confinados.gs` | 18 | Lo ÚNICO propio del permiso de Espacios Confinados | 0 |
@@ -220,6 +220,7 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 | `node herramientas/lineas-largas.js` | Tope a las líneas kilométricas (v167) |
 | `node herramientas/mapa.js` | MAPA-DEL-CODIGO.md: dónde está cada cosa (v167) |
 | `node herramientas/minificar.js` | Achica el sitio que se sube (v132) |
+| `node herramientas/precarga.js` | baja los .js de cada pantalla al mismo tiempo (v201) |
 | `node herramientas/proveedor.js` | herramientas/proveedor.js — Tus herramientas de proveedor, en tu computador (v175) |
 | `node herramientas/publicar.js` | UN solo comando para sacar una versión (v165) |
 | `node herramientas/sembrar-demo.js` | Crea demo/semilla.json (los datos de ejemplo de la demo) |
@@ -230,6 +231,6 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 
 | Archivo | Líneas | Qué revisa |
 |---|---|---|
-| `pruebas/pruebas.js` | 4130 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
+| `pruebas/pruebas.js` | 4168 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
 | `pruebas/unitarias.js` | 346 | Lógica pura: se ejecuta la función y se compara el resultado |
 | `pruebas/navegador.js` | 1762 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |

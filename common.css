@@ -1252,7 +1252,7 @@ html.modo-sol .card-icon,html.modo-sol .ic{box-shadow:none !important;filter:non
 :root{
   --fs-etiqueta:12px; --fs-menor:13.5px; --fs-base:15px; --fs-titulo:16px; --fs-display:19px;
   --font-family:'IBM Plex Sans','Manrope',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
-  --font-display:'Manrope','IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
+  --font-display:'Plus Jakarta Sans','Manrope','IBM Plex Sans',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;
   --primario:#2a5ee8; --primario-hover:#2150cc; --primario-txt:#fff;   /* fijo: el color de la fase va en el encabezado, no en el botón */
 }
 html.letra-1{--fs-etiqueta:13px;--fs-menor:15px;--fs-base:16.5px;--fs-campo:18px;--fs-titulo:17.5px;--fs-display:21px;}

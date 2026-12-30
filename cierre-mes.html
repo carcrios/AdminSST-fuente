@@ -32,7 +32,7 @@
 .cifra{border:1px solid var(--line);border-radius:var(--r-m);padding:9px 11px;background:#fff;}
 .cifra .v{font-size:var(--fs-subtitulo);font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums;}
 .cifra .n{font-size:var(--fs-menor);color:var(--muted);margin-top:2px;line-height:1.3;}
-.estado-mes{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.estado-mes{display:flex;align-items:center;gap:10px;flex-wrap:wrap;} .estado-mes .chip{white-space:normal;}
 </style>
 </head>
 <body>
@@ -47,9 +47,10 @@
   <div id="avisoSrv"></div><div id="avisoCopia"></div>
   <div class="field"><label for="mes">Mes</label><select id="mes"></select></div>
   <div id="contenido"><div class="empty">Cargando…</div></div>
-  <div class="version-portal">Portal SSTA · versión v200</div>
+  <div class="version-portal">Portal SSTA · versión v201</div>
 </div>
 </div>
+<!-- precarga --><link rel="preload" href="dialogo.js" as="script"><link rel="preload" href="empresa.js" as="script"><link rel="preload" href="empresa-motor.js" as="script"><link rel="preload" href="config.js" as="script"><link rel="preload" href="common.js" as="script"><link rel="preload" href="iconos-emoji.js" as="script"><link rel="preload" href="valida.js" as="script"><link rel="preload" href="sgsst-ui.js" as="script"><link rel="preload" href="informe-reglas.js" as="script"><link rel="preload" href="registros.js" as="script">
 <script src="dialogo.js"></script>
 <script src="empresa.js"></script>
 <script src="empresa-motor.js"></script>

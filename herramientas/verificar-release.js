@@ -60,6 +60,9 @@ function verificar(opciones) {
   htmls.forEach((f) => { const t = leer(f); const m = /script-src ([^;"]*)/.exec(t); if (!m || /unsafe-inline/.test(m[1])) sinCsp.push(f); else if (!CSP.aldia(t)) vieja.push(f); });
   if (sinCsp.length) mal('CSP sin huellas o con unsafe-inline: ' + sinCsp.join(', '));
   if (vieja.length) mal('CSP desactualizada (corre node herramientas/csp.js): ' + vieja.join(', '));
+  const { conPrecarga } = require('./precarga');   // v201: los .js de cada pantalla se bajan al tiempo
+  const sinPre = fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html')).filter((f) => { const t = fs.readFileSync(path.join(RAIZ, f), 'utf8'); return conPrecarga(t) !== t; });
+  if (sinPre.length) mal('Precarga desactualizada (corre node herramientas/precarga.js): ' + sinPre.join(', '));
 
   // 3. Ningún manejador en línea
   const enLinea = fs.readdirSync(RAIZ).filter((f) => /\.(html|js)$/.test(f) && !/\.min\.js$/.test(f)).filter((f) => /\son(click|change|input|submit|load|error|keydown|keyup|focus|blur)\s*=\s*\\?["']/.test(leer(f)));

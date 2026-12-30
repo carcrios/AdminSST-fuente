@@ -28,6 +28,13 @@ function crearEntorno(archivoGs, opciones) {
   const correos = [], cache = {};
   class Hoja {
     constructor(n) { this.nombre = n; this.filas = []; }
+    getName() { return this.nombre; }
+    setName(n) { if (this.libro) { delete this.libro.hojas[this.nombre]; this.libro.hojas[n] = this; } this.nombre = n; return this; }
+    // v201: las hojas de un libro NUEVO traen 26 columnas y 1.000 filas; pasarse da el mismo error que en Google.
+    getMaxColumns() { return this.maxC || 1e9; }
+    getMaxRows() { return this.maxR || 1e9; }
+    insertColumnsAfter(c, n) { if (this.maxC) this.maxC += n; }
+    insertRowsAfter(f, n) { if (this.maxR) this.maxR += n; }
     _chk(v) { if (typeof v === 'string' && v.length > 50000) throw new Error('Your input contains more than the maximum of 50000 characters in a single cell.'); }
     appendRow(r) { r.forEach((v) => this._chk(v)); this.filas.push(r.map(comoSheets)); }
     getLastRow() { return this.filas.length; }
@@ -38,11 +45,13 @@ function crearEntorno(archivoGs, opciones) {
     deleteRows(inicio, n) { this.filas.splice(inicio - 1, n); }
     getRange(fila, col, nf = 1, nc = 1) {
       const h = this;
+      if (col - 1 + nc > h.getMaxColumns() || fila - 1 + nf > h.getMaxRows()) throw new Error('The coordinates of the range are outside the dimensions of the sheet.');
       return {
         getValues() { const out = []; for (let i = 0; i < nf; i++) { const r = h.filas[fila - 1 + i] || []; const o = []; for (let j = 0; j < nc; j++) o.push(r[col - 1 + j] === undefined ? '' : r[col - 1 + j]); out.push(o); } return out; },
         getValue() { return this.getValues()[0][0]; },
         setValue(v) { return this.setValues([[v]]); },
         setValues(v) { v.forEach((r, i) => { r.forEach((x) => h._chk(x)); const idx = fila - 1 + i; while (h.filas.length <= idx) h.filas.push([]); r.forEach((x, j) => { h.filas[idx][col - 1 + j] = comoSheets(x); }); }); return this; },
+        setFontWeight() { return this; },
         createTextFinder(t) { let entire = false; const f = { matchEntireCell(b) { entire = b; return f; }, matchCase() { return f; },
           findAll() { const out = []; for (let i = 0; i < nf; i++) { const r = h.filas[fila - 1 + i] || []; const v = String(r[col - 1] === undefined ? '' : r[col - 1]); if (entire ? v === t : v.includes(t)) out.push({ getRow: () => fila + i }); } return out; } }; return f; }
       };
@@ -52,8 +61,10 @@ function crearEntorno(archivoGs, opciones) {
   const nuevoLibro = (nombre, h, id) => {
     id = id || 'libro-' + (Object.keys(libros).length + 1);
     const lib = { id, nombre, hojas: h || {} };
+    const nueva = (n, real) => { const x = new Hoja(n); Object.defineProperty(x, 'libro', { value: lib, enumerable: false }); if (real) { x.maxC = 26; x.maxR = 1000; } lib.hojas[n] = x; return x; };
+    if (!h) nueva('Hoja 1', true);
     libros[id] = lib;
-    return { getSheetByName: (n) => lib.hojas[n] || null, insertSheet: (n) => (lib.hojas[n] = new Hoja(n)), getSpreadsheetTimeZone: () => 'America/Bogota',
+    return { getSheetByName: (n) => lib.hojas[n] || null, insertSheet: (n) => nueva(n, id !== 'activo'), getSpreadsheetTimeZone: () => 'America/Bogota',
              getId: () => id, getUrl: () => 'https://docs.google.com/spreadsheets/d/' + id, getName: () => nombre, getSheets: () => Object.values(lib.hojas) };
   };
   const ss = nuevoLibro('activo', hojas, 'activo');
@@ -72,7 +83,8 @@ function crearEntorno(archivoGs, opciones) {
     const a = archivos[id];
     const o = { getId: () => id,
       moveTo: (f) => { const c = carpetas.find((x) => x.id === f.getId()); if (c) c.archivos.push(id); if (a) a.carpeta = f.getId(); return o; },
-      isTrashed: () => !!(a && a.papelera), setTrashed: (v) => { if (!a) throw new Error('No existe el archivo ' + id); a.papelera = !!v; return o; },
+      isTrashed: () => !!(a && a.papelera), setTrashed: (v) => { if (!a && !libros[id]) throw new Error('No existe el archivo ' + id); (a || libros[id]).papelera = !!v; return o; },
+      getAs: (m) => blob(a ? a.bytes : firmados(Buffer.from('%PDF de prueba')), m, o.getName() + '.pdf'),
       getName: () => (a ? a.nombre : (libros[id] ? libros[id].nombre : id)), setName: (n) => { if (a) a.nombre = n; return o; },
       getBlob: () => { if (!a) throw new Error('No existe el archivo ' + id); return blob(a.bytes, a.mime, a.nombre); },
       getSize: () => (a ? a.bytes.length : 0), getUrl: () => 'https://drive.google.com/file/d/' + id, setSharing: (acc, perm) => { if (a) a.compartido = acc + ':' + perm; return o; }, _a: a,
@@ -83,17 +95,17 @@ function crearEntorno(archivoGs, opciones) {
     createFolder: (n) => carpetaObj(nuevaCarpeta(n, c.id)),
     getFoldersByName: (n) => iterador(carpetas.filter((x) => x.padre === c.id && x.nombre === n).map(carpetaObj)),
     createFile: (b) => archivoObj(nuevoArchivo(b._nombre, b._mime, b._bytes, c.id)),
-    getFiles: () => iterador(c.archivos.filter((id) => archivos[id] && !archivos[id].papelera).map(archivoObj)) });
+    getFiles: () => iterador(c.archivos.filter((id) => (archivos[id] && !archivos[id].papelera) || (libros[id] && !libros[id].papelera)).map(archivoObj)) });
   const ctx = {
     console: { log: (...a) => ctx._log.push(a.join(' ')), error: (...a) => ctx._log.push('ERROR ' + a.join(' ')), warn: (...a) => ctx._log.push(a.join(' ')) }, _log: [],
     SpreadsheetApp: { getActiveSpreadsheet: () => (opciones.sinLibroActivo ? null : ss), flush() {},
-      create: (n) => nuevoLibro(n), openById: (id) => { if (!libros[id]) throw new Error('No existe el libro ' + id); return nuevoLibro(libros[id].nombre, libros[id].hojas, id); } },
+      create: (n) => { const L = nuevoLibro(n); return L; }, openById: (id) => { if (!libros[id]) throw new Error('No existe el libro ' + id); return nuevoLibro(libros[id].nombre, libros[id].hojas, id); } },
     PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => (k in propiedades ? propiedades[k] : null), setProperty(k, v) { propiedades[k] = String(v); return this; },
       deleteProperty(k) { delete propiedades[k]; return this; }, getProperties: () => Object.assign({}, propiedades) }) },
     ScriptApp: { getProjectTriggers: () => activadores.slice(), deleteTrigger: (t) => { const i = activadores.indexOf(t); if (i >= 0) activadores.splice(i, 1); },
       newTrigger: (f) => { const t = { getHandlerFunction: () => f }; const b = { timeBased: () => b, everyDays: () => b, everyWeeks: () => b, atHour: () => b, everyHours: () => b, inTimezone: () => b, nearMinute: () => b, onWeekDay: () => b, create: () => { activadores.push(t); return t; } }; return b; },
       WeekDay: { SUNDAY: 'SUNDAY', MONDAY: 'MONDAY' },
-      getService: () => ({ getUrl: () => opciones.urlServicio || null }) },
+      getOAuthToken: () => 'token-de-prueba', getService: () => ({ getUrl: () => opciones.urlServicio || null }) },
     DriveApp: {
       createFolder: (n) => carpetaObj(nuevaCarpeta(n, null)),
       getFolderById: (id) => { const c = carpetas.find((x) => x.id === id); if (!c) throw new Error('sin carpeta'); return carpetaObj(c); },
@@ -129,7 +141,7 @@ function crearEntorno(archivoGs, opciones) {
     Session: { getEffectiveUser: () => ({ getEmail: () => 'dueno@ejemplo.invalid' }), getScriptTimeZone: () => 'America/Bogota' },
     // v116: llamadas a otros servidores (la consola publica módulos y vigila a los clientes). La prueba pone ctx.__fetch(url, opciones) → { codigo, texto } o lanza.
     UrlFetchApp: {
-      fetch: (url, op) => { const r = ctx.__fetch ? ctx.__fetch(url, op || {}) : { codigo: 404, texto: 'sin red' }; return { getContentText: () => r.texto, getResponseCode: () => r.codigo }; },
+      fetch: (url, op) => { const r = ctx.__fetch ? ctx.__fetch(url, op || {}) : { codigo: 404, texto: 'sin red' }; return { getContentText: () => r.texto, getResponseCode: () => r.codigo, getBlob: () => blob(firmados(Buffer.from(String(r.texto))), r.mime, 'descarga') }; },
       fetchAll: (reqs) => reqs.map((q) => ctx.UrlFetchApp.fetch(q.url, q))
     },
     CacheService: { getScriptCache: () => ({ get: (k) => (cache[k] || null), put: (k, v) => { cache[k] = v; }, remove: (k) => { delete cache[k]; } }) },

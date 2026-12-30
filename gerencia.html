@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-Y+sujRKv/AQ4L5G8VF+Dok9e7wNXGNjAgr2KrDXW4BY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bQOD/NnZWPZOtb9R01RrKZiQvF70o0AqNV8V2fv6md0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Tablero de la gerencia · Portal SSTA</title>
@@ -62,9 +62,10 @@
   </div>
   <div id="tablero"><div class="empty">Cargando…</div></div>
   <div class="card" id="cardAnual" hidden></div>
-  <div class="version-portal">Portal SSTA · versión v200</div>
+  <div class="version-portal">Portal SSTA · versión v201</div>
 </div>
 </div>
+<!-- precarga --><link rel="preload" href="dialogo.js" as="script"><link rel="preload" href="empresa.js" as="script"><link rel="preload" href="empresa-motor.js" as="script"><link rel="preload" href="config.js" as="script"><link rel="preload" href="common.js" as="script"><link rel="preload" href="iconos-emoji.js" as="script"><link rel="preload" href="valida.js" as="script"><link rel="preload" href="sgsst-ui.js" as="script"><link rel="preload" href="i18n-en.js" as="script"><link rel="preload" href="i18n.js" as="script"><link rel="preload" href="informe-reglas.js" as="script"><link rel="preload" href="registros.js" as="script"><link rel="preload" href="auditorias-plantillas.js" as="script">
 <script src="dialogo.js"></script>
 <script src="empresa.js"></script>
 <script src="empresa-motor.js"></script>
@@ -155,7 +156,7 @@ function pintar(){
   ];
   // v148: veredicto en una frase, lo que se arriesga y lo que el gerente debe decidir (antes: 20 tarjetas sin conclusión).
   const criticos = secciones.flatMap((s)=> s[1]).filter((x)=> x.cl === 'mal'), atencion = secciones.flatMap((s)=> s[1]).filter((x)=> x.cl === 'pronto');
-  const nT = Number((perfil || {}).trabajadores) || trab.length, SMMLV = 1750905;   // salario mínimo 2026 (Dec. 1469 de 2025)
+  const nT = Number((perfil || {}).trabajadores) || trab.length, SMMLV = SalarioMinimo.de(anio).valor;
   const rango = nT <= 10 ? [1, 5, 'microempresa'] : nT <= 50 ? [6, 20, 'pequeña empresa'] : nT <= 200 ? [21, 100, 'mediana empresa'] : [101, 500, 'gran empresa'];
   const pesos = (n)=> '$' + Math.round(n * SMMLV / 1e6).toLocaleString('es-CO') + ' millones';
   const veredicto = criticos.length ? { c: 'mal', t: 'Requiere acción: ' + criticos.length + ' tema(s) crítico(s) pueden generar sanción' } : atencion.length ? { c: 'pronto', t: 'Aceptable con ajustes: ' + atencion.length + ' tema(s) para atender' } : { c: 'ok', t: 'Al día: no hay temas críticos' };

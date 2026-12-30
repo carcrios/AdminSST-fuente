@@ -1,3 +1,10 @@
+/* ================= SALARIO MÍNIMO POR AÑO (v201) =================
+   Un solo lugar para el valor de cada año: se agrega una línea cuando sale el decreto (finales de diciembre).
+   Si falta el año pedido, se usa el último conocido y se dice de qué año es. */
+const SalarioMinimo = {
+  POR_ANIO: { 2026: 1750905, 2027: 1927746 },   // 2027: Decreto 1985 del 23 de diciembre de 2026
+  de(anio) { const l = Object.keys(this.POR_ANIO).map(Number).sort((a, b) => a - b), n = Number(anio), y = l.filter((x) => x <= n).pop() || l[0]; return { anio: y, valor: this.POR_ANIO[y] }; }
+};
 /* ================= FESTIVOS DE COLOMBIA Y DÍAS HÁBILES =================
    Ley 51 de 1983 ("Emiliani") y Semana Santa. La misma cuenta está en
    backend-sgsst.gs, para que el celular y el correo digan el mismo plazo

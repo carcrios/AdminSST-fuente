@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-H742D4pRbO8PfkT9WF+xIg18khNV4hBVI2WE1/Tpo28='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-uq86myIV1DZC6NndkUmiTM3aar9YSKvZgdYt5/qCef8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#151b24">
 <title>Análisis y alertas · Portal SSTA</title>
@@ -44,6 +44,7 @@
   <div id="panel"><div class="empty">Analizando…</div></div>
 </div>
 </div>
+<!-- precarga --><link rel="preload" href="dialogo.js" as="script"><link rel="preload" href="empresa.js" as="script"><link rel="preload" href="empresa-motor.js" as="script"><link rel="preload" href="config.js" as="script"><link rel="preload" href="common.js" as="script"><link rel="preload" href="iconos-emoji.js" as="script"><link rel="preload" href="valida.js" as="script"><link rel="preload" href="sgsst-ui.js" as="script"><link rel="preload" href="registros.js" as="script"><link rel="preload" href="auditorias-plantillas.js" as="script"><link rel="preload" href="evidencias-reglas.js" as="script"><link rel="preload" href="informe-reglas.js" as="script">
 <script src="dialogo.js"></script>
 <script src="empresa.js"></script>
 <script src="empresa-motor.js"></script>
@@ -150,7 +151,7 @@ function pControles(){ const l = controles(), f = l.filter((y)=> y.falta.length)
 /* ── 4 · Costo de la accidentalidad ── */
 function pCostos(){
   let sal = 0, ind = 4; try { sal = Number(localStorage.getItem('ssta-an-cSal')) || 0; ind = Number(localStorage.getItem('ssta-an-cInd')) || 4; } catch (e) {}
-  const SMMLV = 1750905; if (!sal) sal = SMMLV * 1.5;
+  const SMMLV = SalarioMinimo.de(hoy.slice(0, 4)).valor; if (!sal) sal = SMMLV * 1.5;
   const anio = hoy.slice(0, 4), at = de('reporte').filter((x)=> x.resumen.clase === 'Accidente de trabajo' && String(x.resumen.fecha).slice(0, 4) === anio);
   const dias = at.reduce((a, x)=> a + (Number(x.resumen.diasIncapacidad) || 0), 0), diario = sal / 30;
   // Los 2 primeros días de incapacidad los paga el empleador; desde el 3.º la ARL. Igual se pierde la producción de cada día.

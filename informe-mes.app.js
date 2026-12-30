@@ -76,7 +76,7 @@ function kpi(v, n, f, cl) {
   return '<div class="kpi ' + (cl || '') + '"><div class="v">' + esc(v) + '</div><div class="n">' + esc(n) + '</div>' + (f ? '<div class="f">' + esc(f) + '</div>' : '') + '</div>';
 }
 const tabla = (cab, filas) =>
-  '<div class="tabla-scroll"><table class="im-t"><tr>' +
+  '<div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla del informe"><table class="im-t"><tr>' +
   cab.map((c) => '<th' + (c.charAt(0) === '#' ? ' class="n">' + esc(c.slice(1)) : '>' + esc(c)) + '</th>').join('') +
   '</tr>' +
   filas.map((f) => '<tr>' + f.map((c, i) => '<td' + (cab[i].charAt(0) === '#' ? ' class="n"' : '') + '>' + esc(c) + '</td>').join('') + '</tr>').join('') +

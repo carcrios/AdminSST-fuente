@@ -17,7 +17,7 @@
      la versión más nueva del formulario cuando hay señal).
    ============================================================ */
 
-const CACHE_NAME = 'ssta-portal-v200';
+const CACHE_NAME = 'ssta-portal-v201';
 
 const PAGES = [
   './',
@@ -174,7 +174,7 @@ const NUCLEO = ['./', './index.html', './preoperacional.html', './reportes.html'
   './personal-autorizado.html', './asistencia.html', './dashboard.html', './ayuda.html', OFFLINE_PAGE,
   './common.css', './common.js', './config.js', './empresa.js', './empresa-motor.js', './dialogo.js', './valida.js', './iconos-emoji.js', './sgsst.css', './sgsst-ui.js',
   './permiso-core.js', './qr.js', './preop-formularios.js', './preop-base.js', './ats-catalogo.js', './ayuda-guias.js', './manifest.json', './icon-192.png', './logo-empresa.svg',
-  './fonts/plex-sans-400.woff2', './fonts/plex-sans-600.woff2', './empezar-reglas.js', './guia-preguntas.js', './agenda-tareas.js',
+  './fonts/plex-sans-400.woff2', './fonts/plex-sans-600.woff2', './fonts/plus-jakarta-sans-latin-800-normal.woff2', './empezar-reglas.js', './guia-preguntas.js', './agenda-tareas.js',
   /* v163: el JS propio de cada pantalla del núcleo (sin esto, ATS y Reportes abrían sin su código en la primera instalación sin señal) */
   './ats.app.js', './reportes.app.js', './lector-examen.js', './registros.js', './cifrado.js', './licencia.js'];
 const RESTO = APP_SHELL.filter((u) => NUCLEO.indexOf(u) === -1 && !/og\.png$|icon-512/.test(u));

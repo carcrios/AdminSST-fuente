@@ -429,7 +429,7 @@ const INFORME = (function () {
      y <title> (lector de pantalla y PDF). Ancho 320 unidades: se escalan al contenedor. */
   const COLOR = { serie: '#2a78d6', serie2: '#eb6834', ref: '#c3ccd5', ok: '#1d7a4c', alerta: '#b07a00', mal: '#b3261e', neutro: '#8794a1', texto: '#3c4752', suave: '#5c6a76', reja: '#e6eaee' };
   const e = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const svg = (w, h, cuerpo, titulo) => '<svg class="graf" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + e(titulo) + '" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;font-family:inherit;">' + cuerpo + '</svg>';
+  const svg = (w, h, cuerpo, titulo) => '<svg class="graf" viewBox="0 0 ' + w + ' ' + h + '" ' + (titulo ? 'role="img" aria-label="' + e(titulo) + '"' : 'aria-hidden="true"') + ' xmlns="http://www.w3.org/2000/svg" style="width:100%;height:auto;display:block;font-family:inherit;">' + cuerpo + '</svg>';
   const techo = (max) => { if (max <= 0) return 1; const p = Math.pow(10, Math.floor(Math.log10(max))), k = max / p; return (k <= 1 ? 1 : k <= 2 ? 2 : k <= 5 ? 5 : 10) * p; };
   /** Barra con la punta redondeada (4 px) y la base recta sobre el eje. */
   const barra = (x, y, w, h, color, tip) => { if (h <= 0) return ''; const r = Math.min(4, w / 2, h);

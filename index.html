@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tqdl5KSjRyYi/NqpjiqpTfi+3cJSUbvY+gHgYwez8uI=' 'sha256-kAYaw+p4IsMt3Pls3UHdkSDmJdL7/HPn93PPIR8uO80=' 'sha256-RZqPs/INcW3KQpUJ2ufgTzMQ0VZq6UHq9PPXQBawboo=' 'sha256-LS7Ivlp9qgqsKeIvRsWrPx/J146xTgIrWTeNx/zl7tQ=' 'sha256-8BRYyxO0EQSUpFJbKEhDOvci/e9ezVNVhUEHJdPDiu4=' 'sha256-80t/DRFwLYo2P8zSwrZ5OH+CoTp/9n44OqiRgnZ0LGk=' 'sha256-7klLkwyuQTRWeWo7M2ytALmo/KMFPULmGExCi4ECaUI=' 'sha256-PC7Er01QBEqCVEN++EkAz72RBIDwZa1DDos3V3mBkEI=' 'sha256-R7hceuNVD/cwY26wa/77b/pYjKlPm7f1q8hriaBeoC8=' 'sha256-oLUIcb2tmbiDQwEk5AlhJ7xsat+IbceWuG8BylNtCDk=' 'sha256-NC6luF/nJuLx/R4RpIueWFAsIhrHuZfLnuz7MbvxT+M=' 'sha256-6QNuKjS9YeFY4Cq+T7CNT95keGnY6/xcKmJERFe5s3Q='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tqdl5KSjRyYi/NqpjiqpTfi+3cJSUbvY+gHgYwez8uI=' 'sha256-kAYaw+p4IsMt3Pls3UHdkSDmJdL7/HPn93PPIR8uO80=' 'sha256-RZqPs/INcW3KQpUJ2ufgTzMQ0VZq6UHq9PPXQBawboo=' 'sha256-2FBd9iNASFcpwmi+rsA0LG4Sohp+wzfuQmCJgoMIn84=' 'sha256-8BRYyxO0EQSUpFJbKEhDOvci/e9ezVNVhUEHJdPDiu4=' 'sha256-80t/DRFwLYo2P8zSwrZ5OH+CoTp/9n44OqiRgnZ0LGk=' 'sha256-7klLkwyuQTRWeWo7M2ytALmo/KMFPULmGExCi4ECaUI=' 'sha256-PC7Er01QBEqCVEN++EkAz72RBIDwZa1DDos3V3mBkEI=' 'sha256-R7hceuNVD/cwY26wa/77b/pYjKlPm7f1q8hriaBeoC8=' 'sha256-oLUIcb2tmbiDQwEk5AlhJ7xsat+IbceWuG8BylNtCDk=' 'sha256-NC6luF/nJuLx/R4RpIueWFAsIhrHuZfLnuz7MbvxT+M=' 'sha256-lmH/slfrRXflAwD2J8ANh/GStZYokecy3pyGfd+7lM4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://*.googleusercontent.com https://drive.google.com; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; media-src 'self' data: blob:; worker-src 'self'; frame-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'; manifest-src 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Portal SSTA</title>
 <meta name="description" content="Gestión de seguridad y salud en el trabajo (SG-SST): preoperacionales, reportes, inspecciones, permisos y más, desde el celular.">
@@ -17,6 +17,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="common.css">
+<!-- precarga --><link rel="preload" href="empresa.js" as="script"><link rel="preload" href="empresa-motor.js" as="script"><link rel="preload" href="dialogo.js" as="script"><link rel="preload" href="config.js" as="script"><link rel="preload" href="common.js" as="script"><link rel="preload" href="preop-formularios.js" as="script"><link rel="preload" href="iconos-emoji.js" as="script"><link rel="preload" href="empezar-reglas.js" as="script">
 <script src="empresa.js"></script>
 <script src="empresa-motor.js"></script>
 <script src="licencia.js" defer></script>
@@ -26,7 +27,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Portal SSTA">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preload" href="fonts/manrope-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plus-jakarta-sans-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   /* ── Inicio (v104): el mes del SG-SST ──
      Una tipografía (IBM Plex Sans), tinta pizarra sobre gris frío y un color
@@ -324,7 +325,7 @@
   .gh-cab{display:flex;justify-content:space-between;align-items:baseline;margin:22px 2px 0;} .gh-cab h3{margin:0;font-family:var(--font-display);font-weight:800;font-size:var(--fs-subtitulo);color:var(--noche);} .gh-cab span{font-size:var(--fs-menor);color:var(--ink-muted);}
   .gh-grupo{margin:16px 4px 8px;font-size:var(--fs-etiqueta);font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-muted);}
   .gh-grupo::after{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:6px;vertical-align:middle;background:var(--ambar-600);}
-  .gh-grupo.mal::after{background:var(--rojo-700);} .gh-grupo.hoy::after{background:var(--naranja);}
+  .gh-grupo.mal::after{background:var(--rojo-700);} .gh-grupo.ghoy::after{background:var(--naranja);}
   .gh-lista{list-style:none;margin:0;padding:0;background:var(--n-0);border:1px solid var(--line);border-radius:var(--r-l);overflow:hidden;}
   .gh-lista li+li{border-top:1px solid var(--line);}
   .gh-t{display:flex;align-items:center;gap:12px;padding:14px 16px;text-decoration:none;}
@@ -591,7 +592,7 @@
       <button type="button" class="btn-clave solo-sg" id="btnClave" title="Clave del portal de este equipo"><svg class="ic" aria-hidden="true"><use href="#i-llave"/></svg><span class="btn-txt">Clave</span></button>
       <button type="button" class="btn-clave btn-sol" id="btnSol" title="Alto contraste: blanco, negro y letra grande para leer a pleno sol" aria-label="Sol: alto contraste" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-sol"/></svg><span class="btn-txt">Sol</span></button>
       <a class="btn-clave btn-estado btn-acc" href="accesibilidad.html" title="Accesibilidad: tamaño de letra, voz y contraste" aria-label="Letra y accesibilidad"><span class="ic-aa" aria-hidden="true">Aa</span><span class="btn-txt">Letra</span></a><a class="btn-clave btn-estado solo-usuario" href="estado.html" title="Estado del sistema: prueba cada servidor"><svg class="ic" aria-hidden="true"><use href="#i-actividad"/></svg><span class="btn-txt">Estado</span></a>
-      <a class="btn-clave btn-estado btn-gestion" id="btnGestion" href="#sg" title="Sistema de gestión (entra con tu usuario)" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-tablero"/></svg><span class="btn-txt">Gestión</span></a>
+      <a class="btn-clave btn-estado btn-gestion" id="btnGestion" href="#sg" title="Sistema de gestión (entra con tu usuario)" role="button" aria-pressed="false"><svg class="ic" aria-hidden="true"><use href="#i-tablero"/></svg><span class="btn-txt">Gestión</span></a>
       <a class="btn-clave btn-estado" href="ayuda.html" title="Manual de uso con videos"><svg class="ic" aria-hidden="true"><use href="#i-ayuda"/></svg><span class="btn-txt">Ayuda</span></a>
       <button type="button" class="btn-clave btn-mas" id="btnMas" aria-haspopup="menu" aria-expanded="false" aria-controls="menuMas" title="Más opciones: sol, letra, clave, estado y ayuda"><span class="ic-mas" aria-hidden="true">⋯</span><span class="btn-txt">Más</span></button>
       <a href="mis-avisos.html" id="avisosMenu" class="solo-usuario" hidden></a>
@@ -1116,7 +1117,7 @@ window.Agenda = (function () {
   function cuando(x, hoy) {
     if (!x.fecha) return x.nivel === 'vencido' ? 'Atrasado' : 'Por hacer';
     const d = dias(hoy, x.fecha);
-    if (x.nivel === 'vencido') return d === -1 ? 'Venció ayer' : d === 0 ? 'Vence hoy' : 'Venció hace ' + (-d) + ' días';
+    if (x.nivel === 'vencido' && d < 0) return d === -1 ? 'Venció ayer' : d === 0 ? 'Vence hoy' : 'Venció hace ' + (-d) + ' días';
     return d === 0 ? 'Vence hoy' : d === 1 ? 'Vence mañana' : 'Vence en ' + d + ' días';
   }
   let item = function (x, hoy) {
@@ -1171,7 +1172,8 @@ window.Agenda = (function () {
     const hoy = datos.hoy, conYo = !!yo(), l0 = (datos.items || []).filter((x) => !rol || !x.modulo || Empresa.accesoRol(Empresa.moduloDeHref(x.modulo), rol));
     filtro.hidden = !conYo;
     const mios = l0.filter(esMio), lTodo = conYo && ver === 'mios' ? mios : l0;
-    window.__sstaPend = { hoy, mios: conYo ? mios : l0, plan: datos.plan !== false, modo: datos.modo !== false }; try { document.dispatchEvent(new Event('ssta-pend')); } catch (e) {}
+    window.__sstaPend = { hoy, mios: conYo ? mios : l0, plan: datos.plan !== false, planAnterior: !!datos.planAnterior, modo: datos.modo !== false };
+        try { document.dispatchEvent(new Event('ssta-pend')); } catch (e) {}
     // La agenda (calendario) recibe todo lo que llegó (hasta 45 días); la lista, lo vencido y los próximos 15 días.
     if (window.Agenda) window.Agenda.pintar(lTodo, hoy);
     const en15 = new Date(new Date(hoy + 'T12:00:00').getTime() + 15 * 86400000).toISOString().slice(0, 10);
@@ -1212,7 +1214,7 @@ window.Agenda = (function () {
       if (j.codigoError === 'CAMBIAR') { aviso('<p class="p-vacio">Primero crea tu clave (te entregaron una temporal).</p>'); return; }
       if (!j.ok) { if (!datos) caja.hidden = true; return; }
       if (typeof Sesion !== 'undefined') Sesion.marcar(j);
-      datos = { hoy: j.hoy, items: j.items || [], plan: j.plan !== false, en: new Date().toISOString(), usuario: (yo() || {}).usuario || '', modo: !!j.usuarios };
+      datos = { hoy: j.hoy, items: j.items || [], plan: j.plan !== false, planAnterior: !!j.planAnterior, en: new Date().toISOString(), usuario: (yo() || {}).usuario || '', modo: !!j.usuarios };
       try { localStorage.setItem(COPIA, JSON.stringify(datos)); } catch (e) {}
       pintar();
     } catch (e) { /* sin servidor: queda la copia, si había */ }
@@ -1600,7 +1602,7 @@ document.getElementById('buscarMenu') && document.getElementById('buscarMenu').a
 <script>
 /* v182 · «Empezar el día» → v199 · Gestión como la organizan los software grandes de SST:
    1) lo imprevisto arriba (un reporte o accidente nuevo, en rojo: «Atender»);
-   2) una frase de ritmo en vez de un porcentaje («Vas 2 tareas atrasado» / «Vas al ritmo»), con el PHVA
+   2) una frase de ritmo en vez de un porcentaje («Tienes 2 tareas atrasadas» / «Vas al ritmo»), con el PHVA
       del mes como una franja delgada de referencia;
    3) «Hoy te toca»: atrasadas, hoy y esta semana, cada una con su botón directo;
    4) sin plan anual de este año, a Administrador y SST: «Arma tu plan del año» (plan sugerido por la 0312).
@@ -1621,9 +1623,10 @@ document.getElementById('buscarMenu') && document.getElementById('buscarMenu').a
   const DS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
   function cuando(x, hoy) {
     if (!x.fecha) return x.nivel === 'vencido' ? 'Atrasada' : 'Por hacer';
-    const d = ddias(hoy, x.fecha), f = new Date(x.fecha + 'T12:00:00'), dia = DS[f.getDay()] + ' ' + f.getDate();
+    const d = ddias(hoy, x.fecha), f = new Date(x.fecha + 'T12:00:00'), dia = DS[f.getDay()] + ' ' + f.getDate() + (x.fecha.slice(0, 7) !== hoy.slice(0, 7) ? ' de '
+        + f.toLocaleDateString('es-CO', { month: 'long' }) + (x.fecha.slice(0, 4) !== hoy.slice(0, 4) ? ' de ' + x.fecha.slice(0, 4) : '') : '');
     if (x.nivel === 'vencido') return d === -1 ? 'Era ayer' : 'Era el ' + dia;
-    return d <= 0 ? 'Hoy' : d === 1 ? 'Mañana' : 'Antes del ' + dia;
+    return d <= 0 ? 'Hoy' : d === 1 ? 'Mañana' : 'Para el ' + dia;
   }
   /* PHVA del mes, como en el Ciclo del mes: Planear días 1 a 5, Hacer hasta 5 días antes del cierre,
      Verificar los últimos 5 días; Actuar, el cierre de cada trimestre (marzo, junio, septiembre y diciembre). */
@@ -1661,30 +1664,34 @@ document.getElementById('buscarMenu') && document.getElementById('buscarMenu').a
     if (d.plan === false && (rol === 'admin' || rol === 'sst')) {
       html += '<section class="gh-vacio" aria-labelledby="ghPlanTit"><span class="gh-num" aria-hidden="true">1</span><h3 id="ghPlanTit">Arma tu plan del año</h3>' +
         '<p>Con tu plan cargado, cada día verás aquí lo que te toca. Te lo sugerimos según la Resolución 0312 para los estándares que le aplican a tu empresa.</p>' +
-        '<a class="gh-cta" href="plan-anual.html?sugerido=1">Usar el plan sugerido</a><a class="gh-link" href="plan-anual.html">Lo armo yo</a><small>Toma unos 5 minutos. Puedes cambiarlo cuando quieras.</small></section>';
+        '<a class="gh-cta" href="plan-anual.html?sugerido=1">Usar el plan sugerido</a><a class="gh-link" href="plan-anual.html">'
+        + (d.planAnterior ? 'Copiar el plan de ' + (Number(hoy.slice(0, 4)) - 1) : 'Lo armo yo') + '</a><small>Toma unos 5 minutos. Puedes cambiarlo cuando quieras.</small></section>';
     }
     // 2) Ritmo: cuántas atrasadas, en una frase, y lo más urgente.
     const venc = l.filter((x) => x.nivel === 'vencido');
     const orden = l.slice().sort((a, b) => (a.nivel === 'vencido' ? 0 : 1) - (b.nivel === 'vencido' ? 0 : 1) || String(a.fecha || '9').localeCompare(String(b.fecha || '9')));
     const urg = orden.find((x) => hrefOk(x.modulo));
     const mes = new Date(hoy + 'T12:00:00').toLocaleDateString('es-CO', { month: 'long' });
-    html += '<div class="gh-ritmo"><p class="gh-mes">Plan de ' + esc(mes) + '</p>' +
-      (!l.length ? '<p class="gh-frase">Vas al ritmo</p><p class="dia-ok">✓ Todo al día: no tienes nada pendiente esta semana.</p>'
-        : venc.length ? '<p class="gh-frase">Vas ' + venc.length + ' tarea' + (venc.length === 1 ? '' : 's') + ' atrasado</p><p class="gh-sub">Ponte al día con '
+    html += '<div class="gh-ritmo"><p class="gh-mes">' + (d.plan === false ? 'Tus pendientes de ' : 'Plan de ') + esc(mes) + '</p>' +
+      (!l.length && d.plan === false ? '<p class="gh-frase">Nada pendiente</p><p class="gh-sub">Falta el plan del año: sin él, aquí no salen las actividades programadas.</p>'
+        : !l.length ? '<p class="gh-frase">Vas al ritmo</p><p class="dia-ok">✓ Todo al día: no tienes nada pendiente esta semana.</p>'
+        : venc.length ? '<p class="gh-frase">Tienes ' + venc.length + (venc.length === 1 ? ' tarea atrasada' : ' tareas atrasadas') + '</p><p class="gh-sub">Ponte al día con '
             + '«' + esc(corto(venc[0].texto, 60)) + '»' + (venc.length === 1 ? ' y quedas al ritmo.' : ' y sigue con las demás.') + '</p>'
-          : '<p class="gh-frase">Vas al ritmo</p><p class="gh-sub">Nada atrasado. Esta semana tienes ' + l.length + ' tarea' + (l.length === 1 ? '' : 's') + '.</p>') +
+          : '<p class="gh-frase">' + (d.plan === false ? 'Nada atrasado' : 'Vas al ritmo') + '</p><p class="gh-sub">' + (d.plan === false ? '' : 'Nada atrasado. ')
+              + ' Esta semana tienes ' + l.length + ' tarea' + (l.length === 1 ? '' : 's') + '.</p>') +
       franja(hoy) +
       (urg ? '<a class="dia-ir" id="diaUrg" href="' + esc(urg.modulo) + '"><span>Empezar por lo más urgente<small>' + esc(corto(urg.texto, 70))
           + '</small></span><span aria-hidden="true">→</span></a>' : '') + '</div>';
     // 3) Hoy te toca: atrasadas, hoy y esta semana (hasta 3 por grupo).
-    if (l.length) {
+    const n3 = l.filter((x) => x !== ev).length;
+    if (n3) {
       const dd = (x) => (x.fecha ? ddias(hoy, x.fecha) : 99), resto = l.filter((x) => x !== ev && x.nivel !== 'vencido');
-      const grupos = [['Atrasadas', 'mal', venc.filter((x) => x !== ev)], ['Hoy', 'hoy', resto.filter((x) => dd(x) <= 0 || !x.fecha)], ['Esta semana', 'sem',
+      const grupos = [['Atrasadas', 'mal', venc.filter((x) => x !== ev)], ['Hoy', 'ghoy', resto.filter((x) => dd(x) <= 0 || !x.fecha)], ['Esta semana', 'sem',
           resto.filter((x) => x.fecha && dd(x) >= 1)]];
-      html += '<div class="gh-cab"><h3>Hoy te toca</h3><span>' + l.length + ' tarea' + (l.length === 1 ? '' : 's') + '</span></div>' +
+      html += '<div class="gh-cab"><h3>Hoy te toca</h3><span>' + n3 + ' tarea' + (n3 === 1 ? '' : 's') + '</span></div>' +
         grupos.filter((g) => g[2].length).map(([t, c, g]) => '<p class="gh-grupo ' + c + '">' + t + '</p><ul class="gh-lista">' + g.slice(0, 3).map((x) => tarea(x, hoy,
             c)).join('') + '</ul>').join('') +
-        (l.length > 9 ? '<a class="gh-todas" href="#pend">Ver las ' + l.length + ' de la semana</a>' : '');
+        (grupos.some((g) => g[2].length > 3) ? '<a class="gh-todas" href="#pend">Ver las ' + n3 + ' de la semana</a>' : '');
     }
     html += '<button type="button" class="dia-menu" id="diaMenu">o ver todo el menú</button>';
     caja.hidden = false; caja.innerHTML = html;

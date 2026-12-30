@@ -62,7 +62,7 @@
    Avisos diarios por correo: se programan solos (v136). Para apagarlos: propiedad AVISOS_APAGADOS = 1.
    ============================================================ */
 
-const VERSION_SGSST = 'v200';   // la muestra el panel del asesor para saber qué clientes están desactualizados
+const VERSION_SGSST = 'v201';   // la muestra el panel del asesor para saber qué clientes están desactualizados
 const API_TOKEN = 'PON-AQUI-EL-TOKEN'; // debe ser IDÉNTICO al del cliente (config.js)
 const CORREOS_AVISO = ['pon-aqui-el-correo@empresa.com']; // accidentes, vencimientos y acciones vencidas
 // Otras hojas que se copian en el respaldo semanal junto con esta (permisos, ATS,
@@ -3871,7 +3871,7 @@ function pendientesCalc_(dias) {
   } catch (e) { console.log('Plan anual en los pendientes: ' + e.message); }
   items.sort(function (a, b) { return (a.nivel === b.nivel ? 0 : a.nivel === 'vencido' ? -1 : 1) || String(a.fecha || '9999').localeCompare(String(b.fecha || '9999')); });
   // v199: Gestión muestra «Arma tu plan del año» mientras no exista el plan de este año.
-  return { hoy: hoy, items: items, plan: !!planes['PAT-' + anio] };
+  return { hoy: hoy, items: items, plan: !!planes['PAT-' + anio], planAnterior: !!planes['PAT-' + (Number(anio) - 1)] };
 }
 function lineaAviso_(x) { return x.texto + (x.fecha && !x.sinSufijo ? (x.nivel === 'vencido' ? ' (venció ' : ' (vence ') + x.fecha + ')' : ''); }
 function cuerpoAviso_(items) {
@@ -3888,7 +3888,7 @@ function pendientesLista_(dias) {
     const txt = !sstConSesion_() && x.tipo === 'trabajador' && /m[eé]dic|examen|concepto/i.test(x.texto) ? String(x.texto).split(/\s+[—-]\s+/)[0] + ' — requisito de Personal habilitado por renovar' : x.texto;
     return { nivel: x.nivel, texto: txt, fecha: x.fecha, responsable: x.responsable, modulo: x.modulo, tipo: x.tipo, id: x.id, asesor: !!x.asesor };
   });
-  return { ok: true, hoy: p.hoy, items: items, plan: p.plan !== false, yo: yo_(), usuarios: CTX_.modo };
+  return { ok: true, hoy: p.hoy, items: items, plan: p.plan !== false, planAnterior: !!p.planAnterior, yo: yo_(), usuarios: CTX_.modo };
 }
 
 /** v107: a quién se le puede dejar una tarea (panel del asesor): nombre, cargo y rol de los
@@ -4003,6 +4003,13 @@ function avisosExternosConfig_(body) {
   return { ok: true, activos: !!((pr.getProperty('TELEGRAM_TOKEN') && pr.getProperty('TELEGRAM_CHAT')) || pr.getProperty('WEBHOOK_AVISOS')) };
 }
 function avisoDiario() {
+  // v201: primero los avisos y al final lo pesado de enero (copia de 20 años y archivo): si Google corta por tiempo, los correos ya salieron.
+  try { return avisosDelDia_(); } finally {
+    try { exportacionAutomatica_(); } catch (e) { console.log('Exportación anual: ' + e.message); }
+    try { archivoAutomatico_(); } catch (e) { console.log('Archivo anual: ' + e.message); }
+  }
+}
+function avisosDelDia_() {
   try { if (Number(PropertiesService.getScriptProperties().getProperty('ESQUEMA_VERSION') || 0) < ESQUEMA_[ESQUEMA_.length - 1].v) actualizarEsquema();
       } catch (e) { console.log('Esquema: ' + e.message); }   // v191
   // Servidores actualizados desde una versión anterior: el resumen del lunes se programa solo la primera vez.
@@ -4011,10 +4018,10 @@ function avisoDiario() {
   let tareas = 0; try { tareas = avisoTareasAsesor_(); } catch (e) { console.log('Avisos de tareas del asesor: ' + e.message); }
   let personales = 0; try { personales = avisoPersonalDiario_(); } catch (e) { console.log('Avisos personales: ' + e.message); }
   try { if (hoyISO_().slice(8) === '01') informeMensual(); } catch (e) { console.log('Informe del mes: ' + e.message); }
-  try { exportacionAutomatica_(); } catch (e) { console.log('Exportación anual: ' + e.message); }   // v193: 20 años
-  try { archivoAutomatico_(); } catch (e) { console.log('Archivo anual: ' + e.message); }   // v193
   // v191: resumen de lo vencido también por Telegram / webhook (solo cifras)
-  try { if (regSheet_().getLastRow() >= 2) { const i0 = pendientes_().items.filter(function (x) { return x.diario; }); if (i0.length) { const c0 = cuerpoAviso_(i0);
+  // v201: los lunes no, porque ese día ya sale el resumen de la semana (llegaban dos mensajes).
+  try { if (new Date(hoyISO_() + 'T12:00:00').getDay() !== 1 && regSheet_().getLastRow() >= 2) { const i0 = pendientes_().items.filter(function (x) { return x.diario; });
+      if (i0.length) { const c0 = cuerpoAviso_(i0);
       if (c0.vencido) avisoExterno_('Hoy hay ' + c0.vencido + ' tema(s) vencido(s) y ' + c0.pronto + ' por vencer en el SG-SST. Revísalos en el portal.'); } } } catch (e) {}
   const dest = correos_(); if (!dest.length) return 'Sin correos configurados.' + (tareas ? ' Avisos de tareas del asesor: ' + tareas + '.' : '');
   const hoy = hoyISO_();
@@ -4179,7 +4186,8 @@ function archivarAniosAnteriores() {
       props.setProperty(clave, libro.getId());
     }
     const hojaA = function (nombre, cols) { let h = libro.getSheetByName(nombre); if (!h) { h = libro.insertSheet(nombre); h.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold'); } return h; };
-    const agregar = function (h, filas) { if (filas.length) h.getRange(h.getLastRow() + 1, 1, filas.length, filas[0].length).setValues(filas); };
+    const agregar = function (h, filas) { if (filas.length) asegurarTamano_(h, h.getLastRow() + filas.length, filas[0].length); if (filas.length) h.getRange(h.getLastRow() + 1, 1,
+        filas.length, filas[0].length).setValues(filas); };
     // 2) Copiar: registros, sus datos y sus imágenes.
     const partir = function (sh, ncols) { const n = sh.getLastRow(); if (n < 2) return { va: [], queda: [] }; const t = sh.getRange(2, 1, n - 1, ncols).getValues(), va = [], queda = [], vis = {}; t.forEach(function (r) { const k = r[0] + '|' + r[1]; if (vis[k]) return; vis[k] = true; (ids[r[0]] ? va : queda).push(r); }); return { va: va, queda: queda }; };
     const dSh = datosSheet_(), iSh = imgSheet_(), D = partir(dSh, 4), I = partir(iSh, 4);
@@ -4228,9 +4236,16 @@ function exportarAnio() {
   return exportacionAnual_(p > 2000 ? p : Number(hoyISO_().slice(0, 4)) - 1);
 }
 function exportacionAutomatica_() {
-  const props = PropertiesService.getScriptProperties(), anio = Number(hoyISO_().slice(0, 4)) - 1, clave = 'EXPORTADO_' + anio;
+  const props = PropertiesService.getScriptProperties(), anio = Number(hoyISO_().slice(0, 4)) - 1, clave = 'EXPORTADO_' + anio, kI = 'EXPORTAR_INTENTOS_' + anio;
   if (props.getProperty(clave) || hoyISO_().slice(5, 7) !== '01') return 'ya';
-  const r = exportacionAnual_(anio); props.setProperty(clave, new Date().toISOString()); return r;
+  // v201: si Google la corta (6 minutos), se repite al otro día; a la cuarta se avisa en vez de insistir todo enero.
+  const n = Number(props.getProperty(kI) || 0) + 1; if (n > 4) return 'sin más intentos';
+  props.setProperty(kI, String(n));
+  if (n === 4) { registrarEvento_('', 'EXPORTACION', 'ERROR', 'La exportación de ' + anio + ' no terminó en 3 intentos. Ejecútala a mano: ▶ exportarAnio.', '', '', 'exportacion');
+    try { const d = correos_(); if (d.length) MailApp.sendEmail(d.join(','), 'SG-SST: la copia anual de ' + anio + ' no terminó',
+        'La exportación para conservar los registros 20 años no terminó en 3 intentos.\nEn Apps Script, ejecuta ▶ exportarAnio o escríbele a tu asesor.'); } catch (e) {}
+    return 'sin terminar'; }
+  const r = exportacionAnual_(anio); props.setProperty(clave, new Date().toISOString()); props.deleteProperty(kI); return r;
 }
 function planoExport_(o, pref, out, prof) {
   if (o === null || o === undefined) return out;
@@ -4248,50 +4263,77 @@ function planoExport_(o, pref, out, prof) {
   if (v.length > 5000) v = v.slice(0, 5000) + '…';
   out[pref] = (/^[=+\-@]/.test(v)) ? "'" + v : v; return out;
 }
+/** v201: agranda la hoja si hace falta (una hoja nueva trae 26 columnas y 1.000 filas). */
+function asegurarTamano_(h, filas, cols) {
+  if (!h.getMaxColumns) return;
+  if (h.getMaxColumns() < cols) h.insertColumnsAfter(h.getMaxColumns(), cols - h.getMaxColumns());
+  if (h.getMaxRows() < filas) h.insertRowsAfter(h.getMaxRows(), filas - h.getMaxRows());
+}
+/** v201: lo que NO puede ir en el libro general de la exportación: salud, psicosocial, quejas, buzón y actas de Convivencia. */
+function exportReservado_(tipo, doc) {
+  if (TIPOS_SALUD_.indexOf(tipo) !== -1 || ['perfil', 'habeas', 'queja', 'buzon'].indexOf(tipo) !== -1) return true;
+  return (tipo === 'reunion' && /convivencia/i.test(String(doc.comite || ''))) || (tipo === 'accion' && /convivencia/i.test(String(doc.origen || '')));
+}
+/** v201: un libro legible (una hoja por tipo) y, al lado, el .json con TODOS los datos sin recortes. */
+function libroExport_(carpeta, nombre, anio, porTipo, completos, nota) {
+  const libro = SpreadsheetApp.create(nombre), archivo = DriveApp.getFileById(libro.getId()); archivo.moveTo(carpeta);
+  const hi = libro.getSheets()[0]; hi.setName('Índice');
+  const tipos = Object.keys(porTipo).sort(), indice = [['Tipo de registro', 'Registros', 'Hoja', 'Nota']];
+  tipos.forEach(function (t) {
+    const lista = porTipo[t], cols = [], vistas = {}; let sobran = 0;
+    lista.forEach(function (o) { Object.keys(o).forEach(function (k) { if (vistas[k]) return; vistas[k] = true; if (cols.length < 200) cols.push(k); else sobran++; }); });
+    const hoja = String(t).slice(0, 90), h = libro.insertSheet(hoja);
+    asegurarTamano_(h, lista.length + 1, cols.length);
+    h.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
+    h.getRange(2, 1, lista.length, cols.length).setValues(lista.map(function (o) { return cols.map(function (k) { return o[k] === undefined ? '' : o[k]; }); }));
+    h.setFrozenRows(1); indice.push([t, lista.length, hoja, sobran ? sobran + ' columna(s) más en el archivo .json' : '']);
+  });
+  hi.getRange(1, 1).setValue(nota);
+  hi.getRange(3, 1, indice.length, 4).setValues(indice); hi.getRange(3, 1, 1, 4).setFontWeight('bold');
+  SpreadsheetApp.flush();
+  // El .json es la copia completa: listas largas (asistentes, puntos de inspección) y textos sin cortar.
+  carpeta.createFile(Utilities.newBlob(JSON.stringify({ exportado: hoyISO_(), anio: anio, registros: completos }), 'application/json', nombre + ' (datos completos).json'));
+  try { carpeta.createFile(archivo.getAs('application/pdf')).setName(nombre + '.pdf'); } catch (e) { console.log('PDF: ' + e.message); }
+  try {
+    const x = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + libro.getId() + '/export?format=xlsx', { headers: { Authorization: 'Bearer '
+        + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
+    if (x.getResponseCode() === 200) carpeta.createFile(x.getBlob()).setName(nombre + '.xlsx');
+  } catch (e) { console.log('Excel: ' + e.message); }
+}
 function exportacionAnual_(anio) {
   const ini = anio + '-01-01', fin = (anio + 1) + '-01-01', reg = regSheet_(), last = reg.getLastRow();
   if (last < 2) return 'Nada que exportar.';
-  const filas = reg.getRange(2, 1, last - 1, COLS_REG.length).getValues().filter(function (v) {
-    const f = v[4] instanceof Date ? Utilities.formatDate(v[4], 'America/Bogota', 'yyyy-MM-dd') : String(v[4] || '').slice(0, 10);
-    return !v[11] && f >= ini && f < fin; });
+  const iso = function (x) { return x instanceof Date ? Utilities.formatDate(x, 'America/Bogota', 'yyyy-MM-dd') : String(x || ''); };
+  const filas = reg.getRange(2, 1, last - 1, COLS_REG.length).getValues().filter(function (v) { const f = iso(v[4]).slice(0, 10); return !v[11] && f >= ini && f < fin; });
   if (!filas.length) return 'No hay registros de ' + anio + '.';
   // Todos los datos de una sola lectura (más rápido que registro por registro).
   const dSh = datosSheet_(), nd = dSh.getLastRow(), porId = {};
   if (nd > 1) dSh.getRange(2, 1, nd - 1, 3).getValues().forEach(function (r) { (porId[r[0]] = porId[r[0]] || []).push({ key: r[1], texto: r[2] }); });
-  const porTipo = {};
+  const gen = { tipos: {}, docs: [] }, res = { tipos: {}, docs: [] }; let ilegibles = 0;
   filas.forEach(function (v) {
-    const base = { id: v[0], estado: v[3], fecha: v[4] instanceof Date ? Utilities.formatDate(v[4], 'America/Bogota', 'yyyy-MM-dd') : String(v[4] || ''), titulo: v[5],
-        responsable: v[6], vence: v[7] };
-    let doc = {}; try { const m = reensamblar_(porId[v[0]] || []); doc = m.doc ? JSON.parse(m.doc) : {}; } catch (e) {}
+    const base = { id: v[0], estado: v[3], fecha: iso(v[4]), titulo: v[5], responsable: v[6], vence: iso(v[7]) };
+    let doc = {}; try { const m = reensamblar_(porId[v[0]] || []); doc = m.doc ? JSON.parse(m.doc) : {}; } catch (e) { ilegibles++; }
     if (!doc || !Object.keys(doc).length) { try { doc = JSON.parse(v[8] || '{}'); } catch (e) { doc = {}; } }
-    (porTipo[v[1]] = porTipo[v[1]] || []).push(planoExport_(doc, '', Object.assign({}, base), 0));
+    const g = exportReservado_(v[1], doc) ? res : gen;
+    (g.tipos[v[1]] = g.tipos[v[1]] || []).push(planoExport_(doc, '', Object.assign({}, base), 0));
+    g.docs.push(Object.assign({ tipo: v[1] }, base, { datos: doc }));
   });
-  const empresa = nombreEmpresa_(perfilEmpresa_()), raiz = carpetaRaiz_('CARPETA_RESPALDOS', 'Respaldos SG-SST');
-  const it = raiz.getFoldersByName('SG-SST Exportación ' + anio), carpeta = it.hasNext() ? it.next() : raiz.createFolder('SG-SST Exportación ' + anio);
-  const libro = SpreadsheetApp.create('SG-SST ' + anio + ' — ' + empresa + ' (exportación para conservar 20 años)');
-  DriveApp.getFileById(libro.getId()).moveTo(carpeta);
-  const tipos = Object.keys(porTipo).sort(), indice = [['Tipo de registro', 'Registros', 'Hoja']];
-  tipos.forEach(function (t, i) {
-    const lista = porTipo[t], cols = [];
-    lista.forEach(function (o) { Object.keys(o).forEach(function (k) { if (cols.indexOf(k) === -1 && cols.length < 80) cols.push(k); }); });
-    const nombre = String(t).slice(0, 90), h = i === 0 ? libro.getSheets()[0].setName(nombre) : libro.insertSheet(nombre);
-    h.getRange(1, 1, 1, cols.length).setValues([cols]).setFontWeight('bold');
-    h.getRange(2, 1, lista.length, cols.length).setValues(lista.map(function (o) { return cols.map(function (k) { return o[k] === undefined ? '' : o[k]; }); }));
-    h.setFrozenRows(1); indice.push([t, lista.length, nombre]);
-  });
-  const hi = libro.insertSheet('Índice', 0);
-  hi.getRange(1, 1).setValue('SG-SST ' + empresa + ' — registros de ' + anio + '. Exportado el ' + hoyISO_()
-      + '. Conservar mínimo 20 años (Dec. 1072, art. 2.2.4.6.13). Las fotos y firmas están en la carpeta «Fotos y firmas SG-SST» de Drive.');
-  hi.getRange(3, 1, indice.length, 3).setValues(indice); hi.getRange(3, 1, 1, 3).setFontWeight('bold');
-  SpreadsheetApp.flush();
-  const nombreArch = 'SG-SST ' + anio + ' — ' + empresa;
-  try { carpeta.createFile(DriveApp.getFileById(libro.getId()).getAs('application/pdf')).setName(nombreArch + '.pdf'); } catch (e) { console.log('PDF: ' + e.message); }
-  try {
-    const x = UrlFetchApp.fetch('https://docs.google.com/spreadsheets/d/' + libro.getId() + '/export?format=xlsx', { headers: { Authorization: 'Bearer '
-        + ScriptApp.getOAuthToken() }, muteHttpExceptions: true });
-    if (x.getResponseCode() === 200) carpeta.createFile(x.getBlob()).setName(nombreArch + '.xlsx');
-  } catch (e) { console.log('Excel: ' + e.message); }
-  const t = filas.length + ' registro(s) de ' + anio + ' exportados (' + tipos.length + ' tipos) a ' + carpeta.getUrl();
+  const empresa = nombreEmpresa_(perfilEmpresa_()), raiz = carpetaRaiz_('CARPETA_RESPALDOS', 'Respaldos SG-SST'), nomC = 'SG-SST Exportación ' + anio;
+  const sub = function (padre, n) { const it = padre.getFoldersByName(n); return it.hasNext() ? it.next() : padre.createFolder(n); };
+  const nombre = 'SG-SST ' + anio + ' — ' + empresa, carpeta = sub(raiz, nomC);
+  // Si una corrida anterior quedó a medias, sus archivos van a la papelera: queda una sola copia buena.
+  const limpiar = function (c) { const it = c.getFiles(), viejos = []; while (it.hasNext()) viejos.push(it.next());
+    viejos.forEach(function (f) { if (f.getName().indexOf('SG-SST ' + anio + ' — ') === 0) f.setTrashed(true); }); };
+  const nota = function (que) { return 'SG-SST ' + empresa + ' — ' + que + ' de ' + anio + '. Exportado el ' + hoyISO_() +
+      '. Conservar mínimo 20 años (Dec. 1072, art. 2.2.4.6.13). Las fotos y firmas están en la carpeta «Fotos y firmas SG-SST» de Drive.'; };
+  limpiar(carpeta);
+  if (gen.docs.length) libroExport_(carpeta, nombre, anio, gen.tipos, gen.docs, nota('registros'));
+  if (res.docs.length) {
+    const cr = sub(carpeta, 'RESERVADO — salud y convivencia (no compartir)'); limpiar(cr);
+    libroExport_(cr, nombre + ' RESERVADO', anio, res.tipos, res.docs, nota('registros RESERVADOS (salud y convivencia; solo el responsable del SG-SST)'));
+  }
+  const t = filas.length + ' registro(s) de ' + anio + ' exportados (' + (Object.keys(gen.tipos).length + Object.keys(res.tipos).length) + ' tipos' +
+      (res.docs.length ? '; ' + res.docs.length + ' reservados aparte' : '') + (ilegibles ? '; ' + ilegibles + ' con datos incompletos' : '') + ') a ' + carpeta.getUrl();
   registrarEvento_('', 'EXPORTACION', 'APLICADO', t, '', '', 'exportacion'); console.log(t);
   return t;
 }

@@ -3910,7 +3910,7 @@ grupo('v182: empezar el día, paso a paso, cruce al investigar, indicadores que 
   ok('empezar el día: saludo, lo de hoy agrupado y «Empezar con lo más urgente»', /id="diaHoy"/.test(ix) && /Empezar por lo más urgente/.test(ix) && /addEventListener\('ssta-pend', pintar\)/.test(ix));
   // v199 · Gestión «Hoy» como los software grandes
   ok('v199: Gestión arranca con lo imprevisto (reporte por atender) arriba, sin confundir la autoevaluación anual', /gh-alerta/.test(ix) && /x\.tipo === 'reporte'/.test(ix) && /no «reporteanual»/.test(ix));
-  ok('v199: ritmo en una frase («Vas N tareas atrasado» / «Vas al ritmo») con el PHVA del mes como franja', /tarea' \+ \(venc\.length === 1 \? '' : 's'\) \+ ' atrasado/.test(ix) && /Vas al ritmo/.test(ix) && /class="gh-phva"/.test(ix) && /aria-current="step"/.test(ix));
+  ok('v199: ritmo en una frase («Tienes N tareas atrasadas» / «Vas al ritmo») con el PHVA del mes como franja', /' tarea atrasada' : ' tareas atrasadas'/.test(ix) && /Vas al ritmo/.test(ix) && /class="gh-phva"/.test(ix) && /aria-current="step"/.test(ix));
   ok('v199: «Hoy te toca» por atrasadas, hoy y esta semana, con botón directo por tarea', /Hoy te toca/.test(ix) && /\['Atrasadas', 'mal'/.test(ix) && /'Abrir acta'/.test(ix) && /'Registrar'/.test(ix));
   ok('v199: sin plan del año, Administrador y SST ven «Arma tu plan del año» con el plan sugerido', /Arma tu plan del año/.test(ix) && /plan-anual\.html\?sugerido=1/.test(ix) && /d\.plan === false && \(rol === 'admin' \|\| rol === 'sst'\)/.test(ix));
   { const pa = fs.readFileSync(path.join(RAIZ, 'plan-anual.html'), 'utf8'), gs = fs.readFileSync(path.join(RAIZ, 'backends/backend-sgsst.gs'), 'utf8');
@@ -4109,6 +4109,44 @@ grupo('v193: conservar 20 años (archivo anual automático y exportación legibl
   ok('el aviso diario exporta en enero el año anterior y corre el archivo anual solo', /exportacionAutomatica_\(\)/.test(g) && /archivoAutomatico_\(\)/.test(g) && /slice\(5, 7\) !== '01'/.test(g));
   ok('exportación en Excel y PDF en la carpeta «SG-SST Exportación AAAA»', /format=xlsx/.test(g) && /application\/pdf/.test(g) && /SG-SST Exportación /.test(g));
   ok('el archivo anual deja de leer la hoja cuando ya no hay nada que archivar ese año', /ARCHIVO_LISTO_/.test(g));
+});
+
+grupo('v201: cambio de año (copia de 20 años ejecutada de verdad), carga más rápida y Gestión', () => {
+  const { crearEntorno } = require('./simulador-apps-script');
+  const nuevo = () => { const E = crearEntorno(path.join(RAIZ, 'backends/backend-sgsst.gs'), { fechasComoSheets: true }), reg = E.ctx.regSheet_();
+    E.ctx.__fetch = () => ({ codigo: 200, texto: 'xlsx' });
+    E.alta = (id, t, f, d) => { E.ctx.escribirDoc_(id, d); reg.appendRow([id, t, 1, 'cerrado', f, 'T ' + id, 'Ana', '', '{}', '', '', '']); };
+    const D0 = Date; E.en = (iso, fn) => { const T = new D0(iso + 'T08:00:00-05:00').getTime();
+      E.ctx.Date = class extends D0 { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }; try { return fn(); } finally { E.ctx.Date = D0; } };
+    return E; };
+  const E = nuevo(), asistentes = Array.from({ length: 45 }, (_, i) => ({ nombre: 'Persona ' + (i + 1), cedula: String(1000 + i), cargo: 'Operario' }));
+  E.alta('CAP1', 'capacitacion', '2026-05-04', { tema: 'Alturas', asistentes }); E.alta('EX1', 'examen', '2026-05-04', { trabajador: 'Ana', concepto: 'Apto' });
+  E.alta('Q1', 'queja', '2026-05-04', { hechos: 'reservado' }); E.alta('RC', 'reunion', '2026-05-05', { comite: 'convivencia' });
+  E.alta('V25', 'capacitacion', '2025-05-04', { tema: 'De otro año' });
+  E.ctx.exportacionAnual_(2026); E.ctx.exportacionAnual_(2026);
+  const vivos = Object.values(E.archivos).filter((a) => !a.papelera), json = vivos.filter((a) => /json$/.test(a.nombre)).map((a) => ({ n: a.nombre,
+      j: JSON.parse(Buffer.from(a.bytes).toString('utf8')) }));
+  const gen = json.find((x) => !/RESERVADO/.test(x.n)), res = json.find((x) => /RESERVADO/.test(x.n));
+  ok('exportación: la copia completa trae los 45 asistentes, sin recortes', !!gen && gen.j.registros.length === 1 && gen.j.registros[0].datos.asistentes.length === 45);
+  ok('exportación: salud, quejas y Convivencia van aparte y nunca en el libro general', !!res && res.j.registros.map((r) => r.tipo).sort().join() === 'examen,queja,reunion'
+      && !Object.values(E.libros).some((l) => /^SG-SST 2026/.test(l.nombre) && !/RESERVADO/.test(l.nombre) && (l.hojas.examen || l.hojas.queja || l.hojas.reunion)));
+  ok('exportación: repetirla deja una sola copia buena (json, pdf y Excel)', json.length === 2 && vivos.filter((a) => /pdf$/.test(a.nombre)).length === 2
+      && vivos.filter((a) => /xlsx$/.test(a.nombre)).length === 2);
+  ok('exportación: una hoja con más de 26 columnas no falla', Object.values(E.libros).some((l) => l.hojas.capacitacion && l.hojas.capacitacion.filas[0].length > 26));
+  const F = nuevo(); F.alta('A1', 'accion', '2026-06-01', { que: 'x' }); let orden = [];
+  F.ctx.avisosDelDia_ = () => { orden.push('correos'); return 'ok'; }; F.ctx.exportacionAnual_ = () => { orden.push('copia'); throw new Error('Exceeded maximum execution time'); };
+  for (let d = 4; d < 12; d++) F.en('2027-01-' + String(d).padStart(2, '0'), () => F.ctx.avisoDiario());
+  ok('enero: los correos salen antes que la copia anual, y si la copia falla no se pierden', orden[0] === 'correos' && orden[1] === 'copia' && orden.filter((x) => x === 'correos').length === 8);
+  ok('enero: la copia se intenta 3 veces y luego se deja de insistir', orden.filter((x) => x === 'copia').length === 3);
+  const g = leer('backends/backend-sgsst.gs'), ix = leer('index.html');
+  ok('los lunes no llegan dos mensajes por Telegram', /getDay\(\) !== 1 && regSheet_/.test(g));
+  const { conPrecarga } = require('../herramientas/precarga');
+  ok('cada pantalla baja sus .js al mismo tiempo y en el orden de siempre', fs.readdirSync(RAIZ).filter((f) => f.endsWith('.html')).every((f) => conPrecarga(leer(f)) === leer(f))
+      && /<!-- precarga -->.*common\.js/.test(ix));
+  ok('salario mínimo por año en un solo lugar (2027: $1.927.746)', /2026: 1750905, 2027: 1927746/.test(leer('common.js')) && ['gerencia.html',
+      'analitica.html'].every((f) => /SalarioMinimo\.de\(/.test(leer(f)) && !/1750905/.test(leer(f))));
+  ok('Gestión: sin plan del año no dice «Vas al ritmo» y ofrece copiar el del año anterior', /Falta el plan del año/.test(ix) && /Copiar el plan de /.test(ix) && /planAnterior: !!planes/.test(g));
+  ok('Gestión: una tarea de otro mes dice el mes, y la alerta no se cuenta dos veces', /' de '\s*\+ f\.toLocaleDateString/.test(ix) && /const n3 = l\.filter/.test(ix));
 });
 
 /* ═══════════════════════════════════════════════════════════ */

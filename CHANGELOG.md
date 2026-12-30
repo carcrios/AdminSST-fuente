@@ -3,6 +3,17 @@
 Lo más nuevo arriba. Al sacar una versión: `node herramientas/subir-version.js`,
 anotarla aquí y `node herramientas/empaquetar.js`.
 
+## v201 — Listo para el cambio de año, y abre más rápido
+
+- **Copia de 20 años (enero), corregida:** recortaba listas de más de 30 elementos y podía fallar con más de 26 columnas. Ahora va un `.json` con todos los datos, además del libro, el Excel y el PDF.
+- **Salud, quejas y Convivencia** salen en una carpeta aparte, «RESERVADO»; antes iban en el mismo libro.
+- **Los avisos del día salen antes** que la copia anual y el archivo: si Google corta por tiempo, los correos ya salieron. Tres intentos y, si no termina, avisa.
+- **Primera visita más rápida:** los archivos de cada pantalla se bajan al mismo tiempo (`herramientas/precarga.js`).
+- **Salario mínimo por año** (2027: $1.927.746, Decreto 1985 de 2026) en gerencia y analítica.
+- **Gestión «Hoy»:** las tareas de otro mes dicen el mes; «Tienes 2 tareas atrasadas»; sin plan del año ya no dice «Vas al ritmo» y ofrece copiar el del año anterior; el reporte de la alerta no se cuenta dos veces; el rótulo «Hoy» ya no sale dentro de una tarjeta.
+- **Lunes:** un solo mensaje por Telegram (llegaban el del día y el de la semana).
+- **Accesibilidad:** gráficas y tablas que se desplazan se pueden recorrer con el teclado.
+
 ## v200 — Para vender y para cerrar el portal
 
 - **Recorrido guiado de 3 minutos en la demo:** 6 pasos fijos (un trabajador reporta → Gestión «Hoy» → COPASST → indicadores → informe para gerencia). Se ofrece una vez al entrar a la demo y se abre también desde 🧪 DEMO.
