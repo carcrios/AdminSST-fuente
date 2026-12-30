@@ -24,9 +24,11 @@ const UpdateManager = {
       });
     }).catch(() => {});
 
-    // Cuando el SW nuevo toma control, recarga una sola vez.
-    let recargando = false;
+    // Cuando el SW nuevo toma control, recarga una sola vez. v201: en la PRIMERA visita no: la página ya es la
+    // versión actual y recargarla le borraba lo que llevaba escrito a quien ya estaba llenando un formulario.
+    let recargando = false, habia = !!navigator.serviceWorker.controller;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!habia) { habia = true; return; }
       if (recargando) return;
       recargando = true;
       location.reload();

@@ -9,6 +9,7 @@ anotarla aquí y `node herramientas/empaquetar.js`.
 - **Salud, quejas y Convivencia** salen en una carpeta aparte, «RESERVADO»; antes iban en el mismo libro.
 - **Los avisos del día salen antes** que la copia anual y el archivo: si Google corta por tiempo, los correos ya salieron. Tres intentos y, si no termina, avisa.
 - **Primera visita más rápida:** los archivos de cada pantalla se bajan al mismo tiempo (`herramientas/precarga.js`).
+- **La primera visita ya no se recarga sola** mientras alguien llena un formulario (pasaba al terminar de guardarse para usar sin señal).
 - **Salario mínimo por año** (2027: $1.927.746, Decreto 1985 de 2026) en gerencia y analítica.
 - **Gestión «Hoy»:** las tareas de otro mes dicen el mes; «Tienes 2 tareas atrasadas»; sin plan del año ya no dice «Vas al ritmo» y ofrece copiar el del año anterior; el reporte de la alerta no se cuenta dos veces; el rótulo «Hoy» ya no sale dentro de una tarjeta.
 - **Lunes:** un solo mensaje por Telegram (llegaban el del día y el de la semana).

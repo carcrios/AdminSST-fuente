@@ -14,7 +14,7 @@ el porqué de las decisiones está en [TRASPASO.md](TRASPASO.md) y cómo sacar u
 | `01-base.js` | 166 | 3 funciones |
 | `02-clave-y-jornada.js` | 355 | Consola, ClavePortal, Jornada, TraerDeAts |
 | `03-borradores-ayuda-diagnostico.js` | 210 | AvisoPersonal, DraftStore, AyudaCorta, BuscarTodo, Diagnostico |
-| `04-actualizacion-y-cola-sin-senal.js` | 520 | UpdateManager, Outbox, OutboxBadge |
+| `04-actualizacion-y-cola-sin-senal.js` | 522 | UpdateManager, Outbox, OutboxBadge |
 | `05-firma.js` | 352 | SignaturePad |
 | `06-pantalla-y-seleccion.js` | 123 | ScrollProgress, OfflineBanner, SeleccionMultiple |
 | `07-firma-pantalla-completa.js` | 272 | AnclaGiro, FirmaCompleta |
@@ -233,4 +233,4 @@ Se edita en `backends/`. `servidor-unico/` (por partes) y `servidor-todo-en-uno/
 |---|---|---|
 | `pruebas/pruebas.js` | 4168 | El código: reglas de la casa, servidor simulado, caché, versiones, datos reales que no deben colarse |
 | `pruebas/unitarias.js` | 346 | Lógica pura: se ejecuta la función y se compara el resultado |
-| `pruebas/navegador.js` | 1762 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |
+| `pruebas/navegador.js` | 1778 | Un navegador de verdad con tamaño de celular: pantallas, permisos, firmas, sin señal |

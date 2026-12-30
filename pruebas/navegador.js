@@ -1378,6 +1378,18 @@ const PERMISOS = ['permiso-trabajo-alturas.html', 'permiso-trabajo-caliente.html
       await ctx.close();
     }
 
+    /* v201: la primera visita no se recarga sola mientras alguien llena un formulario */
+    if (MOTOR === 'chromium') {
+      console.log('\n▸ v201: primera visita sin recargas');
+      const ctx = await nav.newContext(Object.assign({}, CELULAR, { serviceWorkers: 'allow' })), pg = await ctx.newPage();
+      await pg.goto(S.url + '/reportes.html', { waitUntil: 'load' });
+      await pg.evaluate(() => { window.__misma = true; });
+      let control = false; for (let i = 0; i < 60 && !control; i++) { await pg.waitForTimeout(500); try { control = await pg.evaluate(() => !!navigator.serviceWorker.controller); } catch (e) {} }
+      await pg.waitForTimeout(2000);
+      ok('al quedar guardado el portal por primera vez, la página no se recarga', control && await pg.evaluate(() => window.__misma === true), 'control: ' + control);
+      await ctx.close();
+    }
+
     /* 0f. Celular sencillo con señal mala (v116, para el piloto) */
     console.log('\n▸ Celular sencillo con señal mala (3G lenta, procesador 4 veces más lento)');
     if (MOTOR !== 'chromium') console.log('    (se omite en ' + MOTOR + ': la red lenta se simula con el protocolo de Chromium)');
@@ -1392,12 +1404,16 @@ const PERMISOS = ['permiso-trabajo-alturas.html', 'permiso-trabajo-caliente.html
       const tInicio = await medir(S.url + '/index.html', () => !!document.querySelector('#pubPreop') && document.fonts.status === 'loaded');
       const tPreop = await medir(S.url + '/preoperacional.html', () => !!document.querySelector('select, input, .screen'));
       // Se espera a que el service worker termine de guardar todo (en un celular real eso pasa entre una visita y otra).
-      await pg.waitForTimeout(5000);
+      // v201: se espera de verdad (con señal normal) a que tenga el control y las copias; antes eran 5 s fijos y a veces se medía otra «primera vez».
+      const red = (lenta) => cdp.send('Network.emulateNetworkConditions', { offline: false, latency: lenta ? 400 : 0, downloadThroughput: lenta ? 400 * 1024 / 8 : -1, uploadThroughput: lenta ? 400 * 1024 / 8 : -1 });
+      await red(false);
+      for (let i = 0; i < 60; i++) { let ya = false; try { ya = await pg.evaluate(async () => !!navigator.serviceWorker.controller && !!(await caches.match('common.js')) && !!(await caches.match('index.html'))); } catch (e) {} if (ya) break; await pg.waitForTimeout(500); }
+      await pg.waitForTimeout(2000); await red(true);
       const tInicio2 = await medir(S.url + '/index.html', () => !!document.querySelector('#pubPreop'));
       console.log('      tiempos: inicio la primera vez ' + tInicio.toFixed(1) + ' s · preoperacional ' + tPreop.toFixed(1) + ' s · inicio la segunda vez ' + tInicio2.toFixed(1) + ' s');
       ok('con 3G lenta, el inicio abre en menos de 20 s la primera vez', tInicio < 20, tInicio.toFixed(1) + ' s');
       ok('el preoperacional abre en menos de 20 s', tPreop < 20, tPreop.toFixed(1) + ' s');
-      ok('la segunda vez abre más rápido (queda guardado en el celular)', tInicio2 < tInicio, tInicio2.toFixed(1) + ' s');
+      ok('la segunda vez abre en menos de la mitad del tiempo (queda guardado en el celular)', tInicio2 < tInicio / 2, tInicio2.toFixed(1) + ' s');
       ok('sin errores de JavaScript con la señal mala', !err.length, err.join(' | '));
       await ctx.close();
     }
